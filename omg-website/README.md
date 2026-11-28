@@ -197,8 +197,8 @@ every page moves between them.
 
 | Address | View | What it has | Google |
 | --- | --- | --- | --- |
-| `/` | Simple | Everything, on one page | Indexed: the main page, for searches like "Asanda Tiwani" and "bridal hair and makeup artist in …" |
-| `/menu` | Full menu | Who OMG and Asanda Tiwani are, and a card for every page | Hidden |
+| `/` | Simple | Everything on one page, starting with About OMG (what it is, who owns it) | Indexed: the main page, for searches like "Asanda Tiwani" and "bridal hair and makeup artist in …" |
+| `/menu` | Full menu | About OMG, and a card for every page | Hidden |
 | `/makeup` | Full menu | The makeup prices | Indexed: "makeup artist in …" |
 | `/hair` | Full menu | The hair prices | Indexed: "hair installation in …" |
 | `/bridal` | Full menu | The bridal prices | Indexed: "bridal hair and makeup packages in …" |
@@ -231,8 +231,11 @@ The site gives search engines and AI assistants everything they read:
 | Each page | Its own canonical address, a title and description written from the Website tab's prices, one H1, and schema.org data: the business, and Asanda Tiwani as a Person (with her Instagram and Facebook links), so Google can tie the name to the site |
 
 **Asanda's title: "Bridal Hair & Makeup Artist".** It's in Google's title, the
-H1, the description, the bio, the footer, the AI summary and the schema.org
-`jobTitle` (`TITLES`, `HERO` and `jsonLd()` in `src/content.js`). "Makeup
+H1, the description and the schema.org `jobTitle` (`TITLES`, `HERO` and
+`jsonLd()` in `src/content.js`). The business itself is described the same way
+everywhere: "OMG – Oh! My Glam is a makeup business, owned and run by makeup
+artist Asanda Tiwani" (the About OMG section in both views, the footer, the
+schema.org description and `/llms.txt`; `aboutBio()` and `aboutText()`). "Makeup
 artist" and "hair stylist" on their own are the most crowded words in beauty,
 so the site can't stand out with them. Few artists do both the hair and the
 makeup, which is what a bride wants from one booking (the Bridal Package is the

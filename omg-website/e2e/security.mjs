@@ -1798,7 +1798,7 @@ async function content() {
   await check('the simple view and every page of the full menu: own address, one H1, only its own sections', async () => {
     const ALL = ['services-title', 'about-title', 'prices-title', 'makeup-title', 'hair-title', 'bridal-title', 'gallery-title', 'reviews-title', 'book-title'];
     const pages = {
-      '/': ['prices-title', 'makeup-title', 'hair-title', 'bridal-title', 'gallery-title', 'reviews-title', 'book-title'],
+      '/': ['about-title', 'prices-title', 'makeup-title', 'hair-title', 'bridal-title', 'gallery-title', 'reviews-title', 'book-title'],
       '/menu': ['services-title', 'about-title'],
       '/makeup': ['prices-title', 'makeup-title'],
       '/hair': ['prices-title', 'hair-title'],

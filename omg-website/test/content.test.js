@@ -124,16 +124,16 @@ test('the seeded content is what the site showed, and fits the booking rules', a
   const withArea = node(C.jsonLd({ ...site, text: { ...site.text, area: 'Soweto, Johannesburg' } }, 'https://omg.example'), 'HealthAndBeautyBusiness');
   assert.deepEqual(withArea.address, { '@type': 'PostalAddress', addressLocality: 'Soweto, Johannesburg', addressCountry: 'ZA' });
   assert.equal(withArea.areaServed, 'Soweto, Johannesburg');
-  assert.match(withArea.description, /^Bridal hair and makeup for brides and bridesmaids by Asanda Tiwani in Soweto, Johannesburg, plus /);
+  assert.match(withArea.description, /^A makeup business in Soweto, Johannesburg, owned and run by makeup artist Asanda Tiwani: /);
   // The area is escaped wherever it lands.
   const sneaky = { ...site, text: { ...site.text, area: '<b>x</b></script>' } };
   assert.ok(!C.jsonLd(sneaky, 'https://omg.example').includes('</script>'));
   assert.ok(!C.heroLine(sneaky).includes('<b>x</b>'));
   // /llms.txt: the same facts as the page, with the area once it is set.
   const llms = C.llmsTxt(site, 'https://omg.example');
-  assert.match(llms, /^# OMG – Oh! My Glam\n\n> Bridal hair and makeup for brides and bridesmaids by Asanda Tiwani, plus soft to bold glam/);
+  assert.match(llms, /^# OMG – Oh! My Glam\n\n> OMG – Oh! My Glam is a makeup business, owned and run by makeup artist Asanda Tiwani: soft to bold glam/);
   assert.match(llms, /- Soft Glam: R750/);
-  assert.match(C.llmsTxt({ ...site, text: { ...site.text, area: 'Soweto' } }, 'https://omg.example'), /> Bridal hair and makeup for brides and bridesmaids by Asanda Tiwani in Soweto, plus/);
+  assert.match(C.llmsTxt({ ...site, text: { ...site.text, area: 'Soweto' } }, 'https://omg.example'), /> OMG – Oh! My Glam is a makeup business in Soweto, owned and run by makeup artist Asanda Tiwani: /);
 });
 
 test('hidden services are neither shown nor bookable', async () => {
@@ -291,9 +291,9 @@ test('every page has its own title, description, H1 and chips, from the same con
   assert.deepEqual(person.sameAs, ['https://www.instagram.com/asanda_tiwani/']);
   assert.equal(person.jobTitle, 'Bridal hair and makeup artist');
   assert.deepEqual(person.workLocation, { '@type': 'Place', name: 'Soweto' });
-  assert.equal(C.aboutBio(site), 'Asanda Tiwani is the bridal hair and makeup artist behind OMG – Oh! My Glam. From soft everyday glam to bold looks and whole bridal parties, Asanda does both the makeup and the hair, and comes to you on request.');
-  assert.match(C.aboutBio({ ...site, text: { ...site.text, area: 'Soweto' } }), /behind OMG – Oh! My Glam, based in Soweto\. /);
-  assert.match(C.aboutText(site), /^OMG – Oh! My Glam is Asanda Tiwani's bridal hair and makeup business: /);
+  assert.equal(C.aboutBio(site), 'OMG – Oh! My Glam is a makeup business, owned and run by makeup artist Asanda Tiwani. Asanda does everything from soft everyday glam to bold looks and whole bridal parties, styles hair too, and comes to you on request.');
+  assert.match(C.aboutBio({ ...site, text: { ...site.text, area: 'Soweto' } }), /^OMG – Oh! My Glam is a makeup business in Soweto, owned and run by makeup artist Asanda Tiwani\. /);
+  assert.match(C.aboutText(site), /^OMG – Oh! My Glam is Asanda Tiwani's makeup business: /);
   const llms = C.llmsTxt(site, 'https://omg.example');
   for (const path of ['/makeup', '/hair', '/bridal']) assert.ok(llms.includes(`](https://omg.example${path})`), path);
   assert.match(C.reviewSummaryHtml({ count: 0 }), /Had your glam done by Asanda\?/);
