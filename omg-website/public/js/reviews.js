@@ -18,7 +18,9 @@ function setUp(section) {
     summary: $('rv-summary'), list: $('rv-list'), more: $('rv-more'), note: $('rv-list-note'),
     form: $('rv-form'), stars: $('rv-stars'), name: $('rv-name'), comment: $('rv-comment'),
     count: $('rv-count'), company: $('rv-hp'), submit: $('rv-submit'), status: $('rv-status'),
+    googleAfter: $('rv-google-after'), googleGo: $('rv-google-go'),
   };
+  let lastReview = ''; // what was just sent, for posting it on Google too
   const startedAt = performance.now();
   let page = Number(el.list.dataset.page) || 0; // the Worker may have written page 1 already
   let loading = false;
@@ -184,6 +186,12 @@ function setUp(section) {
   };
   const NAME_RE = /^[\p{L}\p{M}](?:[\p{L}\p{M}'’. -]*[\p{L}\p{M}.])?$/u;
 
+  if (el.googleGo) {
+    el.googleGo.addEventListener('click', () => {
+      if (lastReview && navigator.clipboard) navigator.clipboard.writeText(lastReview).catch(() => {});
+    });
+  }
+
   el.form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (sending) return;
@@ -220,11 +228,14 @@ function setUp(section) {
       });
       const data = await res.json().catch(() => null);
       if (res.status === 201 && data && data.ok) {
+        lastReview = comment;
         el.form.reset();
         paintStars(0);
         updateCount();
         el.status.classList.add('is-good');
         el.status.textContent = 'Thank you! Your review will appear once it has been approved.';
+        // Every reviewer is asked, whatever the rating: Google forbids asking only happy clients.
+        if (el.googleAfter) el.googleAfter.hidden = false;
       } else if (res.status === 400 && data && ['rating', 'name', 'comment'].includes(data.field)) {
         fieldError(data.field, data.message);
       } else {

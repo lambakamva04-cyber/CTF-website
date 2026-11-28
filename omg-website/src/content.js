@@ -23,6 +23,8 @@ const CACHE_MS = 15_000;
 export const ARTIST = 'Asanda Tiwani';
 const FIRST_NAME = 'Asanda';
 const SITE = 'https://ohmyglam.online';
+/** OMG's verified Google Business Profile. Its review form is this link + '/review' (public/index.html). */
+export const GOOGLE_PROFILE = 'https://g.page/r/CQ2oMS3SaYYwECE';
 /**
  * The site's pages, all made from public/index.html: an element marked
  * data-only="…" appears only on the pages it names (pageShell()).
@@ -374,7 +376,7 @@ export function jsonLd(site, origin) {
         url: home,
         logo: `${origin}/img/icon-512.png`,
         image: [`${origin}/og.jpg`, ...photos],
-        description: `Bridal hair and makeup for brides and bridesmaids by ${ARTIST}${area ? ` in ${area}` : ''}, plus soft to bold glam and weave installation for any occasion. Home calls on request; transport is quoted separately.`,
+        description: `A makeup business${area ? ` in ${area}` : ''}, owned and run by makeup artist ${ARTIST}: soft to bold glam for any occasion, bridal packages for brides and bridesmaids, and weave installation and styling. Home calls on request; transport is quoted separately.`,
         founder: { '@id': `${home}#artist` },
         telephone: `+${site.text.phone || WHATSAPP_NUMBER}`,
         address: { '@type': 'PostalAddress', ...(area ? { addressLocality: area } : {}), addressCountry: 'ZA' },
@@ -384,7 +386,7 @@ export function jsonLd(site, origin) {
           priceRange: `R${Math.min(...prices)} – R${Math.max(...prices)}`,
           hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Price List', itemListElement: services.map(offer) },
         } : {}),
-        ...(sameAs.length ? { sameAs } : {}),
+        sameAs: [...sameAs, GOOGLE_PROFILE],
       },
     ],
   });
@@ -515,7 +517,7 @@ export function aboutText(site) {
     from('bridesmaid') !== null && `bridesmaid makeup from R${from('bridesmaid')}`,
   ].filter(Boolean);
   const list = offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers.at(-1)}` : offers.join('');
-  return `OMG – Oh! My Glam is ${ARTIST}'s bridal hair and makeup business${area ? ` in ${area}` : ''}: brides and bridesmaids, and soft to bold glam for any occasion. `
+  return `OMG – Oh! My Glam is ${ARTIST}'s makeup business${area ? ` in ${area}` : ''}: soft to bold glam for any occasion, brides and bridesmaids, and hair too. `
     + (list ? `Prices are in rand: ${list}. ` : '')
     + 'Home calls are available on request; transport is quoted separately. '
     + `To book, choose a service, a day and a free time in the online booking calendar, or WhatsApp or call ${formatPhone(site.text.phone || WHATSAPP_NUMBER)}.`;
@@ -574,11 +576,11 @@ export function menuHtml(site) {
   ].join('');
 }
 
-/** Who Asanda is, for the home page's "Meet Asanda Tiwani" (every fact is from the site). */
+/** What OMG is and who owns it, for the "About OMG" section in both views (every fact is from the site). */
 export function aboutBio(site) {
   const area = areaOf(site);
-  return `${ARTIST} is the bridal hair and makeup artist behind OMG – Oh! My Glam${area ? `, based in ${area}` : ''}. `
-    + `From soft everyday glam to bold looks and whole bridal parties, ${FIRST_NAME} does both the makeup and the hair, and comes to you on request.`;
+  return `OMG – Oh! My Glam is a makeup business${area ? ` in ${area}` : ''}, owned and run by makeup artist ${ARTIST}. `
+    + `${FIRST_NAME} does everything from soft everyday glam to bold looks and whole bridal parties, styles hair too, and comes to you on request.`;
 }
 
 // Reviews, as public/js/reviews.js draws them (card(), starRow(), renderSummary()).
@@ -646,10 +648,11 @@ export function llmsTxt(site, origin) {
     `- [WhatsApp ${formatPhone(phone)}](https://wa.me/${phone})`,
     site.text.instagram && `- [Instagram @${one(site.text.instagram)}](${instagramUrl(site.text.instagram)})`,
     facebook && `- [Facebook](${facebook})`,
+    `- [Google Business Profile and reviews](${GOOGLE_PROFILE})`,
   ].filter(Boolean);
   return [
     '# OMG – Oh! My Glam', '',
-    `> Bridal hair and makeup for brides and bridesmaids by ${ARTIST}${areaOf(site) ? ` in ${one(areaOf(site))}` : ''}, plus soft to bold glam and weave installation for any occasion. Home calls available on request. Prices in South African rand (ZAR).`, '',
+    `> OMG – Oh! My Glam is a makeup business${areaOf(site) ? ` in ${one(areaOf(site))}` : ''}, owned and run by makeup artist ${ARTIST}: soft to bold glam for any occasion, bridal packages for brides and bridesmaids, and weave installation and styling. Home calls available on request. Prices in South African rand (ZAR).`, '',
     `Book online at ${origin}/#book (pick a service, a day and a free time) or on WhatsApp: ${formatPhone(phone)}.`, '',
     ...groups.flatMap(([group, list]) => [`## ${group}`, '', ...list.map(item), '']),
     ...(notes.length ? ['## Good to know', '', ...notes, ''] : []),
