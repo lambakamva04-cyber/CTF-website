@@ -251,6 +251,15 @@ then ⋯ > Copy link), not a search. Once saved, it shows beside Instagram in th
 footer, in the schema.org `sameAs` of Asanda and the business, and in
 `/llms.txt`.
 
+**Google Business Profile.** OMG's verified profile is `GOOGLE_PROFILE` in
+`src/content.js` (https://g.page/r/CQ2oMS3SaYYwECE). It's in the business's
+schema.org `sameAs` and in `/llms.txt`. Its review form (the same link +
+`/review`) sits behind two buttons in `public/index.html`: **Review OMG on
+Google** under the review summary, and **Post it on Google** once a client has
+sent a review on the site, which also copies their review so they can paste it.
+Every reviewer sees it, whatever their rating: Google forbids asking only happy
+clients for reviews, and Google reviews are what move a business up the map.
+
 **The area OMG works in** (Website tab > Contact & text > Area you work in,
 e.g. "Soweto, Johannesburg") goes into Google's title, the description, the H1,
 the schema.org address and the AI summary. Until it is set, the site names no

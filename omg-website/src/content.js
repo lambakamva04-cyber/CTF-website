@@ -23,6 +23,8 @@ const CACHE_MS = 15_000;
 export const ARTIST = 'Asanda Tiwani';
 const FIRST_NAME = 'Asanda';
 const SITE = 'https://ohmyglam.online';
+/** OMG's verified Google Business Profile. Its review form is this link + '/review' (public/index.html). */
+export const GOOGLE_PROFILE = 'https://g.page/r/CQ2oMS3SaYYwECE';
 /**
  * The site's pages, all made from public/index.html: an element marked
  * data-only="…" appears only on the pages it names (pageShell()).
@@ -384,7 +386,7 @@ export function jsonLd(site, origin) {
           priceRange: `R${Math.min(...prices)} – R${Math.max(...prices)}`,
           hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Price List', itemListElement: services.map(offer) },
         } : {}),
-        ...(sameAs.length ? { sameAs } : {}),
+        sameAs: [...sameAs, GOOGLE_PROFILE],
       },
     ],
   });
@@ -646,6 +648,7 @@ export function llmsTxt(site, origin) {
     `- [WhatsApp ${formatPhone(phone)}](https://wa.me/${phone})`,
     site.text.instagram && `- [Instagram @${one(site.text.instagram)}](${instagramUrl(site.text.instagram)})`,
     facebook && `- [Facebook](${facebook})`,
+    `- [Google Business Profile and reviews](${GOOGLE_PROFILE})`,
   ].filter(Boolean);
   return [
     '# OMG – Oh! My Glam', '',

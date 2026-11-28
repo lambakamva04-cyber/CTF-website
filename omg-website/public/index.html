@@ -220,7 +220,8 @@
         ]
       },
       "sameAs": [
-        "https://www.instagram.com/asanda_tiwani/"
+        "https://www.instagram.com/asanda_tiwani/",
+        "https://g.page/r/CQ2oMS3SaYYwECE"
       ]
     }
   ]
@@ -1059,6 +1060,10 @@
   .rv-status:empty { display: none; }
   .rv-status.is-good { color: var(--gold-100); }
   .rv-status.is-bad { color: #ffb4a0; }
+  .rv-google { margin: -14px 0 30px; text-align: center; }
+  .rv-google-after { display: grid; gap: 10px; justify-items: start; }
+  .rv-google-after[hidden] { display: none; }
+  .rv-google-after p { margin: 0; color: var(--cream-soft); }
 </style>
 </head>
 <body>
@@ -1317,6 +1322,7 @@
         <h2 id="reviews-title" class="gold-text">Client Reviews</h2>
       </div>
       <div class="rv-summary" id="rv-summary" aria-live="polite"></div>
+      <p class="rv-google"><a class="btn btn-ghost" href="https://g.page/r/CQ2oMS3SaYYwECE/review" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Review OMG on Google</a></p>
       <ul class="rv-list" id="rv-list"></ul>
       <p class="rv-list-note" id="rv-list-note" hidden></p>
       <div class="rv-app" id="rv-app" hidden>
@@ -1352,6 +1358,10 @@
           </div>
           <button class="btn btn-gold" type="submit" id="rv-submit">Send review</button>
           <p class="rv-status" id="rv-status" role="status" aria-live="polite"></p>
+          <div class="rv-google-after" id="rv-google-after" hidden>
+            <p>Would you post it on Google too? It helps other clients find Asanda. Tap below and your review is copied, ready to paste.</p>
+            <a class="btn btn-gold" id="rv-google-go" href="https://g.page/r/CQ2oMS3SaYYwECE/review" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Post it on Google</a>
+          </div>
           <p class="bk-privacy">Your name and review are shown on this page once Asanda has approved them.</p>
         </form>
       </div>
