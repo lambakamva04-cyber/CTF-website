@@ -1,0 +1,210 @@
+name: Deploy
+
+# Publishes to Cloudflare once a change is merged to main, so nobody has to
+# run `npm run deploy` from a terminal. Each of the three deploys only when
+# its own folder changed. To redeploy without a change, open the Actions tab,
+# pick Deploy, press Run workflow and choose one or all.
+#
+# Needs two repository secrets, set once under Settings > Secrets and
+# variables > Actions > New repository secret:
+#
+#   CLOUDFLARE_API_TOKEN   Cloudflare dashboard > My Profile > API Tokens >
+#                          Create Token > "Edit Cloudflare Workers" template,
+#                          then add Account > D1 > Edit (the platform's
+#                          database migrations need it).
+#   CLOUDFLARE_ACCOUNT_ID  The Account ID on the Workers & Pages overview page.
+#
+# The OMG site is not here: it deploys through its own Cloudflare build (see
+# omg-website/README.md).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [all, marketing-site, platform, demo]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Work out what changed
+    runs-on: ubuntu-latest
+    outputs:
+      marketing: ${{ steps.decide.outputs.marketing }}
+      platform: ${{ steps.decide.outputs.platform }}
+      demo: ${{ steps.decide.outputs.demo }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ inputs.target }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          # $1 is the output, $2 its choice in the Run workflow menu, and the
+          # rest are the paths whose changes deploy it. A push whose previous
+          # commit cannot be compared deploys everything rather than nothing.
+          decide() {
+            name=$1; choice=$2; shift 2
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              if [ "$TARGET" = "all" ] || [ "$TARGET" = "$choice" ]; then value=true; else value=false; fi
+            elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              value=true
+            elif git diff --quiet "$BEFORE" "$AFTER" -- "$@"; then
+              value=false
+            else
+              value=true
+            fi
+            echo "$name=$value" | tee -a "$GITHUB_OUTPUT"
+          }
+          decide marketing marketing-site ctf-website
+          decide platform platform app
+          decide demo demo demo ':(exclude)demo/heartbeat'
+
+  marketing-site:
+    name: Marketing site (www.cutthroughfaster.com)
+    needs: changes
+    if: needs.changes.outputs.marketing == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-marketing-site
+      cancel-in-progress: false
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # The repo root has no lockfile; this installs the Wrangler that
+      # package.json names.
+      - run: npm install --no-audit --no-fund
+
+      - name: Deploy
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+
+  platform:
+    name: Control platform (app.cutthroughfaster.com)
+    needs: changes
+    if: needs.changes.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-platform
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      # Applies only migrations the live database has not had yet, before the
+      # code that needs them goes out. With none new it changes nothing.
+      - name: Apply new database migrations
+        run: npm run db:migrate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      # `npm run deploy` typechecks, builds the dashboard, then deploys.
+      - name: Build and deploy
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+
+  demo:
+    name: Demo pages (demo.cutthroughfaster.com)
+    needs: changes
+    if: needs.changes.outputs.demo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-demo
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: demo
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: .
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: demo/package-lock.json
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # `npm run deploy` builds the Worker with OpenNext, then deploys it.
+      # The demo's secrets live on the Worker in Cloudflare, not here.
+      - name: Build and deploy
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NEXT_TELEMETRY_DISABLED: '1'
+          WRANGLER_SEND_METRICS: 'false'
