@@ -138,8 +138,8 @@ export default function App() {
   useEffect(() => {
     document.title =
       screen === 'dashboard' && session
-        ? `${session.org.name} · Receptionist Dashboard`
-        : `${SCREEN_TITLES[screen]} · Cut Through Faster`;
+        ? `${session.org.name} | Receptionist Dashboard`
+        : `${SCREEN_TITLES[screen]} | Cut Through Faster`;
 
     const previous = previousScreen.current;
     previousScreen.current = screen;
@@ -178,7 +178,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="bg-ink text-cream rounded-lg px-5 py-2.5 text-sm font-medium hover:bg-ink-soft transition"
+            className="bg-ink text-white rounded-lg px-5 py-2.5 text-sm font-medium hover:bg-ink-soft transition"
           >
             Try again
           </button>

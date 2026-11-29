@@ -21,7 +21,7 @@ export function PendingApproval({
       <div className="space-y-6 text-center">
         <div
           className={`h-12 w-12 rounded-full flex items-center justify-center mx-auto ${
-            suspended ? 'bg-red-100' : 'bg-cream-dim'
+            suspended ? 'bg-red-100' : 'bg-gray-100'
           }`}
         >
           {suspended ? (
@@ -51,11 +51,11 @@ export function PendingApproval({
           </p>
         </div>
 
-        <div className="border border-line rounded-xl p-4 text-left space-y-1.5 bg-white">
+        <div className="space-y-1">
           <p className="text-xs text-slate">Signed in as</p>
           <p className="text-sm font-medium">{session.user.email}</p>
           <p className="text-xs text-slate">
-            {session.org.name} · {suspended ? 'Suspended' : 'Pending activation'}
+            {session.org.name}, {suspended ? 'suspended' : 'pending activation'}
           </p>
         </div>
 

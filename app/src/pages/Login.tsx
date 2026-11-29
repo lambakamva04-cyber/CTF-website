@@ -108,9 +108,6 @@ export function Login({
     <BrandShell>
       <div className="space-y-8">
         <div className="space-y-2">
-          <p className="text-xs tracking-widest uppercase text-slate font-medium">
-            Receptionist Dashboard
-          </p>
           <h1 className="text-2xl font-semibold">Sign in</h1>
           <p className="text-sm text-slate">See your calls as they happen.</p>
         </div>

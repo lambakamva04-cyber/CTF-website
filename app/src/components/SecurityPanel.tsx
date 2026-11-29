@@ -115,9 +115,7 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
         </h2>
         {status && (
           <span
-            className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border ${
-              enabled ? 'border-black' : 'border-gray-200 text-slate'
-            }`}
+            className={`inline-flex items-center gap-1.5 text-xs ${enabled ? 'text-black' : 'text-slate'}`}
           >
             {enabled ? (
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -138,11 +136,11 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
       {!status ? (
         <TableSkeleton label="Loading your security settings" rows={2} />
       ) : stage.kind === 'codes' ? (
-        <div className="border-2 border-ink rounded-xl p-5 space-y-3 bg-cream-dim/40">
+        <div className="border-2 border-ink rounded-xl p-5 space-y-3">
           <h3
             ref={codesHeadingRef}
             tabIndex={-1}
-            className="text-[0.65rem] tracking-widest uppercase font-semibold focus:outline-none"
+            className="text-sm font-semibold focus:outline-none"
           >
             Save these now — they are not shown again
           </h3>
@@ -164,7 +162,7 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
           </button>
         </div>
       ) : stage.kind === 'enrolling' ? (
-        <div className="border border-line rounded-xl p-5 space-y-4">
+        <div className="border-y border-line py-5 space-y-4">
           <p id={enrolHelpId} className="text-sm text-slate leading-relaxed">
             Scan this with Google Authenticator, 1Password, or any authenticator app, then enter
             the six-digit code it shows.
@@ -209,7 +207,7 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
           </div>
         </div>
       ) : stage.kind === 'disabling' ? (
-        <div className="border border-line rounded-xl p-5 space-y-3">
+        <div className="border-y border-line py-5 space-y-3">
           <p id={disableHelpId} className="text-sm text-slate">
             Enter a current code — or a backup code — to switch two-step verification off.
           </p>
@@ -242,10 +240,10 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
           </div>
         </div>
       ) : (
-        <div className="border border-line rounded-xl divide-y divide-line">
+        <div className="border-y border-line divide-y divide-line">
           {!enabled ? (
             <>
-              <p className="px-4 py-3 text-sm text-slate leading-relaxed">
+              <p className="py-3 text-sm text-slate leading-relaxed">
                 {adminMode
                   ? 'This account can suspend and block every client, so it needs an authenticator app before the console opens. Scan the code with Google Authenticator, 1Password, Authy or similar.'
                   : "Two-step verification asks for a code as well as your sign-in. It is the single most useful thing you can switch on here — your dashboard carries your callers' names, numbers and what they said."}
@@ -254,13 +252,13 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
                 type="button"
                 onClick={() => void startTotp()}
                 disabled={busy || !status.totpAvailable}
-                className="w-full px-4 py-3 flex items-center justify-between gap-4 hover:bg-cream transition disabled:opacity-40 text-left"
+                className="w-full py-3 flex items-center justify-between gap-4 hover:bg-gray-50 transition disabled:opacity-40 text-left"
               >
                 <span>
                   <span className="block text-sm font-medium">Use an authenticator app</span>
                   <span className="block text-xs text-slate">
                     {status.totpAvailable
-                      ? 'Works offline. Recommended.'
+                      ? 'Works offline. This is the one we recommend.'
                       : 'Not available on this deployment yet.'}
                   </span>
                 </span>
@@ -271,7 +269,7 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
                 type="button"
                 onClick={() => void enableEmail()}
                 disabled={busy || !status.emailAvailable}
-                className="w-full px-4 py-3 flex items-center justify-between gap-4 hover:bg-cream transition disabled:opacity-40 text-left"
+                className="w-full py-3 flex items-center justify-between gap-4 hover:bg-gray-50 transition disabled:opacity-40 text-left"
               >
                 <span>
                   <span className="block text-sm font-medium">Email me a code</span>
@@ -286,7 +284,7 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
             </>
           ) : (
             <>
-              <div className="px-4 py-3 flex items-center justify-between gap-4">
+              <div className="py-3 flex items-center justify-between gap-4">
                 <span>
                   <span className="block text-sm font-medium">Backup codes</span>
                   <span className="block text-xs text-slate">
@@ -310,7 +308,7 @@ export function SecurityPanel({ adminMode = false }: { adminMode?: boolean } = {
                     setCode('');
                     setStage({ kind: 'disabling' });
                   }}
-                  className="w-full px-4 py-3 text-left text-sm hover:bg-cream transition"
+                  className="w-full py-3 text-left text-sm hover:bg-gray-50 transition"
                 >
                   Turn two-step verification off
                 </button>

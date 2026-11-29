@@ -511,17 +511,13 @@ export default function DemoPanel({
         )}
 
         {phase === 'live' && (
-          <div className="rounded-xl border border-ink bg-white p-5">
+          <div className="rounded-xl border border-ink p-5">
             <div className="flex items-center justify-between">
               <h2
                 ref={headingRef}
                 tabIndex={-1}
-                className="flex items-center gap-2.5 font-sans text-[15px] font-semibold tracking-normal focus:outline-none"
+                className="font-sans text-[15px] font-semibold tracking-normal focus:outline-none"
               >
-                <span
-                  className="ctf-pulse inline-block h-2.5 w-2.5 rounded-full bg-signal"
-                  aria-hidden="true"
-                />
                 Hope is on the line
               </h2>
               <p className="font-mono text-[15px] tabular-nums text-ink-soft">
@@ -556,7 +552,7 @@ export default function DemoPanel({
                 read at any point. */}
             <h3
               id="live-captions-heading"
-              className="mt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint"
+              className="mt-5 text-[14px] font-semibold"
             >
               Live captions
             </h3>
@@ -588,7 +584,7 @@ export default function DemoPanel({
         )}
 
         {phase === 'ended' && (
-          <div className="rounded-xl border border-line bg-white p-5">
+          <div className="border-t border-line pt-6">
             <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
               That was Hope.
             </h2>
@@ -618,21 +614,21 @@ export default function DemoPanel({
         )}
 
         {phase === 'expired' && (
-          <div className="rounded-xl border border-line bg-white p-5">
+          <div className="border-t border-line pt-6">
             <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
               You&rsquo;ve already spoken to Hope.
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
-              This link runs one live conversation, and it has had its turn. The next step is a real
-              one: fifteen minutes with us, with Hope connected to your actual diary and answering
-              the calls your front desk can&rsquo;t get to.
+              This link runs one live conversation, and it has had its turn. The next step is
+              fifteen minutes with us, with Hope connected to your actual diary and answering the
+              calls your front desk can&rsquo;t get to.
             </p>
             <BookingLink href={bookingUrl} />
           </div>
         )}
 
         {phase === 'limited' && (
-          <div className="rounded-xl border border-line bg-white p-5">
+          <div className="border-t border-line pt-6">
             <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
               {limitReason === 'ip_cooldown'
                 ? 'You’ve had your turns for now.'
@@ -648,7 +644,7 @@ export default function DemoPanel({
         )}
 
         {phase === 'mic_denied' && (
-          <div className="rounded-xl border border-line bg-white p-5">
+          <div className="border-t border-line pt-6">
             <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
               Your browser is blocking the microphone.
             </h2>
@@ -679,13 +675,13 @@ export default function DemoPanel({
               Try again
             </button>
             <p className="mt-3 text-center text-[13px] text-ink-faint">
-              Rather not? <BookingTextLink href={bookingUrl} />
+              If you would rather not, <BookingTextLink href={bookingUrl} />
             </p>
           </div>
         )}
 
         {phase === 'failed' && (
-          <div className="rounded-xl border border-line bg-white p-5">
+          <div className="border-t border-line pt-6">
             <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
               Hope couldn&rsquo;t connect.
             </h2>
@@ -701,7 +697,7 @@ export default function DemoPanel({
               Try again
             </button>
             <p className="mt-3 text-center text-[13px] text-ink-faint">
-              Still nothing? <BookingTextLink href={bookingUrl} />
+              If it still will not connect, <BookingTextLink href={bookingUrl} />
             </p>
           </div>
         )}
@@ -768,10 +764,8 @@ function WhatHopeKnows({ business }: { business: PublicProspect }) {
   const copy = INDUSTRY_COPY[business.industry];
   const services = joinServices(business.services);
   return (
-    <section className="mt-8 rounded-xl border border-line bg-white/60 p-5">
-      <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-faint">
-        What Hope already knows
-      </h2>
+    <section className="mt-8 border-t border-line pt-6">
+      <h2 className="text-[15px] font-semibold">What Hope already knows</h2>
       <dl className="mt-4 space-y-3 text-[15px]">
         <div className="flex gap-3">
           <dt className="w-20 shrink-0 text-ink-faint">{copy.businessLabel}</dt>

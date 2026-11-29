@@ -12,7 +12,7 @@
  * Two differences from public/logo.svg, and only two. There is no background
  * tile, so the mark sits directly on whatever it is placed over; and the fill is
  * `currentColor` rather than a fixed grey, so one component serves the dark
- * header and the cream page. The standalone file keeps its own background
+ * header and the white page. The standalone file keeps its own background
  * because a favicon has no page behind it to inherit.
  */
 const MARK_PATH =

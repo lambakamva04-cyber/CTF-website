@@ -18,7 +18,7 @@ import {
   Skeleton,
   StatGridSkeleton,
 } from '../components/Skeleton';
-import { Banner, MinuteMeter, SegmentedControl, StatCard, StatusPill } from '../components/ui';
+import { Banner, MinuteMeter, SegmentedControl, StatRow, StatusText } from '../components/ui';
 import { usePoll } from '../hooks/usePoll';
 import { useTranscript } from '../hooks/useTranscript';
 import { api, ApiError } from '../lib/api';
@@ -175,17 +175,11 @@ export function Dashboard({ session, onSignOut, onSessionExpired }: Props) {
           the bottom-left corner (public/a11y.js). */}
       <div className="font-body max-w-2xl mx-auto px-6 pt-10 pb-20 sm:pt-14 md:pb-14 space-y-10">
         <header className="space-y-3">
-          <div className="flex items-center gap-2 text-slate">
-            <LogoMark size={20} />
-            <p className="text-xs tracking-widest uppercase font-medium">
-              Powered by Cut Through Faster
-            </p>
-          </div>
           <div className="flex items-center justify-between gap-4">
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight truncate">
               {org.name}
             </h1>
-            <StatusPill active={org.receptionistLinked} />
+            <StatusText active={org.receptionistLinked} />
           </div>
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-slate truncate">Signed in as {user.name}</p>
@@ -255,17 +249,19 @@ export function Dashboard({ session, onSignOut, onSessionExpired }: Props) {
               <StatGridSkeleton />
             ) : (
               <>
-                <div className="grid grid-cols-3 gap-3">
-                  <StatCard label="Calls Taken" value={metrics.data?.total ?? 0} />
-                  <StatCard label="Booked" value={metrics.data?.booked ?? 0} />
-                  <StatCard label="Booking Rate" value={`${metrics.data?.rate ?? 0}%`} />
-                </div>
+                <StatRow
+                  items={[
+                    { label: 'Calls Taken', value: metrics.data?.total ?? 0 },
+                    { label: 'Booked', value: metrics.data?.booked ?? 0 },
+                    { label: 'Booking Rate', value: `${metrics.data?.rate ?? 0}%` },
+                  ]}
+                />
 
                 {period !== 'today' && (metrics.data?.trend.length ?? 0) > 0 && (
-                  <div className="border border-gray-200 rounded-2xl p-5 sm:p-6">
-                    <p className="text-xs font-medium text-slate uppercase tracking-wide mb-4">
+                  <div>
+                    <h3 className="text-sm font-medium text-slate mb-4">
                       {period === 'week' ? 'Last 7 Days' : 'Last 5 Weeks'}
-                    </p>
+                    </h3>
                     {/* The chart is a lazy chunk and the largest one in the app.
                         Holding its exact height keeps the page from jumping when
                         it arrives. */}
@@ -292,19 +288,18 @@ export function Dashboard({ session, onSignOut, onSessionExpired }: Props) {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <StatCard
-                  label="Minutes Used"
-                  value={`${metrics.data.billing.minutesUsed} / ${metrics.data.billing.planMinutes}`}
-                />
-                <StatCard label="Extra Minutes" value={metrics.data.billing.extraMinutes} />
-                <StatCard
-                  label="Overage"
-                  value={formatZar(metrics.data.billing.extraCostZar)}
-                />
-              </div>
+              <StatRow
+                items={[
+                  {
+                    label: 'Minutes Used',
+                    value: `${metrics.data.billing.minutesUsed} / ${metrics.data.billing.planMinutes}`,
+                  },
+                  { label: 'Extra Minutes', value: metrics.data.billing.extraMinutes },
+                  { label: 'Overage', value: formatZar(metrics.data.billing.extraCostZar) },
+                ]}
+              />
 
-              <div className="border border-gray-200 rounded-2xl p-5 sm:p-6">
+              <div>
                 <MinuteMeter
                   used={metrics.data.billing.minutesUsed}
                   plan={metrics.data.billing.planMinutes}
@@ -338,7 +333,7 @@ export function Dashboard({ session, onSignOut, onSessionExpired }: Props) {
                     setFilter(option.value);
                     setExpandedId(null);
                   }}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition font-medium ${
+                  className={`text-xs px-3 py-1.5 rounded-md border transition font-medium ${
                     filter === option.value
                       ? 'border-black bg-black text-white'
                       : 'border-gray-200 text-slate hover:border-black hover:text-black'
@@ -400,7 +395,7 @@ export function Dashboard({ session, onSignOut, onSessionExpired }: Props) {
         <footer className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 text-slate">
             <LogoMark size={18} />
-            <span className="text-xs">AI Receptionist</span>
+            <span className="text-xs">Powered by Cut Through Faster</span>
           </span>
           <span className="flex gap-4 text-xs text-slate">
             <a href="/terms" className="hover:text-ink transition">

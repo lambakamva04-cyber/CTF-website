@@ -119,7 +119,7 @@ export function CallRow({ call, expanded, onToggle, timeZone }: Props) {
             </p>
             <p className="text-xs text-slate">
               {formatRelativeDate(call.startedAt, timeZone)}
-              {call.durationS !== null ? ` · ${formatDuration(call.durationS)}` : ''}
+              {call.durationS !== null ? ` (${formatDuration(call.durationS)})` : ''}
             </p>
           </div>
         </div>
@@ -150,7 +150,7 @@ export function CallRow({ call, expanded, onToggle, timeZone }: Props) {
 
           {call.outcome === 'booked' && (call.service ?? call.bookingWhen) && (
             <p className="text-sm font-medium">
-              Booked: {[call.service, call.bookingWhen].filter(Boolean).join(' · ')}
+              Booked: {[call.service, call.bookingWhen].filter(Boolean).join(', ')}
             </p>
           )}
           {call.outcome === 'resolved' && (

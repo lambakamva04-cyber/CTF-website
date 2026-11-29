@@ -1,25 +1,33 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export function StatusPill({ active, label }: { active: boolean; label?: string }) {
+export function StatusText({ active, label }: { active: boolean; label?: string }) {
   const text = label ?? (active ? 'Active' : 'Offline');
-  return (
-    <div className="flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-full shrink-0">
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full bg-black ${active ? 'animate-pulse' : 'opacity-20'}`}
-      />
-      <span className="text-xs font-medium text-gray-600">{text}</span>
-    </div>
-  );
+  return <p className="text-sm font-medium text-gray-600 shrink-0">{text}</p>;
 }
 
-export function StatCard({ label, value }: { label: string; value: string | number }) {
+/**
+ * A line of figures between two rules. Plain text rather than a card per
+ * figure, so a row of numbers reads as one block of data.
+ */
+export function StatRow({
+  items,
+  columns = 'grid-cols-3',
+}: {
+  items: { label: string; value: string | number }[];
+  columns?: string;
+}) {
   return (
-    <div className="border border-gray-200 rounded-2xl p-4 sm:p-5 text-center">
-      <p className="font-display text-xl sm:text-2xl font-semibold tabular-nums">{value}</p>
-      <p className="text-xs text-slate mt-1">{label}</p>
-    </div>
+    <dl className={`grid gap-x-4 gap-y-5 border-y border-gray-200 py-4 ${columns}`}>
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0">
+          <dt className="text-xs text-slate">{item.label}</dt>
+          <dd className="font-display text-xl sm:text-2xl font-semibold tabular-nums mt-1">
+            {item.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -85,14 +93,14 @@ export function SegmentedControl<T extends string>({
   // A set of toggle buttons rather than tabs: each option filters what is
   // already on the page, and there is no panel for a tab to control.
   return (
-    <div role="group" aria-label={ariaLabel} className="inline-flex items-center bg-gray-50 rounded-full p-1 text-xs">
+    <div role="group" aria-label={ariaLabel} className="inline-flex items-center bg-gray-50 rounded-md p-1 text-xs">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`px-3 py-1.5 rounded-full transition font-medium ${
+          className={`px-3 py-1.5 rounded transition font-medium ${
             value === option.value ? 'bg-black text-white' : 'text-slate hover:text-black'
           }`}
         >
