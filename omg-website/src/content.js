@@ -258,8 +258,6 @@ function bookText(service) {
   return lines.join('\n');
 }
 
-const ARROW = '<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>';
-
 export function serviceItem(s, phone) {
   const meter = s.level
     ? `<span class="meter" aria-label="Glam level ${s.level} of 3">${[1, 2, 3].map((i) => (i <= s.level ? '<i class="on"></i>' : '<i></i>')).join('')}</span>`
@@ -268,7 +266,7 @@ export function serviceItem(s, phone) {
   return `<li class="svc"><div class="svc-line"><span class="svc-name">${esc(s.name)}</span><span class="svc-dots" aria-hidden="true"></span>`
     + `<span class="svc-price gold-text">R${s.price}</span></div><div class="svc-meta">${meter}${note}`
     + `<a data-service="${esc(s.id)}" class="svc-book" href="${esc(waHref(phone, bookText(s)))}" target="_blank" rel="noopener" `
-    + `aria-label="Book ${esc(s.name)}, R${s.price}">Book ${ARROW}</a></div></li>`;
+    + `aria-label="Book ${esc(s.name)}, R${s.price}">Book</a></div></li>`;
 }
 
 export function packageArticle(s, phone) {
@@ -277,7 +275,7 @@ export function packageArticle(s, phone) {
     ? `<div class="pkg-incl">${groups.map((g) => `<div>${g.heading ? `<h4>${esc(g.heading)}</h4>` : ''}<ul>${g.items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul></div>`).join('')}</div>`
     : '';
   const note = s.note ? `<p class="pkg-note">${esc(s.note)}</p>` : '';
-  return `<article class="pkg" aria-labelledby="pkg-${esc(s.id)}"><div class="pkg-main"><span class="pkg-tag">For the bride</span>`
+  return `<article class="pkg" aria-labelledby="pkg-${esc(s.id)}"><div class="pkg-main">`
     + `<h3 id="pkg-${esc(s.id)}" class="gold-text">${esc(s.name)}</h3><p class="pkg-price gold-text">R${s.price}</p>${note}`
     + `<a data-service="${esc(s.id)}" class="btn btn-gold" href="${esc(waHref(phone, bookText(s)))}" target="_blank" rel="noopener" `
     + `aria-label="Book the ${esc(s.name)}, R${s.price}"><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>Book the package</a></div>`
@@ -289,8 +287,8 @@ const PHOTO_SIZES = {
   before_after: '(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px',
 };
 const PHOTO_CTA = {
-  looks: `<li class="g-cta"><a class="cta-tile" href="#book"><strong>Your turn.</strong><span>Book your glam ${ARROW}</span></a></li>`,
-  before_after: `<li><a class="cta-tile" href="#book"><strong>Ready for your after?</strong><span>Book your glam ${ARROW}</span></a></li>`,
+  looks: '<li class="g-cta"><a class="cta-tile" href="#book"><strong>Book your glam</strong><span>Pick a service, a day and a free time</span></a></li>',
+  before_after: '<li><a class="cta-tile" href="#book"><strong>Ready for your after?</strong><span>Book your glam</span></a></li>',
 };
 
 export function photoItem(p) {
@@ -489,11 +487,11 @@ export function metaDescription(site, page = 'home') {
 
 /** The words under the logo in the H1 (HTML): who, what, and where once the area is set. */
 const HERO = {
-  home: `<b>${ARTIST}</b> · bridal hair &amp; makeup artist`,
+  home: `<b>${ARTIST}</b>, bridal hair &amp; makeup artist`,
   makeup: `Makeup by <b>${ARTIST}</b>`,
   hair: `Hair installation &amp; styling by <b>${ARTIST}</b>`,
   bridal: `Bridal hair &amp; makeup by <b>${ARTIST}</b>`,
-  menu: `<b>${ARTIST}</b> · bridal hair &amp; makeup artist`,
+  menu: `<b>${ARTIST}</b>, bridal hair &amp; makeup artist`,
   gallery: `Makeup &amp; hair photos by <b>${ARTIST}</b>`,
   reviews: `Client reviews for <b>${ARTIST}</b>`,
   book: `Book your glam with <b>${ARTIST}</b>`,
@@ -556,12 +554,12 @@ export function menuHtml(site) {
     const list = services.filter((s) => PAGES[page].cards.includes(s.card));
     if (!list.length) return '';
     return `<a class="card svc-card" href="${PAGES[page].path}"><div class="card-head"><h3 class="gold-text">${title}</h3><span>From R${Math.min(...list.map((s) => s.price))}</span></div>`
-      + `<p class="svc-card-list">${summary(list).map(esc).join(' · ')}</p>`
-      + `<span class="svc-card-go">${go} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>`;
+      + `<p class="svc-card-list">${summary(list).map(esc).join(', ')}</p><span class="svc-card-go">${go}</span></a>`;
   };
   const names = (list) => list.map((s) => s.name);
-  const option = (href, title, label, text, go) => `<a class="card svc-card" href="${href}"><div class="card-head"><h3 class="gold-text">${title}</h3><span>${esc(label)}</span></div>`
-    + `<p class="svc-card-list">${esc(text)}</p><span class="svc-card-go">${go} <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>`;
+  // A row's label (a count) only when there is something to count.
+  const option = (href, title, label, text, go) => `<a class="card svc-card" href="${href}"><div class="card-head"><h3 class="gold-text">${title}</h3>${label ? `<span>${esc(label)}</span>` : ''}</div>`
+    + `<p class="svc-card-list">${esc(text)}</p><span class="svc-card-go">${go}</span></a>`;
   return [
     card('makeup', 'Makeup', 'See the makeup prices', names),
     card('hair', 'Hair', 'See the hair prices', names),
@@ -570,9 +568,9 @@ export function menuHtml(site) {
       list.some((s) => s.card === 'bride') && 'Bride options',
       list.some((s) => s.card === 'bridesmaid') && 'Bridesmaids',
     ].filter(Boolean)),
-    option('/gallery', 'Gallery', site.photos.length ? `${site.photos.length} photos` : 'Photos', 'Looks and before & after', 'See the photos'),
-    option('/reviews', 'Reviews', site.reviews?.count ? `${site.reviews.count} ${site.reviews.count === 1 ? 'review' : 'reviews'}` : 'New', 'What clients say, and room for yours', 'Read the reviews'),
-    option('/book', 'Book', 'Online', 'Pick a service, a day and a free time', 'Book an appointment'),
+    option('/gallery', 'Gallery', site.photos.length ? `${site.photos.length} photos` : '', 'Looks and before & after', 'See the photos'),
+    option('/reviews', 'Reviews', site.reviews?.count ? `${site.reviews.count} ${site.reviews.count === 1 ? 'review' : 'reviews'}` : '', 'What clients say, and room for yours', 'Read the reviews'),
+    option('/book', 'Book', '', 'Pick a service, a day and a free time', 'Book an appointment'),
   ].join('');
 }
 
@@ -605,7 +603,7 @@ export function reviewSummaryHtml({ count, average }) {
   if (!count) return `<p class="rv-empty">No reviews yet. Had your glam done by ${FIRST_NAME}? Be the first to leave one.</p>`;
   const avg = average.toFixed(1);
   return `<span class="rv-score">${avg}</span>${starRowHtml(average, `Average ${avg} out of 5 stars`, 'avg')}`
-    + `<span class="rv-outof">out of 5 · ${count} ${count === 1 ? 'review' : 'reviews'}</span>`;
+    + `<span class="rv-outof">out of 5, from ${count} ${count === 1 ? 'review' : 'reviews'}</span>`;
 }
 
 /** The text under a shared link's title (WhatsApp, Facebook). */
@@ -625,7 +623,7 @@ export function shareDescription(site, page = 'home') {
     hair: () => each('hair'),
     bridal: () => [pkg && `${pkg.name} R${pkg.price}`, from('bride') !== null && `Bride from R${from('bride')}`, from('bridesmaid') !== null && `Bridesmaids from R${from('bridesmaid')}`],
   }[page]().filter(Boolean);
-  return `${parts.length ? `${parts.join(' · ')}. ` : ''}Book online or on WhatsApp: ${phone}.`.slice(0, 300);
+  return `${parts.length ? `${parts.join(', ')}. ` : ''}Book online or on WhatsApp: ${phone}.`.slice(0, 300);
 }
 
 /** /llms.txt (llmstxt.org): the price list and how to book, as Markdown, from the same rows as the page. */

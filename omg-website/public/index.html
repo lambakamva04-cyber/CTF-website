@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="OMG – Oh! My Glam">
 <meta property="og:locale" content="en_ZA">
 <meta property="og:title" content="Asanda Tiwani – Bridal Hair &amp; Makeup Artist | OMG">
-<meta property="og:description" content="Soft Glam R750 · Full Glam R850 · Bold / Dramatic R950 · Hair from R400. Book online or on WhatsApp: +27 78 576 7604.">
+<meta property="og:description" content="Soft Glam R750, Full Glam R850, Bold / Dramatic R950, Hair from R400. Book online or on WhatsApp: +27 78 576 7604.">
 <!-- Share previews need an absolute image URL; the Worker rewrites this one
      for whichever domain served the page (src/index.js). -->
 <meta property="og:image" content="/og.jpg">
@@ -248,8 +248,6 @@
     --cream:      #F7EDD8;
     --cream-soft: rgba(247, 237, 216, 0.76);
     --cream-faint: rgba(247, 237, 216, 0.56);
-    --band-top: #F5E6BE;
-    --band-bot: #E6CB8C;
     --line: rgba(230, 194, 122, 0.30);
     --gold-text: linear-gradient(180deg, #FFF3CF 0%, #F0D28E 38%, #D4A452 66%, #B07E33 100%);
     --gold-fill: linear-gradient(180deg, #F8E3A8 0%, #E3BD6C 52%, #C99643 100%);
@@ -397,21 +395,17 @@
 
   /* ===== Hero ===== */
   .hero { text-align: center; padding: 44px 0 64px; }
-  /* Simple or Full menu: the two ways to view the site. */
-  .view-switch {
-    display: inline-flex; gap: 4px; padding: 3px; margin: 0 0 22px;
-    border: 1px solid var(--line); border-radius: 999px; background: rgba(31, 14, 11, .45);
-  }
+  /* Simple or Full menu: the two ways to view the site, at the foot of the header. */
+  .view-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; margin: 22px 0 0; }
   .view-switch a {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px;
-    font: 600 13px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase;
-    color: var(--cream-soft); text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 44px;
+    font: 500 14px/1 var(--sans); color: var(--cream-faint); text-decoration: none;
   }
   .view-switch a:hover { color: var(--gold-100); }
-  .view-switch a[aria-current="page"] { background: var(--gold-fill); color: var(--cocoa-900); }
+  .view-switch a[aria-current="page"] { color: var(--gold-100); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
   /* Gallery, Reviews and Book: a short header, so the page's own content is on the first screen. */
   .hero.hero-compact { padding: 22px 0 4px; }
-  .hero-compact .view-switch { margin-bottom: 14px; }
+  .hero-compact .view-switch { margin-top: 10px; }
   .hero-compact .logo-stage { --w: min(210px, 54vw); }
   .hero-compact .lede { margin-bottom: 0; }
   .hero-compact + .section { padding-top: 36px; }
@@ -422,12 +416,10 @@
   .logo-stage { --w: min(520px, 88vw); --u: calc(var(--w) / 100); position: relative; display: block; width: var(--w); margin: 0 auto; }
   .hero-logo { width: 100%; height: auto; }
 
-  /* Sparkles on the logo. Each glint is placed as a percentage of the logo,
-     so they stay in position at every screen size. Thirteen sit on the
-     sparkles already painted into the logo and flare in turn, so those
-     sparkles appear to twinkle. Three more travel around the outline of the
-     OMG letters. Only transform and opacity are animated, which keeps it
-     smooth on phones. */
+  /* The sparkles painted into the logo twinkle: each glint sits on one of
+     them, placed as a percentage of the logo so it stays in position at every
+     screen size, and they flare in turn. Only transform and opacity are
+     animated, which keeps it smooth on phones. */
   .glints { position: absolute; inset: 0; pointer-events: none; }
   .glints i {
     position: absolute; left: var(--x, 0); top: var(--y, 0);
@@ -443,44 +435,13 @@
     15% { opacity: .7;  transform: scale(.6) rotate(22deg); }
     21% { opacity: 1;   transform: scale(.86) rotate(30deg); }
   }
-  /* A traveller: a point that is carried around the outline of the OMG
-     letters, holding one glint that shimmers as it goes. */
-  .glints b { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: glint-orbit var(--t, 20s) var(--d, 0s) linear infinite; }
-  .glints b i { --s: .62; animation: glint-shimmer 1.7s var(--d, 0s) ease-in-out infinite; }
-  @keyframes glint-shimmer {
-    0%, 100% { opacity: .8; transform: scale(.42) rotate(0deg); }
-    50% { opacity: 1; transform: scale(1) rotate(45deg); }
-  }
-  @keyframes glint-orbit {
-    0% { transform: translate(calc(var(--u) * 1.8), calc(var(--u) * 21.3)); }  2.5% { transform: translate(calc(var(--u) * 2.7), calc(var(--u) * 15.4)); }
-    5% { transform: translate(calc(var(--u) * 5.6), calc(var(--u) * 10.2)); }  7.5% { transform: translate(calc(var(--u) * 9.9), calc(var(--u) * 6.1)); }
-    10% { transform: translate(calc(var(--u) * 15.4), calc(var(--u) * 3.8)); }  12.5% { transform: translate(calc(var(--u) * 21.3), calc(var(--u) * 2.9)); }
-    15% { transform: translate(calc(var(--u) * 27.2), calc(var(--u) * 3.7)); }  17.5% { transform: translate(calc(var(--u) * 32.7), calc(var(--u) * 6.0)); }
-    20% { transform: translate(calc(var(--u) * 37.7), calc(var(--u) * 4.6)); }  22.5% { transform: translate(calc(var(--u) * 43.7), calc(var(--u) * 4.4)); }
-    25% { transform: translate(calc(var(--u) * 49.7), calc(var(--u) * 4.4)); }  27.5% { transform: translate(calc(var(--u) * 55.7), calc(var(--u) * 4.4)); }
-    30% { transform: translate(calc(var(--u) * 61.6), calc(var(--u) * 4.4)); }  32.5% { transform: translate(calc(var(--u) * 67.6), calc(var(--u) * 4.6)); }
-    35% { transform: translate(calc(var(--u) * 73.2), calc(var(--u) * 6.3)); }  37.5% { transform: translate(calc(var(--u) * 78.8), calc(var(--u) * 4.3)); }
-    40% { transform: translate(calc(var(--u) * 84.7), calc(var(--u) * 3.4)); }  42.5% { transform: translate(calc(var(--u) * 90.6), calc(var(--u) * 4.4)); }
-    45% { transform: translate(calc(var(--u) * 94.2), calc(var(--u) * 8.3)); }  47.5% { transform: translate(calc(var(--u) * 94.6), calc(var(--u) * 14.2)); }
-    50% { transform: translate(calc(var(--u) * 96.2), calc(var(--u) * 20.0)); }  52.5% { transform: translate(calc(var(--u) * 96.3), calc(var(--u) * 26.0)); }
-    55% { transform: translate(calc(var(--u) * 94.8), calc(var(--u) * 31.6)); }  57.5% { transform: translate(calc(var(--u) * 89.3), calc(var(--u) * 34.0)); }
-    60% { transform: translate(calc(var(--u) * 83.4), calc(var(--u) * 35.0)); }  62.5% { transform: translate(calc(var(--u) * 77.6), calc(var(--u) * 34.2)); }
-    65% { transform: translate(calc(var(--u) * 71.7), calc(var(--u) * 33.0)); }  67.5% { transform: translate(calc(var(--u) * 65.7), calc(var(--u) * 33.1)); }
-    70% { transform: translate(calc(var(--u) * 59.7), calc(var(--u) * 33.2)); }  72.5% { transform: translate(calc(var(--u) * 53.8), calc(var(--u) * 32.5)); }
-    75% { transform: translate(calc(var(--u) * 47.9), calc(var(--u) * 32.0)); }  77.5% { transform: translate(calc(var(--u) * 42.0), calc(var(--u) * 33.1)); }
-    80% { transform: translate(calc(var(--u) * 36.2), calc(var(--u) * 33.5)); }  82.5% { transform: translate(calc(var(--u) * 33.1), calc(var(--u) * 38.6)); }
-    85% { transform: translate(calc(var(--u) * 28.2), calc(var(--u) * 39.7)); }  87.5% { transform: translate(calc(var(--u) * 22.3), calc(var(--u) * 38.7)); }
-    90% { transform: translate(calc(var(--u) * 16.4), calc(var(--u) * 37.9)); }  92.5% { transform: translate(calc(var(--u) * 10.8), calc(var(--u) * 35.9)); }
-    95% { transform: translate(calc(var(--u) * 6.0), calc(var(--u) * 32.3)); }  97.5% { transform: translate(calc(var(--u) * 3.0), calc(var(--u) * 27.1)); }
-    100% { transform: translate(calc(var(--u) * 1.8), calc(var(--u) * 21.3)); }
-  }
   @media (prefers-reduced-motion: reduce) { .glints { display: none; } }
   .kicker {
     display: block;
     margin: 18px 0 0;
-    font: 500 clamp(12px, 3.4vw, 15px)/1.4 var(--sans);
-    letter-spacing: .34em; text-transform: uppercase;
+    font: 500 clamp(17px, 4.4vw, 20px)/1.4 var(--sans);
     color: var(--gold-200);
+    text-wrap: balance;
   }
   .kicker b { font-weight: 700; color: var(--gold-50); }
   .lede {
@@ -489,33 +450,21 @@
     color: var(--cream-soft);
   }
   .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+  /* Starting prices under the buttons: a line of plain links. */
   .chips {
-    list-style: none; padding: 0; margin: 30px auto 0;
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px;
+    list-style: none; padding: 0; margin: 18px auto 0;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px;
   }
-  .chips li {
-    font: 500 13px/1 var(--sans); letter-spacing: .04em;
-    padding: 9px 14px; border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(31, 14, 11, .35);
-    color: var(--cream-soft);
-  }
-  .chips a { display: block; margin: -9px -14px; padding: 9px 14px; border-radius: inherit; text-decoration: none; }
-  .chips b { color: var(--gold-100); font-weight: 700; }
+  .chips li { font: 500 15px/1.4 var(--sans); color: var(--cream-soft); }
+  .chips a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .chips a:hover { color: var(--gold-100); text-decoration: underline; text-underline-offset: 4px; }
+  .chips b { margin-left: .3em; color: var(--gold-100); font-weight: 700; }
 
-  .sparkle { position: absolute; width: 22px; height: 22px; fill: var(--gold-50); filter: drop-shadow(0 0 6px rgba(255, 230, 170, .9)); pointer-events: none; display: none; }
-  @media (min-width: 1000px) { .sparkle { display: block; } }
 
   /* ===== Section headings ===== */
   .section { padding: 72px 0; }
   @media (min-width: 640px) { .section { padding: 96px 0; } }
   .section-head { text-align: center; margin-bottom: 40px; }
-  .eyebrow {
-    display: block;
-    font: 400 clamp(30px, 6vw, 40px)/1 var(--script);
-    color: var(--gold-300);
-    margin-bottom: 4px;
-  }
   .section-head h2 {
     margin: 0;
     font: 600 clamp(36px, 7vw, 54px)/1.05 var(--serif);
@@ -528,43 +477,33 @@
   }
   .section-head p { max-width: 46ch; margin: 14px auto 0; color: var(--cream-soft); }
 
-  /* ===== The services menu and "Meet Asanda Tiwani" (home page) ===== */
-  .svc-menu { display: grid; gap: 20px; }
-  @media (min-width: 860px) { .svc-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
-  .svc-card { color: inherit; text-decoration: none; padding-bottom: 24px; transition: transform .15s ease, border-color .15s ease; }
-  .svc-card:hover { transform: translateY(-2px); border-color: rgba(230, 194, 122, .6); }
-  @media (prefers-reduced-motion: reduce) { .svc-card:hover { transform: none; } }
+  /* ===== The full menu's list of pages, and "About OMG" ===== */
+  /* One row per page, ruled like the price lists: two columns on wide screens. */
+  .svc-menu { display: grid; column-gap: 56px; }
+  @media (min-width: 860px) { .svc-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .svc-card { color: inherit; text-decoration: none; padding: 22px 0 24px; border-top: 1px solid var(--line); }
+  .svc-card .card-head { padding-bottom: 0; border-bottom: 0; }
   .svc-card .card-head h3 { font-size: 30px; }
-  .svc-card-list { margin: 16px 0 20px; color: var(--cream-soft); line-height: 1.5; }
-  .svc-card-go { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1.2 var(--sans); color: var(--gold-200); }
+  .svc-card-list { margin: 8px 0 12px; color: var(--cream-soft); line-height: 1.5; }
+  .svc-card-go { margin-top: auto; font: 600 14px/1.2 var(--sans); color: var(--gold-200); text-decoration: underline; text-decoration-color: rgba(241, 217, 154, .4); text-underline-offset: 4px; }
+  .svc-card:hover .svc-card-go { color: var(--gold-50); text-decoration-color: currentColor; }
   .about .section-head { margin-bottom: 0; }
   .about .section-head p { max-width: 58ch; font-size: 17px; }
   /* A service page shows one price card: centred, not in half of a two-column grid. */
   .menu > .card:only-child { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 680px; }
+  .menu:has(> .card:only-child) + .fine-print { max-width: 680px; margin-inline: auto; }
 
   /* ===== Price list ===== */
-  .menu { display: grid; gap: 20px; }
-  @media (min-width: 860px) { .menu { grid-template-columns: 1.1fr 1fr; gap: 28px; } }
-  .card {
-    display: flex; flex-direction: column;
-    background: rgba(31, 14, 11, .42);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 26px 20px 12px;
-    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
-  }
-  @media (min-width: 640px) { .card { padding: 32px 32px 16px; } }
+  /* Each list is a title over ruled rows, like a printed price list; no box around it. */
+  .menu { display: grid; gap: 44px; }
+  @media (min-width: 860px) { .menu { grid-template-columns: 1.1fr 1fr; gap: 56px; } }
+  .card { display: flex; flex-direction: column; }
   .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   .card-head h3 { margin: 0; font: 600 34px/1 var(--serif); }
-  .card-head span { font: 600 12px/1.3 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--cream-faint); text-align: right; }
+  .card-head span { font: 500 15px/1.3 var(--sans); color: var(--cream-faint); text-align: right; }
 
   .svc-list { list-style: none; margin: 0; padding: 0; }
-  .card-note {
-    margin: auto 0 16px; padding: 14px 16px;
-    border-radius: 14px;
-    border: 1px dashed rgba(230, 194, 122, .4);
-    font-size: 14px; line-height: 1.5; color: var(--cream-soft);
-  }
+  .card-note { margin: 18px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--cream-soft); }
   .card-note b { color: var(--gold-100); font-weight: 600; }
   .svc { padding: 18px 0; border-bottom: 1px dashed rgba(230, 194, 122, .2); }
   .svc:last-child { border-bottom: 0; }
@@ -578,96 +517,58 @@
   .meter i.on { background: var(--gold-300); }
   .svc-book {
     margin-left: auto;
-    display: inline-flex; align-items: center; gap: 6px;
-    font: 600 13px/1 var(--sans); letter-spacing: .03em;
-    color: var(--gold-200); text-decoration: none;
+    display: inline-flex; align-items: center;
+    font: 600 14px/1 var(--sans); letter-spacing: .02em;
+    color: var(--gold-200);
+    text-decoration: underline; text-decoration-color: rgba(241, 217, 154, .4); text-underline-offset: 4px;
     padding: 7px 0;
     min-height: 44px; margin-block: -7px; /* a 44px tap target in the same space */
-    border-bottom: 1px solid transparent;
   }
-  .svc-book:hover { color: var(--gold-50); border-bottom-color: currentColor; }
+  .svc-book:hover { color: var(--gold-50); text-decoration-color: currentColor; }
 
-  .fine-print {
-    display: flex; gap: 14px; align-items: flex-start;
-    margin-top: 28px; padding: 18px 20px;
-    border-radius: 18px;
-    background: linear-gradient(180deg, var(--band-top), var(--band-bot));
-    color: var(--cocoa-900);
+  /* Notes under a price list (home calls, transport): an icon and a line of text. */
+  .fine-print, .bridal-note {
+    display: flex; gap: 12px; align-items: flex-start;
+    margin-top: 32px;
+    color: var(--cream-soft);
     font-size: 15px; line-height: 1.55;
-    box-shadow: 0 18px 40px -24px rgba(0,0,0,.8);
   }
-  .fine-print .icon { width: 26px; height: 26px; margin-top: 1px; fill: none; stroke: var(--cocoa-700); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .fine-print p { margin: 0; }
+  .fine-print .icon { width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: var(--gold-300); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bridal-note .icon { width: 22px; height: 22px; margin-top: 1px; fill: var(--gold-300); }
+  .fine-print p, .bridal-note p { margin: 0; }
   .fine-print strong { font-weight: 700; }
-  @media (min-width: 640px) { .fine-print { padding: 20px 28px; font-size: 16px; } }
+  @media (min-width: 640px) { .fine-print, .bridal-note { font-size: 16px; } }
 
   /* ===== Bridal ===== */
-  .bridal {
-    position: relative; isolation: isolate;
-    background: linear-gradient(180deg, var(--band-top), var(--band-bot));
-    color: var(--cocoa-900);
-  }
-  .bridal::before {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: url('/img/contours.svg') center / cover no-repeat;
-    opacity: .28;
-  }
-  .bridal .eyebrow { color: var(--cocoa-600); }
-  .bridal .section-head h2 { color: var(--cocoa-900); }
-  .bridal .section-head p { color: var(--cocoa-700); max-width: 52ch; }
+  .bridal { background: var(--cocoa-900); }
+  .bridal .section-head p { max-width: 52ch; }
 
-  /* The headline package: price and button on one side, what's included on the other. */
+  /* The headline package: price and button on one side, what's included on the
+     other. The one boxed offer on the page. */
   .pkg {
     display: grid; gap: 26px;
     border-radius: var(--radius);
+    border: 1px solid var(--line);
     background: var(--cocoa-800);
     color: var(--cream);
     padding: 30px 22px;
-    box-shadow: 0 24px 50px -26px rgba(31, 14, 11, .9);
   }
   @media (min-width: 640px) { .pkg { padding: 32px; } }
-  @media (min-width: 900px) { .pkg { grid-template-columns: auto 1fr; gap: 56px; align-items: center; padding: 44px 48px; } }
+  @media (min-width: 900px) { .pkg { grid-template-columns: auto 1fr; gap: 64px; align-items: center; padding: 44px 48px; } }
   .pkg-main { display: flex; flex-direction: column; align-items: flex-start; }
-  .pkg-tag { font: 600 12px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--cream-faint); }
-  .pkg h3 { margin: 10px 0 0; font: 600 clamp(36px, 8vw, 44px)/1 var(--serif); }
+  .pkg h3 { margin: 0; font: 600 clamp(36px, 8vw, 44px)/1 var(--serif); }
   .pkg-price { margin: 10px 0 22px; font: 700 clamp(40px, 10vw, 52px)/1 var(--sans); letter-spacing: -.01em; }
   .pkg-list { display: grid; gap: 24px; }
   .pkg-note { margin: -12px 0 20px; font: 500 14px/1.35 var(--sans); color: var(--cream-faint); }
   .pkg-incl { display: grid; gap: 22px; }
   @media (min-width: 640px) { .pkg-incl { grid-template-columns: repeat(3, 1fr); gap: 28px; } }
-  @media (min-width: 900px) { .pkg-incl { padding-left: 56px; border-left: 1px solid var(--line); } }
   .pkg-incl h4 { margin: 0 0 10px; font: 600 12px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--gold-300); }
   .pkg-incl ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-  .pkg-incl li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.4; }
-  .pkg-incl li::before {
-    content: ''; position: absolute; left: 0; top: .32em;
-    width: 11px; height: 11px;
-    background: var(--gold-300);
-    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  }
+  .pkg-incl li { font-size: 15.5px; line-height: 1.4; }
 
-  .bridal-menu { margin-top: 20px; align-items: start; }
-  @media (min-width: 860px) { .bridal-menu { margin-top: 28px; } }
-  .bridal .card {
-    background: var(--cocoa-800); border-color: transparent;
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-    box-shadow: 0 24px 50px -30px rgba(31, 14, 11, .9);
-  }
-  .bridal .card-note { margin-top: 4px; }
+  .bridal-menu { margin-top: 48px; align-items: start; }
   .svc-note { font: 500 13px/1.3 var(--sans); color: var(--cream-faint); }
-
-  .bridal-note {
-    display: flex; gap: 14px; align-items: flex-start;
-    margin-top: 28px; padding: 18px 20px;
-    border-radius: 18px;
-    border: 1.5px solid rgba(74, 38, 32, .45);
-    background: rgba(255, 248, 230, .45);
-    font-size: 15px; line-height: 1.55;
-  }
-  .bridal-note .icon { width: 24px; height: 24px; margin-top: 1px; fill: var(--cocoa-700); }
-  .bridal-note p { margin: 0; }
-  @media (min-width: 640px) { .bridal-note { padding: 20px 28px; font-size: 16px; } }
-  .bridal-cta { margin: 30px 0 0; text-align: center; }
+  .bridal-cta { margin: 36px 0 0; text-align: center; }
 
   /* ===== Gallery ===== */
   .gallery { background: var(--cocoa-800); }
@@ -809,66 +710,32 @@
   @media (min-width: 1000px) { .video-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
   /* ===== Booking ===== */
-  .book-grid { display: grid; gap: 28px; align-items: start; }
-  @media (min-width: 900px) { .book-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
-  .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 14px; }
-  .steps li {
-    counter-increment: step;
-    position: relative;
-    padding: 20px 20px 20px 74px;
-    border-radius: 18px;
-    background: rgba(31, 14, 11, .42);
-    border: 1px solid var(--line);
-  }
-  .steps li::before {
-    content: counter(step);
-    position: absolute; left: 20px; top: 18px;
-    width: 38px; height: 38px; border-radius: 50%;
-    display: grid; place-items: center;
-    font: 700 20px/1 var(--serif);
-    color: var(--cocoa-900);
-    background: var(--gold-fill);
-  }
-  .steps h3 { margin: 0 0 4px; font: 600 17px/1.3 var(--sans); color: var(--cream); }
-  .steps p { margin: 0; font-size: 15px; color: var(--cream-soft); }
-
-  .contact {
-    border-radius: var(--radius);
-    background: linear-gradient(180deg, var(--band-top), var(--band-bot));
-    color: var(--cocoa-900);
-    padding: 28px 20px;
-    text-align: center;
-    box-shadow: 0 24px 50px -26px rgba(0,0,0,.9);
-  }
-  @media (min-width: 640px) { .contact { padding: 36px 36px; } }
-  .contact h3 { margin: 0; font: 600 13px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--cocoa-700); }
+  /* WhatsApp or call: beside the calendar on wide screens, under it on phones. */
+  .contact { text-align: center; }
+  .contact h3 { margin: 0; font: 600 clamp(24px, 5.6vw, 28px)/1.2 var(--serif); color: var(--gold-100); }
   .phone {
     display: inline-flex; align-items: center; gap: 12px;
-    margin: 14px 0 0;
+    margin: 12px 0 0;
     font: 700 clamp(26px, 7.4vw, 38px)/1.1 var(--sans);
     letter-spacing: .01em;
-    color: var(--cocoa-900); text-decoration: none;
+    color: var(--gold-50); text-decoration: none;
   }
   .phone .icon { width: .95em; height: .95em; }
-  .phone:hover { color: var(--cocoa-600); }
+  .phone:hover { color: var(--gold-200); }
   .contact-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
-  .btn-cocoa { background: var(--cocoa-800); color: var(--gold-100); }
-  .btn-cocoa:hover { background: var(--cocoa-700); transform: translateY(-1px); }
-  .btn-line { border: 1.5px solid rgba(43, 21, 18, .45); color: var(--cocoa-900); }
-  .btn-line:hover { background: rgba(43, 21, 18, .07); }
   .socials {
     list-style: none; margin: 26px 0 0; padding: 22px 0 0;
-    border-top: 1px solid rgba(43, 21, 18, .2);
+    border-top: 1px solid var(--line);
     display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px;
   }
   .socials a {
     display: inline-flex; align-items: center; gap: 8px;
-    font: 600 15px/1.2 var(--sans); color: var(--cocoa-900); text-decoration: none;
+    font: 600 15px/1.2 var(--sans); color: var(--cream); text-decoration: none;
     padding: 6px 0; min-height: 44px;
   }
-  .socials a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .socials a:hover { color: var(--gold-100); text-decoration: underline; text-underline-offset: 4px; }
   .socials .icon { width: 20px; height: 20px; }
-  .socials .label { font-weight: 500; color: var(--cocoa-700); }
+  .socials .label { font-weight: 500; color: var(--cream-faint); }
 
   /* ===== Footer ===== */
   footer {
@@ -882,7 +749,9 @@
   footer img { width: 150px; height: auto; margin: 0 auto 16px; }
   footer p { margin: 4px 0; }
   footer .foot-about { max-width: 62ch; margin: 0 auto 12px; }
-  footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold-200); text-decoration: none; }
+  /* The gap keeps the space in "WhatsApp +27…": a flex box drops it. */
+  footer a { display: inline-flex; align-items: center; gap: .3em; min-height: 44px; color: var(--gold-200); text-decoration: none; }
+  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
   footer a:hover { text-decoration: underline; }
 
   /* ===== Floating WhatsApp ===== */
@@ -899,25 +768,16 @@
   .fab .icon { width: 30px; height: 30px; }
   @media (min-width: 640px) { .fab { right: 24px; bottom: 24px; } }
   /* ===== Booking calendar ===== */
-  .book-layout { display: grid; gap: 24px; align-items: start; }
+  .book-layout { display: grid; gap: 44px; align-items: start; }
   @media (min-width: 980px) { .book-layout { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; } }
-  .booker {
-    display: grid; gap: 26px; min-width: 0;
-    background: rgba(31, 14, 11, .55); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 22px 16px;
-  }
-  @media (min-width: 640px) { .booker { padding: 30px; } }
+  .booker { display: grid; gap: 30px; min-width: 0; }
   .booker[hidden], .bk-step[hidden], .rv-app[hidden] { display: none; }
   .bk-step { display: grid; gap: 12px; min-width: 0; }
   .bk-label {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0;
-    font: 600 13px/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--gold-100);
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0;
+    font: 600 clamp(22px, 5.4vw, 26px)/1.2 var(--serif); color: var(--gold-100);
   }
-  .bk-num {
-    flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--gold-fill); color: var(--cocoa-900); font: 700 15px/1 var(--serif); letter-spacing: 0;
-  }
-  .bk-sub { flex-basis: 100%; font: 500 15px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--cream-soft); }
+  .bk-sub { flex-basis: 100%; font: 500 15px/1.4 var(--sans); color: var(--cream-soft); }
   .bk-hint { margin: 0; color: var(--cream-soft); font-size: 14.5px; }
   .bk-select, .bk-field input, .bk-field textarea {
     width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px;
@@ -985,30 +845,25 @@
   .book-layout .contact .phone { font-size: clamp(24px, 2.5vw, 31px); white-space: nowrap; min-height: 44px; }
   /* Small phones: the month grid gets the width, so seven days fit without overlapping. */
   @media (max-width: 420px) {
-    .booker { padding: 20px 10px; }
     .bk-cal { padding: 10px 6px; }
     .bk-weekdays, .bk-days { gap: 3px; }
     .bk-day { min-height: 0; }
   }
 
   .bk-form { gap: 16px; }
-  .bk-summary {
-    margin: 0; padding: 12px 14px; border-radius: 14px; font-weight: 600; font-size: 15px; color: var(--gold-50);
-    background: rgba(230, 194, 122, .1); border: 1px dashed rgba(230, 194, 122, .45);
-  }
+  .bk-summary { margin: 0; font-weight: 600; font-size: 15.5px; color: var(--gold-50); }
   .bk-form > .btn { justify-self: start; }
   .bk-privacy { margin: 0; font-size: 13px; line-height: 1.5; color: var(--cream-faint); }
   .hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
   .bk-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  .bk-done { padding: 22px 18px; border-radius: 18px; background: linear-gradient(180deg, var(--band-top), var(--band-bot)); color: var(--cocoa-900); }
+  .bk-done { padding: 22px 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(31, 14, 11, .55); color: var(--cream); }
   @media (min-width: 640px) { .bk-done { padding: 26px; } }
-  .bk-done h3 { margin: 0 0 6px; font: 600 27px/1.15 var(--serif); }
-  .bk-done p { margin: 0 0 16px; color: var(--cocoa-700); }
+  .bk-done h3 { margin: 0 0 6px; font: 600 27px/1.15 var(--serif); color: var(--gold-100); }
+  .bk-done p { margin: 0 0 16px; color: var(--cream-soft); }
   .bk-done dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0 0 20px; font-size: 15px; }
-  .bk-done dt { font-weight: 600; color: var(--cocoa-700); }
+  .bk-done dt { font-weight: 600; color: var(--cream-faint); }
   .bk-done dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   @media (max-width: 420px) { .bk-done dl { grid-template-columns: 1fr; gap: 0; } .bk-done dd { margin-bottom: 8px; } }
-  .bk-done .btn-ghost { color: var(--cocoa-900); border-color: rgba(43, 21, 18, .45); }
   .bk-noscript { padding: 18px; border-radius: 18px; background: rgba(31, 14, 11, .55); }
   .bk-noscript a { color: var(--gold-200); }
   @media (max-width: 559px) { .bk-form > .btn, .rv-form > .btn, .bk-done .btn { width: 100%; } }
@@ -1023,10 +878,11 @@
   .rv-summary .rv-star { width: 28px; height: 28px; }
   .rv-star-back { fill: rgba(230, 194, 122, .22); }
   .rv-star-front { fill: var(--gold-300); }
-  .rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  /* Reviews read as a ruled list: a gold line over each one, no box. */
+  .rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px 40px; }
   @media (min-width: 760px) { .rv-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1080px) { .rv-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .rv-card { display: grid; gap: 10px; align-content: start; padding: 18px 18px 20px; border-radius: 18px; border: 1px solid var(--line); background: rgba(31, 14, 11, .45); }
+  .rv-card { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line); }
   .rv-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .rv-card-head strong { font-size: 16px; color: var(--cream); overflow-wrap: anywhere; }
   .rv-date { flex: none; font-size: 13px; color: var(--cream-faint); }
@@ -1034,11 +890,7 @@
   .rv-empty { margin: 0 auto; max-width: 46ch; color: var(--cream-soft); text-align: center; }
   .rv-list-note { text-align: center; color: var(--cream-soft); }
   .rv-more-wrap { margin-top: 18px; text-align: center; }
-  .rv-form {
-    display: grid; gap: 16px; max-width: 640px; margin: 36px auto 0; padding: 24px 16px;
-    background: rgba(31, 14, 11, .55); border: 1px solid var(--line); border-radius: var(--radius);
-  }
-  @media (min-width: 640px) { .rv-form { padding: 30px; } }
+  .rv-form { display: grid; gap: 16px; max-width: 640px; margin: 56px auto 0; }
   .rv-form h3 { margin: 0; font: 600 30px/1.1 var(--serif); color: var(--gold-100); }
   .rv-form > .btn { justify-self: start; }
   .rv-stars { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -1078,7 +930,6 @@
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm1 5a1 1 0 1 0 0 2h16a1 1 0 1 0 0-2H4Z"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9ZM8 13h3v3H8v-3Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4 14.95 8.5l6.65.95-4.8 4.65 1.15 6.6L12 17.55 6.05 20.7l1.15-6.6-4.8-4.65 6.65-.95z"/></symbol>
-  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 0c.8 7.5 4.5 11.2 12 12-7.5.8-11.2 4.5-12 12-.8-7.5-4.5-11.2-12-12 7.5-.8 11.2-4.5 12-12Z"/></symbol>
 </svg>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -1134,16 +985,7 @@
 
 <main id="main">
   <section class="hero swirl" id="top">
-    <svg class="sparkle" style="left:12%;top:18%" aria-hidden="true"><use href="#i-spark"/></svg>
-    <svg class="sparkle" style="right:14%;top:42%;width:16px;height:16px" aria-hidden="true"><use href="#i-spark"/></svg>
-    <svg class="sparkle" style="left:22%;bottom:16%;width:14px;height:14px" aria-hidden="true"><use href="#i-spark"/></svg>
     <div class="wrap">
-      <!-- Simple (the whole site on this one page, the default) or the full menu
-           (every option on a page of its own). See PAGES in src/content.js. -->
-      <nav class="view-switch" aria-label="How to view the site">
-        <a href="/" data-view="simple">Simple</a>
-        <a href="/menu" data-view="full">Full menu</a>
-      </nav>
       <h1>
         <span class="logo-stage">
           <img class="hero-logo" src="/img/logo-840.webp" srcset="/img/logo.webp 560w, /img/logo-840.webp 840w" sizes="(max-width: 600px) 88vw, 520px" width="560" height="350" alt="OMG – Oh! My Glam" fetchpriority="high">
@@ -1161,12 +1003,9 @@
             <i style="--x:72.4%;--y:67.1%;--s:1.1;--t:5.7s;--d:-2.7s"></i>
             <i style="--x:95.5%;--y:66.3%;--s:1.2;--t:4.1s;--d:-3.2s"></i>
             <i style="--x:81.0%;--y:82.5%;--s:0.9;--t:6.9s;--d:-3.0s"></i>
-            <b><i></i></b>
-            <b style="--d:-10s"><i></i></b>
-            <b style="--t:27s;--d:-6s;animation-direction:reverse"><i></i></b>
           </span>
         </span>
-        <span class="kicker" data-cms-hero><b>Asanda Tiwani</b> · bridal hair &amp; makeup artist</span>
+        <span class="kicker" data-cms-hero><b>Asanda Tiwani</b>, bridal hair &amp; makeup artist</span>
       </h1>
       <p class="lede" data-cms-text="tagline">Glam made for your moment, from soft and subtle to bold and dramatic. Home calls available on request.</p>
       <div class="hero-cta">
@@ -1180,6 +1019,12 @@
         <li><a href="#prices">Hair from <b>R400</b></a></li>
         <li><a href="#bridal">Bridal Package <b>R4500</b></a></li>
       </ul>
+      <!-- Simple (the whole site on this one page, the default) or the full menu
+           (every option on a page of its own). See PAGES in src/content.js. -->
+      <nav class="view-switch" aria-label="How to view the site">
+        <a href="/" data-view="simple">Simple view</a>
+        <a href="/menu" data-view="full">Full menu view</a>
+      </nav>
     </div>
   </section>
 
@@ -1189,18 +1034,16 @@
   <section class="section swirl" id="services" aria-labelledby="services-title" style="background-color: var(--cocoa-700)" data-only="menu">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" aria-hidden="true">the menu</span>
         <h2 id="services-title" class="gold-text">Makeup, Hair &amp; Bridal</h2>
         <p>Choose a service to see its prices and book a time.</p>
       </div>
-      <div class="svc-menu" data-cms-menu><a class="card svc-card" href="/makeup"><div class="card-head"><h3 class="gold-text">Makeup</h3><span>From R750</span></div><p class="svc-card-list">Soft Glam · Full Glam · Bold / Dramatic</p><span class="svc-card-go">See the makeup prices <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="card svc-card" href="/hair"><div class="card-head"><h3 class="gold-text">Hair</h3><span>From R400</span></div><p class="svc-card-list">Basic Installation · Curling Long Weave</p><span class="svc-card-go">See the hair prices <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="card svc-card" href="/bridal"><div class="card-head"><h3 class="gold-text">Bridal</h3><span>From R750</span></div><p class="svc-card-list">Bridal Package · Bride options · Bridesmaids</p><span class="svc-card-go">See the bridal prices <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="card svc-card" href="/gallery"><div class="card-head"><h3 class="gold-text">Gallery</h3><span>10 photos</span></div><p class="svc-card-list">Looks and before &amp; after</p><span class="svc-card-go">See the photos <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="card svc-card" href="/reviews"><div class="card-head"><h3 class="gold-text">Reviews</h3><span>New</span></div><p class="svc-card-list">What clients say, and room for yours</p><span class="svc-card-go">Read the reviews <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a><a class="card svc-card" href="/book"><div class="card-head"><h3 class="gold-text">Book</h3><span>Online</span></div><p class="svc-card-list">Pick a service, a day and a free time</p><span class="svc-card-go">Book an appointment <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></div>
+      <div class="svc-menu" data-cms-menu><a class="card svc-card" href="/makeup"><div class="card-head"><h3 class="gold-text">Makeup</h3><span>From R750</span></div><p class="svc-card-list">Soft Glam, Full Glam, Bold / Dramatic</p><span class="svc-card-go">See the makeup prices</span></a><a class="card svc-card" href="/hair"><div class="card-head"><h3 class="gold-text">Hair</h3><span>From R400</span></div><p class="svc-card-list">Basic Installation, Curling Long Weave</p><span class="svc-card-go">See the hair prices</span></a><a class="card svc-card" href="/bridal"><div class="card-head"><h3 class="gold-text">Bridal</h3><span>From R750</span></div><p class="svc-card-list">Bridal Package, Bride options, Bridesmaids</p><span class="svc-card-go">See the bridal prices</span></a><a class="card svc-card" href="/gallery"><div class="card-head"><h3 class="gold-text">Gallery</h3><span>10 photos</span></div><p class="svc-card-list">Looks and before &amp; after</p><span class="svc-card-go">See the photos</span></a><a class="card svc-card" href="/reviews"><div class="card-head"><h3 class="gold-text">Reviews</h3></div><p class="svc-card-list">What clients say, and room for yours</p><span class="svc-card-go">Read the reviews</span></a><a class="card svc-card" href="/book"><div class="card-head"><h3 class="gold-text">Book</h3></div><p class="svc-card-list">Pick a service, a day and a free time</p><span class="svc-card-go">Book an appointment</span></a></div>
     </div>
   </section>
 
   <section class="section about" id="about" aria-labelledby="about-title" data-only="home menu">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" aria-hidden="true">who's behind the glam</span>
         <h2 id="about-title" class="gold-text">About OMG</h2>
         <p data-cms-bio>OMG – Oh! My Glam is a makeup business, owned and run by makeup artist Asanda Tiwani. Asanda does everything from soft everyday glam to bold looks and whole bridal parties, styles hair too, and comes to you on request.</p>
       </div>
@@ -1210,7 +1053,6 @@
   <section class="section swirl" id="prices" aria-labelledby="prices-title" style="background-color: var(--cocoa-700)" data-only="home makeup hair">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" aria-hidden="true">the menu</span>
         <h2 id="prices-title" class="gold-text">Makeup &amp; Hair Prices</h2>
         <p>Pick your level of glam, then tap Book to choose a time.</p>
       </div>
@@ -1219,17 +1061,15 @@
         <article class="card" aria-labelledby="makeup-title" data-cms-card="makeup" data-only="home makeup">
           <div class="card-head">
             <h3 id="makeup-title" class="gold-text">Makeup</h3>
-            <span>Soft to bold</span>
           </div>
-          <ul class="svc-list" data-cms-list="makeup"><li class="svc"><div class="svc-line"><span class="svc-name">Soft Glam</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R750</span></div><div class="svc-meta"><span class="meter" aria-label="Glam level 1 of 3"><i class="on"></i><i></i><i></i></span><a data-service="soft-glam" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Soft%20Glam%20(R750).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Soft Glam, R750">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Full Glam</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R850</span></div><div class="svc-meta"><span class="meter" aria-label="Glam level 2 of 3"><i class="on"></i><i class="on"></i><i></i></span><a data-service="full-glam" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Full%20Glam%20(R850).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Full Glam, R850">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bold / Dramatic</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R950</span></div><div class="svc-meta"><span class="meter" aria-label="Glam level 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span><a data-service="bold-dramatic" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bold%20%2F%20Dramatic%20(R950).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Bold / Dramatic, R950">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li></ul>
+          <ul class="svc-list" data-cms-list="makeup"><li class="svc"><div class="svc-line"><span class="svc-name">Soft Glam</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R750</span></div><div class="svc-meta"><span class="meter" aria-label="Glam level 1 of 3"><i class="on"></i><i></i><i></i></span><a data-service="soft-glam" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Soft%20Glam%20(R750).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Soft Glam, R750">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Full Glam</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R850</span></div><div class="svc-meta"><span class="meter" aria-label="Glam level 2 of 3"><i class="on"></i><i class="on"></i><i></i></span><a data-service="full-glam" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Full%20Glam%20(R850).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Full Glam, R850">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bold / Dramatic</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R950</span></div><div class="svc-meta"><span class="meter" aria-label="Glam level 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span><a data-service="bold-dramatic" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bold%20%2F%20Dramatic%20(R950).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Bold / Dramatic, R950">Book</a></div></li></ul>
         </article>
 
         <article class="card" aria-labelledby="hair-title" data-cms-card="hair" data-only="home hair">
           <div class="card-head">
             <h3 id="hair-title" class="gold-text">Hair</h3>
-            <span>Install &amp; curl</span>
           </div>
-          <ul class="svc-list" data-cms-list="hair"><li class="svc"><div class="svc-line"><span class="svc-name">Basic Installation</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R400</span></div><div class="svc-meta"><a data-service="basic-installation" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Basic%20Installation%20(R400).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Basic Installation, R400">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Curling Long Weave</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R450</span></div><div class="svc-meta"><a data-service="curling-long-weave" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Curling%20Long%20Weave%20(R450).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Curling Long Weave, R450">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li></ul>
+          <ul class="svc-list" data-cms-list="hair"><li class="svc"><div class="svc-line"><span class="svc-name">Basic Installation</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R400</span></div><div class="svc-meta"><a data-service="basic-installation" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Basic%20Installation%20(R400).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Basic Installation, R400">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Curling Long Weave</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R450</span></div><div class="svc-meta"><a data-service="curling-long-weave" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Curling%20Long%20Weave%20(R450).%0A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20(yes%2Fno%2C%20and%20your%20area)%3A" target="_blank" rel="noopener" aria-label="Book Curling Long Weave, R450">Book</a></div></li></ul>
           <p class="card-note">For <b>hair and makeup on the same day</b>, ask for both in one WhatsApp and we’ll plan your timing.</p>
         </article>
       </div>
@@ -1244,28 +1084,25 @@
   <section class="section bridal" id="bridal" aria-labelledby="bridal-title" data-only="home bridal">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" aria-hidden="true">the big day</span>
-        <h2 id="bridal-title">Bridal Prices</h2>
+        <h2 id="bridal-title" class="gold-text">Bridal Prices</h2>
         <p>Hair and makeup for the bride and her bridesmaids. Tap Book on any option to choose a time.</p>
       </div>
 
-      <div class="pkg-list" data-cms-list="package"><article class="pkg" aria-labelledby="pkg-bridal-package"><div class="pkg-main"><span class="pkg-tag">For the bride</span><h3 id="pkg-bridal-package" class="gold-text">Bridal Package</h3><p class="pkg-price gold-text">R4500</p><a data-service="bridal-package" class="btn btn-gold" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20Package%20(R4500).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book the Bridal Package, R4500"><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>Book the package</a></div><div class="pkg-incl"><div><h4>Hair</h4><ul><li>Weave installation (your hair)</li><li>Bridal hairstyle of your choice</li></ul></div><div><h4>Makeup</h4><ul><li>Skin prep</li><li>Full bridal coverage makeup</li><li>Strip lashes</li></ul></div><div><h4>On the day</h4><ul><li>Touch-ups for the photoshoot hour</li></ul></div></div></article></div>
+      <div class="pkg-list" data-cms-list="package"><article class="pkg" aria-labelledby="pkg-bridal-package"><div class="pkg-main"><h3 id="pkg-bridal-package" class="gold-text">Bridal Package</h3><p class="pkg-price gold-text">R4500</p><a data-service="bridal-package" class="btn btn-gold" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20Package%20(R4500).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book the Bridal Package, R4500"><svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>Book the package</a></div><div class="pkg-incl"><div><h4>Hair</h4><ul><li>Weave installation (your hair)</li><li>Bridal hairstyle of your choice</li></ul></div><div><h4>Makeup</h4><ul><li>Skin prep</li><li>Full bridal coverage makeup</li><li>Strip lashes</li></ul></div><div><h4>On the day</h4><ul><li>Touch-ups for the photoshoot hour</li></ul></div></div></article></div>
 
       <div class="menu bridal-menu">
         <article class="card" aria-labelledby="bride-title" data-cms-card="bride">
           <div class="card-head">
             <h3 id="bride-title" class="gold-text">Bride</h3>
-            <span>More options</span>
           </div>
-          <ul class="svc-list" data-cms-list="bride"><li class="svc"><div class="svc-line"><span class="svc-name">Bridal makeup &amp; leave immediately</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R1800</span></div><div class="svc-meta"><a data-service="bridal-makeup-leave" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20makeup%20%26%20leave%20immediately%20(R1800).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal makeup &amp; leave immediately, R1800">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridal makeup, installation + style &amp; leave</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R2900</span></div><div class="svc-meta"><a data-service="bridal-makeup-install-style" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20makeup%2C%20installation%20%2B%20style%20%26%20leave%20(R2900).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal makeup, installation + style &amp; leave, R2900">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridal natural hairstyle</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R850</span></div><div class="svc-meta"><span class="svc-note">We bring everything</span><a data-service="bridal-natural-hairstyle" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20natural%20hairstyle%20(R850).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal natural hairstyle, R850">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridal trial makeup</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R750</span></div><div class="svc-meta"><span class="svc-note">Not compulsory</span><a data-service="bridal-trial" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20trial%20makeup%20(R750).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal trial makeup, R750">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li></ul>
+          <ul class="svc-list" data-cms-list="bride"><li class="svc"><div class="svc-line"><span class="svc-name">Bridal makeup &amp; leave immediately</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R1800</span></div><div class="svc-meta"><a data-service="bridal-makeup-leave" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20makeup%20%26%20leave%20immediately%20(R1800).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal makeup &amp; leave immediately, R1800">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridal makeup, installation + style &amp; leave</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R2900</span></div><div class="svc-meta"><a data-service="bridal-makeup-install-style" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20makeup%2C%20installation%20%2B%20style%20%26%20leave%20(R2900).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal makeup, installation + style &amp; leave, R2900">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridal natural hairstyle</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R850</span></div><div class="svc-meta"><span class="svc-note">We bring everything</span><a data-service="bridal-natural-hairstyle" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20natural%20hairstyle%20(R850).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal natural hairstyle, R850">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridal trial makeup</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R750</span></div><div class="svc-meta"><span class="svc-note">Not compulsory</span><a data-service="bridal-trial" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridal%20trial%20makeup%20(R750).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ABridesmaids%20needing%20makeup%3A" target="_blank" rel="noopener" aria-label="Book Bridal trial makeup, R750">Book</a></div></li></ul>
         </article>
 
         <article class="card" aria-labelledby="maids-title" data-cms-card="bridesmaid">
           <div class="card-head">
             <h3 id="maids-title" class="gold-text">Bridesmaid</h3>
-            <span>Full glam</span>
           </div>
-          <ul class="svc-list" data-cms-list="bridesmaid"><li class="svc"><div class="svc-line"><span class="svc-name">Bridesmaid full glam with strip lashes</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R850</span></div><div class="svc-meta"><a data-service="bridesmaid-strip-lashes" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridesmaid%20full%20glam%20with%20strip%20lashes%20(R850).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ANumber%20of%20bridesmaids%3A" target="_blank" rel="noopener" aria-label="Book Bridesmaid full glam with strip lashes, R850">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridesmaid full glam with cut crease</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R950</span></div><div class="svc-meta"><a data-service="bridesmaid-cut-crease" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridesmaid%20full%20glam%20with%20cut%20crease%20(R950).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ANumber%20of%20bridesmaids%3A" target="_blank" rel="noopener" aria-label="Book Bridesmaid full glam with cut crease, R950">Book <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></li></ul>
+          <ul class="svc-list" data-cms-list="bridesmaid"><li class="svc"><div class="svc-line"><span class="svc-name">Bridesmaid full glam with strip lashes</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R850</span></div><div class="svc-meta"><a data-service="bridesmaid-strip-lashes" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridesmaid%20full%20glam%20with%20strip%20lashes%20(R850).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ANumber%20of%20bridesmaids%3A" target="_blank" rel="noopener" aria-label="Book Bridesmaid full glam with strip lashes, R850">Book</a></div></li><li class="svc"><div class="svc-line"><span class="svc-name">Bridesmaid full glam with cut crease</span><span class="svc-dots" aria-hidden="true"></span><span class="svc-price gold-text">R950</span></div><div class="svc-meta"><a data-service="bridesmaid-cut-crease" class="svc-book" href="https://wa.me/27785767604?text=Hi%20OMG!%20I&#39;d%20like%20to%20book%20Bridesmaid%20full%20glam%20with%20cut%20crease%20(R950).%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0ANumber%20of%20bridesmaids%3A" target="_blank" rel="noopener" aria-label="Book Bridesmaid full glam with cut crease, R950">Book</a></div></li></ul>
           <p class="card-note">For <b>the whole bridal party</b>, send the bride’s option and the number of bridesmaids in one WhatsApp.</p>
         </article>
       </div>
@@ -1276,7 +1113,7 @@
       </div>
 
       <p class="bridal-cta">
-        <a data-service="bridal-package" class="btn btn-cocoa" href="https://wa.me/27785767604?text=Hi%20OMG%21%20I%27d%20like%20to%20book%20bridal%20glam.%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0AFor%20the%20bride%20%28Bridal%20Package%20%2F%20Makeup%20%26%20leave%20%2F%20Makeup%2C%20installation%20%2B%20style%29%3A%0ABridesmaids%20needing%20makeup%3A%0ATrial%20makeup%3F%20%28yes%2Fno%29%3A" target="_blank" rel="noopener">
+        <a data-service="bridal-package" class="btn btn-ghost" href="https://wa.me/27785767604?text=Hi%20OMG%21%20I%27d%20like%20to%20book%20bridal%20glam.%0A%0AWedding%20date%3A%0AVenue%20%2F%20area%3A%0AFor%20the%20bride%20%28Bridal%20Package%20%2F%20Makeup%20%26%20leave%20%2F%20Makeup%2C%20installation%20%2B%20style%29%3A%0ABridesmaids%20needing%20makeup%3A%0ATrial%20makeup%3F%20%28yes%2Fno%29%3A" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>Book your wedding date
         </a>
       </p>
@@ -1292,12 +1129,12 @@
         <div class="looks-track">
           <div class="looks-panel" id="photos" data-tab="Photos">
             <h3 class="looks-heading">Makeup &amp; hair photos</h3>
-            <ul class="grid" data-cms-photos="looks"><li><img class="shot" src="/img/gallery/glam-1-360.webp" srcset="/img/gallery/glam-1-360.webp 360w, /img/gallery/glam-1.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="665" loading="lazy" decoding="async" alt="Soft glam makeup with a mauve lip, worn with a braided updo"></li><li><img class="shot" src="/img/gallery/glam-2-360.webp" srcset="/img/gallery/glam-2-360.webp 360w, /img/gallery/glam-2.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="535" loading="lazy" decoding="async" alt="Copper cut-crease eyeshadow with full lashes and a nude lip"></li><li><img class="shot" src="/img/gallery/glam-3-360.webp" srcset="/img/gallery/glam-3-360.webp 360w, /img/gallery/glam-3.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="826" loading="lazy" decoding="async" alt="Glam makeup with blue liner and a nude lip, worn with long brown waves"></li><li><img class="shot" src="/img/gallery/glam-4-360.webp" srcset="/img/gallery/glam-4-360.webp 360w, /img/gallery/glam-4.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="900" loading="lazy" decoding="async" alt="Bronze shimmer eyeshadow with full lashes and a nude lip"></li><li><img class="shot" src="/img/gallery/glam-5-360.webp" srcset="/img/gallery/glam-5-360.webp 360w, /img/gallery/glam-5.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="1031" loading="lazy" decoding="async" alt="Copper and gold eyeshadow with dramatic lashes and a nude lip"></li><li class="g-cta"><a class="cta-tile" href="#book"><strong>Your turn.</strong><span>Book your glam <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li></ul>
+            <ul class="grid" data-cms-photos="looks"><li><img class="shot" src="/img/gallery/glam-1-360.webp" srcset="/img/gallery/glam-1-360.webp 360w, /img/gallery/glam-1.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="665" loading="lazy" decoding="async" alt="Soft glam makeup with a mauve lip, worn with a braided updo"></li><li><img class="shot" src="/img/gallery/glam-2-360.webp" srcset="/img/gallery/glam-2-360.webp 360w, /img/gallery/glam-2.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="535" loading="lazy" decoding="async" alt="Copper cut-crease eyeshadow with full lashes and a nude lip"></li><li><img class="shot" src="/img/gallery/glam-3-360.webp" srcset="/img/gallery/glam-3-360.webp 360w, /img/gallery/glam-3.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="826" loading="lazy" decoding="async" alt="Glam makeup with blue liner and a nude lip, worn with long brown waves"></li><li><img class="shot" src="/img/gallery/glam-4-360.webp" srcset="/img/gallery/glam-4-360.webp 360w, /img/gallery/glam-4.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="900" loading="lazy" decoding="async" alt="Bronze shimmer eyeshadow with full lashes and a nude lip"></li><li><img class="shot" src="/img/gallery/glam-5-360.webp" srcset="/img/gallery/glam-5-360.webp 360w, /img/gallery/glam-5.webp 720w" sizes="(max-width: 699px) 46vw, 350px" width="720" height="1031" loading="lazy" decoding="async" alt="Copper and gold eyeshadow with dramatic lashes and a nude lip"></li><li class="g-cta"><a class="cta-tile" href="#book"><strong>Book your glam</strong><span>Pick a service, a day and a free time</span></a></li></ul>
           </div>
 
           <div class="looks-panel" id="before-after" data-tab="Before &amp; after">
             <h3 class="looks-heading">Before &amp; after makeup</h3>
-            <ul class="ba-grid" data-cms-photos="before_after"><li><img class="shot" src="/img/before-after/ba-1.webp" srcset="/img/before-after/ba-1.webp 720w, /img/before-after/ba-1-lg.webp 828w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="828" height="1036" loading="lazy" decoding="async" alt="Before and after: bare skin, then soft glam with smoky eyes and a glossy nude lip"></li><li><img class="shot" src="/img/before-after/ba-2.webp" srcset="/img/before-after/ba-2.webp 720w, /img/before-after/ba-2-lg.webp 828w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="828" height="1019" loading="lazy" decoding="async" alt="Before and after: bare skin, then glam with a soft gold eye, full lashes and a nude lip"></li><li><img class="shot" src="/img/before-after/ba-3.webp" srcset="/img/before-after/ba-3.webp 720w, /img/before-after/ba-3-lg.webp 1024w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="1024" height="1280" loading="lazy" decoding="async" alt="Before and after: bare skin, then full glam with dark smoky eyes, dramatic lashes and a rosy nude lip"></li><li><img class="shot" src="/img/before-after/ba-4.webp" srcset="/img/before-after/ba-4.webp 720w, /img/before-after/ba-4-lg.webp 828w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="828" height="1020" loading="lazy" decoding="async" alt="Before and after: bare skin, then glam with a gold eye, full lashes and a nude lip"></li><li><img class="shot" src="/img/before-after/ba-5.webp" srcset="/img/before-after/ba-5.webp 720w, /img/before-after/ba-5-lg.webp 1080w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="1080" height="1350" loading="lazy" decoding="async" alt="Before and after: bare skin, then glam with pink eyeshadow and full lashes, hair in a side-swept curled updo"></li><li><a class="cta-tile" href="#book"><strong>Ready for your after?</strong><span>Book your glam <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li></ul>
+            <ul class="ba-grid" data-cms-photos="before_after"><li><img class="shot" src="/img/before-after/ba-1.webp" srcset="/img/before-after/ba-1.webp 720w, /img/before-after/ba-1-lg.webp 828w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="828" height="1036" loading="lazy" decoding="async" alt="Before and after: bare skin, then soft glam with smoky eyes and a glossy nude lip"></li><li><img class="shot" src="/img/before-after/ba-2.webp" srcset="/img/before-after/ba-2.webp 720w, /img/before-after/ba-2-lg.webp 828w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="828" height="1019" loading="lazy" decoding="async" alt="Before and after: bare skin, then glam with a soft gold eye, full lashes and a nude lip"></li><li><img class="shot" src="/img/before-after/ba-3.webp" srcset="/img/before-after/ba-3.webp 720w, /img/before-after/ba-3-lg.webp 1024w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="1024" height="1280" loading="lazy" decoding="async" alt="Before and after: bare skin, then full glam with dark smoky eyes, dramatic lashes and a rosy nude lip"></li><li><img class="shot" src="/img/before-after/ba-4.webp" srcset="/img/before-after/ba-4.webp 720w, /img/before-after/ba-4-lg.webp 828w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="828" height="1020" loading="lazy" decoding="async" alt="Before and after: bare skin, then glam with a gold eye, full lashes and a nude lip"></li><li><img class="shot" src="/img/before-after/ba-5.webp" srcset="/img/before-after/ba-5.webp 720w, /img/before-after/ba-5-lg.webp 1080w" sizes="(max-width: 559px) 92vw, (max-width: 899px) 46vw, 350px" width="1080" height="1350" loading="lazy" decoding="async" alt="Before and after: bare skin, then glam with pink eyeshadow and full lashes, hair in a side-swept curled updo"></li><li><a class="cta-tile" href="#book"><strong>Ready for your after?</strong><span>Book your glam</span></a></li></ul>
           </div>
 
           <!-- Videos: with the first video, put this panel back (it becomes the Videos tab).
@@ -1317,7 +1154,6 @@
   <section class="section reviews" id="reviews" aria-labelledby="reviews-title" data-only="home reviews">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" aria-hidden="true">kind words</span>
         <h2 id="reviews-title" class="gold-text">Client Reviews</h2>
       </div>
       <div class="rv-summary" id="rv-summary" aria-live="polite"></div>
@@ -1371,20 +1207,19 @@
   <section class="section swirl" id="book" aria-labelledby="book-title" data-only="home book">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" aria-hidden="true">let's get you ready</span>
         <h2 id="book-title" class="gold-text">Book an Appointment</h2>
         <p>Pick a service, a day and a free time. Your request goes straight to Asanda on WhatsApp.</p>
       </div>
       <div class="book-layout">
         <div class="booker" id="booker" hidden>
           <div class="bk-step">
-            <label class="bk-label" for="bk-service"><span class="bk-num" aria-hidden="true">1</span>Choose your service</label>
+            <label class="bk-label" for="bk-service">Choose your service</label>
             <select class="bk-select" id="bk-service"></select>
             <p class="bk-hint" id="bk-service-info"></p>
           </div>
 
           <div class="bk-step">
-            <p class="bk-label" id="bk-cal-label"><span class="bk-num" aria-hidden="true">2</span>Pick a day</p>
+            <p class="bk-label" id="bk-cal-label">Pick a day</p>
             <div class="bk-cal" role="group" aria-labelledby="bk-cal-label">
               <div class="bk-cal-head">
                 <button type="button" class="bk-nav bk-prev" id="bk-prev" aria-label="Previous month"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -1399,13 +1234,13 @@
           </div>
 
           <div class="bk-step" id="bk-times-step" hidden>
-            <p class="bk-label"><span class="bk-num" aria-hidden="true">3</span>Pick a time <span class="bk-sub" id="bk-times-title"></span></p>
+            <p class="bk-label">Pick a time <span class="bk-sub" id="bk-times-title"></span></p>
             <div class="bk-times" id="bk-times"></div>
             <p class="bk-hint" id="bk-times-note" hidden></p>
           </div>
 
           <form class="bk-step bk-form" id="bk-form" hidden novalidate>
-            <p class="bk-label"><span class="bk-num" aria-hidden="true">4</span>Your details</p>
+            <p class="bk-label">Your details</p>
             <p class="bk-summary" id="bk-summary"></p>
             <div class="bk-field">
               <label for="bk-name">Name and Surname</label>
@@ -1437,10 +1272,10 @@
             <svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg><span data-cms-text="phone">+27 78 576 7604</span>
           </a>
           <div class="contact-cta">
-            <a class="btn btn-cocoa" href="https://wa.me/27785767604?text=Hi%20OMG%21%20I%27d%20like%20to%20book%20a%20glam%20session.%0A%0AService%3A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20%28yes%2Fno%2C%20and%20your%20area%29%3A" target="_blank" rel="noopener">
+            <a class="btn btn-gold" href="https://wa.me/27785767604?text=Hi%20OMG%21%20I%27d%20like%20to%20book%20a%20glam%20session.%0A%0AService%3A%0ADate%3A%0ATime%3A%0AHome%20call%3F%20%28yes%2Fno%2C%20and%20your%20area%29%3A" target="_blank" rel="noopener">
               <svg class="icon" aria-hidden="true"><use href="#i-wa"/></svg>Chat on WhatsApp
             </a>
-            <a class="btn btn-line" href="tel:+27785767604">
+            <a class="btn btn-ghost" href="tel:+27785767604">
               <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call
             </a>
           </div>
@@ -1466,7 +1301,7 @@
   <div class="wrap">
     <img src="/img/logo.webp" srcset="/img/logo-240.webp 240w, /img/logo.webp 560w" sizes="150px" width="150" height="94" loading="lazy" alt="OMG – Oh! My Glam">
     <p class="foot-about" data-cms-about>OMG – Oh! My Glam is Asanda Tiwani&#39;s makeup business: soft to bold glam for any occasion, brides and bridesmaids, and hair too. Prices are in rand: makeup from R750, hair installation and styling from R400, the Bridal Package for R4500 and bridesmaid makeup from R850. Home calls are available on request; transport is quoted separately. To book, choose a service, a day and a free time in the online booking calendar, or WhatsApp or call +27 78 576 7604.</p>
-    <p class="foot-links"><a href="/makeup">Makeup</a> · <a href="/hair">Hair</a> · <a href="/bridal">Bridal</a> · <a href="/gallery">Gallery</a> · <a href="/reviews">Reviews</a> · <a href="/book">Book</a></p>
+    <p class="foot-links"><a href="/makeup">Makeup</a><a href="/hair">Hair</a><a href="/bridal">Bridal</a><a href="/gallery">Gallery</a><a href="/reviews">Reviews</a><a href="/book">Book</a></p>
     <p><a href="https://wa.me/27785767604" target="_blank" rel="noopener">WhatsApp <span data-cms-text="phone">+27 78 576 7604</span></a></p>
     <p>© OMG – Oh! My Glam</p>
   </div>

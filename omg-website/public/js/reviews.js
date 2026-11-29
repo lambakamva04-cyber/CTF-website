@@ -75,7 +75,7 @@ function setUp(section) {
     score.textContent = data.average.toFixed(1);
     const out = document.createElement('span');
     out.className = 'rv-outof';
-    out.textContent = `out of ${MAX_STARS} · ${data.count} ${data.count === 1 ? 'review' : 'reviews'}`;
+    out.textContent = `out of ${MAX_STARS}, from ${data.count} ${data.count === 1 ? 'review' : 'reviews'}`;
     el.summary.append(score, starRow(data.average, `Average ${data.average.toFixed(1)} out of ${MAX_STARS} stars`), out);
   }
 
