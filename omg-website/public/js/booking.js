@@ -62,6 +62,8 @@ function setUp(root) {
     cache: new Map(),
     started: false,
     sending: false,
+    notice: '', // shown over the times: "that time has just been booked"
+    pulse: null, // the day or time just picked, which answers with a pulse
   };
   state.month = monthOf(state.clock.date);
 
@@ -83,6 +85,7 @@ function setUp(root) {
     el.service.value = service.id;
     el.serviceInfo.textContent = `Takes about ${formatDuration(service.minutes)} and costs R${service.price}.`;
     state.time = null;
+    state.notice = '';
     renderMonth();
     renderTimes();
     renderForm();
@@ -90,28 +93,46 @@ function setUp(root) {
   }
 
   // ---- loading availability ---------------------------------------------------
-  async function load(month, { fresh = false } = {}) {
-    if (!fresh && state.cache.has(month)) return;
-    const res = await fetch(`/api/availability?month=${encodeURIComponent(month)}`, { headers: { accept: 'application/json' } });
-    const data = await res.json().catch(() => null);
-    if (!res.ok || !data || !data.ok) {
-      const error = new Error('availability');
-      error.message = (data && data.message) || 'We could not load the calendar just now.';
-      throw error;
-    }
-    state.clock = { date: data.today, minutes: toMinutes(data.now) };
-    state.cache.set(month, data.busy || {});
+  const loading = new Map(); // month -> the request on its way
+  function load(month, { fresh = false } = {}) {
+    if (!fresh && state.cache.has(month)) return Promise.resolve();
+    if (!fresh && loading.has(month)) return loading.get(month);
+    const request = (async () => {
+      const res = await fetch(`/api/availability?month=${encodeURIComponent(month)}`, { headers: { accept: 'application/json' } });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok) {
+        const error = new Error('availability');
+        error.message = (data && data.message) || 'We could not load the calendar just now.';
+        throw error;
+      }
+      state.clock = { date: data.today, minutes: toMinutes(data.now) };
+      state.cache.set(month, data.busy || {});
+    })().finally(() => { if (loading.get(month) === request) loading.delete(month); });
+    loading.set(month, request);
+    return request;
+  }
+
+  // The next month is fetched in the background while this one is looked at,
+  // so the next-month button answers at once instead of waiting on the network.
+  function loadAhead(month) {
+    const next = addMonths(month, 1);
+    if (next > monthOf(lastDay()) || state.cache.has(next)) return;
+    load(next).catch(() => {});
   }
 
   async function showMonth(month, { fresh = false } = {}) {
     state.month = month;
     renderMonth();
-    if (state.cache.has(month) && !fresh) return;
+    if (state.cache.has(month) && !fresh) {
+      loadAhead(month);
+      return;
+    }
     el.days.setAttribute('aria-busy', 'true');
     el.calNote.hidden = true;
     try {
       await load(month, { fresh });
       if (state.month === month) renderMonth();
+      loadAhead(month);
     } catch (error) {
       if (state.month === month) showCalendarError(error.message);
     } finally {
@@ -202,6 +223,7 @@ function setUp(root) {
       if (date === state.clock.date) button.classList.add('is-today');
       const selected = date === state.date;
       button.classList.toggle('is-selected', selected);
+      if (selected && state.pulse === date) button.classList.add('is-pulse');
       button.setAttribute('aria-pressed', String(selected));
       button.setAttribute('aria-label', label);
       cells.push(button);
@@ -232,14 +254,21 @@ function setUp(root) {
   el.days.addEventListener('click', (event) => {
     const button = event.target.closest('button.bk-day');
     if (!button || button.disabled) return;
+    const firstTime = el.timesStep.hidden;
     state.date = button.dataset.date;
     state.time = null;
+    state.notice = '';
+    state.pulse = state.date;
     renderMonth();
     renderTimes();
     renderForm();
+    state.pulse = null;
+    if (firstTime) unveil(el.timesStep);
     const free = slotsFor(state.date).filter((s) => s.free).length;
     say(`${shortDate(state.date)}: ${free} ${free === 1 ? 'time' : 'times'} free. Pick a time.`);
     reveal(el.timesStep);
+    // From the keyboard, carry on to the first free time (the day buttons were redrawn).
+    if (event.detail === 0) el.times.querySelector('button.bk-time:not(:disabled)')?.focus({ preventScroll: true });
   });
 
   // ---- the times --------------------------------------------------------------
@@ -251,7 +280,7 @@ function setUp(root) {
     el.timesStep.hidden = false;
     el.timesTitle.textContent = formatDateLong(state.date);
     const slots = slotsFor(state.date);
-    const buttons = slots.map(({ start, free }) => {
+    const timeButton = ({ start, free }) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'bk-time';
@@ -266,22 +295,51 @@ function setUp(root) {
       }
       const selected = button.dataset.time === state.time;
       button.classList.toggle('is-selected', selected);
+      if (selected && state.pulse === state.time) button.classList.add('is-pulse');
       button.setAttribute('aria-pressed', String(selected));
       return button;
-    });
-    el.times.replaceChildren(...buttons);
+    };
+    // Two short groups, morning and afternoon, instead of one long grid.
+    const NOON = 12 * 60;
+    const groups = [['Morning', slots.filter((s) => s.start < NOON)], ['Afternoon', slots.filter((s) => s.start >= NOON)]]
+      .filter(([, list]) => list.length)
+      .map(([label, list]) => {
+        const group = document.createElement('div');
+        group.className = 'bk-time-group';
+        group.setAttribute('role', 'group');
+        const heading = document.createElement('p');
+        heading.className = 'bk-time-label';
+        heading.id = `bk-times-${label.toLowerCase()}`;
+        heading.textContent = label;
+        group.setAttribute('aria-labelledby', heading.id);
+        const grid = document.createElement('div');
+        grid.className = 'bk-time-grid';
+        grid.append(...list.map(timeButton));
+        group.append(heading, grid);
+        return group;
+      });
+    el.times.replaceChildren(...groups);
     const anyFree = slots.some((s) => s.free);
-    el.timesNote.hidden = anyFree;
-    if (!anyFree) el.timesNote.textContent = 'No free times for this service on that day. Try another day.';
+    const note = state.notice || (anyFree ? '' : 'No free times for this service on that day. Try another day.');
+    el.timesNote.hidden = !note;
+    el.timesNote.textContent = note;
+    el.timesNote.classList.toggle('is-error', Boolean(state.notice));
   }
 
   el.times.addEventListener('click', (event) => {
     const button = event.target.closest('button.bk-time');
     if (!button || button.disabled) return;
+    const firstTime = el.form.hidden;
     state.time = button.dataset.time;
+    state.notice = '';
+    state.pulse = state.time;
     renderTimes();
     renderForm();
+    state.pulse = null;
+    if (firstTime) unveil(el.form);
     reveal(el.form);
+    // From the keyboard, carry on to the name field (the time buttons were redrawn).
+    if (event.detail === 0) el.name.focus({ preventScroll: true });
   });
 
   // ---- details and sending ----------------------------------------------------
@@ -305,18 +363,33 @@ function setUp(root) {
     note.hidden = !message;
   }
 
-  function checkFields() {
-    const name = tidy(el.name.value);
-    const phone = tidy(el.phone.value);
+  function nameProblem(value) {
+    const name = tidy(value);
     const words = name.split(' ').filter((w) => /\p{L}/u.test(w)).length;
+    return name.length < 3 || name.length > 80 || !NAME_RE.test(name) || words < 2 ? 'Please enter your name and surname.' : '';
+  }
+
+  function phoneProblem(value) {
+    const phone = tidy(value);
     const digits = phone.replace(/\D/g, '').length;
-    const nameError = name.length < 3 || name.length > 80 || !NAME_RE.test(name) || words < 2 ? 'Please enter your name and surname.' : '';
-    const phoneError = phone.length > 25 || !/^\+?[0-9 ()-]+$/.test(phone) || digits < 9 || digits > 15 ? 'Please enter a phone number we can reach you on.' : '';
+    return phone.length > 25 || !/^\+?[0-9 ()-]+$/.test(phone) || digits < 9 || digits > 15 ? 'Please enter a phone number we can reach you on.' : '';
+  }
+
+  function checkFields() {
+    const nameError = nameProblem(el.name.value);
+    const phoneError = phoneProblem(el.phone.value);
     fieldError(el.name, nameError);
     fieldError(el.phone, phoneError);
     if (nameError) el.name.focus();
     else if (phoneError) el.phone.focus();
-    return nameError || phoneError ? null : { name, phone };
+    return nameError || phoneError ? null : { name: tidy(el.name.value), phone: tidy(el.phone.value) };
+  }
+
+  // A field is checked as soon as it is left (once something is typed in it),
+  // and again as it is corrected, so the note clears the moment it is right.
+  for (const [input, problem] of [[el.name, nameProblem], [el.phone, phoneProblem]]) {
+    input.addEventListener('blur', () => { if (tidy(input.value)) fieldError(input, problem(input.value)); });
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') fieldError(input, problem(input.value)); });
   }
 
   el.form.addEventListener('submit', async (event) => {
@@ -342,11 +415,13 @@ function setUp(root) {
         load(monthOf(request.date), { fresh: true }).catch(() => {});
         showDone(data);
       } else if (res.status === 409) {
+        // Someone else got there first: say so where the times are, not only to screen readers.
         state.time = null;
+        state.notice = 'Sorry, that time has just been booked. Please pick another.';
         await showMonth(state.month, { fresh: true });
         renderTimes();
         renderForm();
-        say('Sorry, that time has just been booked. Please pick another.');
+        say(state.notice);
         reveal(el.timesStep);
       } else if (res.status === 400 && data && (data.field === 'name' || data.field === 'phone')) {
         fieldError(data.field === 'name' ? el.name : el.phone, data.message);
@@ -361,8 +436,6 @@ function setUp(root) {
       el.submit.textContent = 'Request this time';
     }
   });
-
-  for (const input of [el.name, el.phone]) input.addEventListener('input', () => fieldError(input, ''));
 
   function whatsappLink(text, message) {
     const link = document.createElement('a');
@@ -430,6 +503,7 @@ function setUp(root) {
     actions.append(send, again);
     el.done.append(title, lead, list, actions);
     say('Request ready. Send it on WhatsApp to finish.');
+    unveil(el.done);
     reveal(el.done);
     send.focus({ preventScroll: true });
   }
@@ -443,9 +517,24 @@ function setUp(root) {
   // On a phone the next step can be below the fold: bring it into view.
   function reveal(target) {
     const box = target.getBoundingClientRect();
-    if (box.top < 70 || box.bottom > innerHeight) {
+    if (box.top < 80 || box.bottom > innerHeight) {
       target.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest' });
     }
+  }
+
+  // A step that has just appeared is uncovered from the top down (index.html,
+  // .is-revealing). Only after a tap; nothing here runs on scroll.
+  function unveil(target) {
+    if (calm.matches) return;
+    target.classList.remove('is-revealing');
+    void target.offsetWidth; // restart the animation if it is already running
+    target.classList.add('is-revealing');
+    const done = (event) => {
+      if (event.target !== target) return;
+      target.classList.remove('is-revealing');
+      target.removeEventListener('animationend', done);
+    };
+    target.addEventListener('animationend', done);
   }
 
   // "Book" links on the price lists open the calendar with their service chosen.

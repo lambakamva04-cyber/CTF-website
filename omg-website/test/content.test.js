@@ -244,6 +244,47 @@ test('none of the stock design tells: eyebrows, middots, arrows on links, sparkl
   assert.doesNotMatch(rendered, /<strong>Your turn\.<\/strong>/);
 });
 
+test('the page is dark from its first frame, and whatever is scrolled to lands below the top bar', () => {
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<meta name="color-scheme" content="dark">/);
+  assert.match(page, /html \{[^}]*color-scheme: dark;[^}]*background: var\(--cocoa-950\);[^}]*scroll-padding-top: 80px;/);
+});
+
+test('the photo viewer loads with the gallery, and the phone menu has its close icon', () => {
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const gallery = page.slice(page.indexOf('<section class="section gallery"'), page.indexOf('</section>', page.indexOf('<section class="section gallery"')));
+  assert.match(gallery, /data-only="home gallery"/);
+  assert.match(gallery, /<script src="\/js\/lightbox\.js" defer><\/script>/);
+  assert.match(page, /<symbol id="i-close"/);
+  assert.match(page, /<span class="mnav-icons" aria-hidden="true"><svg class="icon i-open"><use href="#i-menu"\/><\/svg><svg class="icon i-close"><use href="#i-close"\/><\/svg><\/span>/);
+});
+
+test('link previews: the service pages and the gallery have their own image, all 1200×630 and on the site', () => {
+  // A JPEG's size is in its first SOFn segment.
+  const jpegSize = (bytes) => {
+    for (let i = 2; i < bytes.length;) {
+      const marker = bytes[i + 1];
+      const length = bytes.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [bytes.readUInt16BE(i + 7), bytes.readUInt16BE(i + 5)];
+      i += 2 + length;
+    }
+    return null;
+  };
+  const pages = Object.keys(C.PAGES);
+  const images = Object.fromEntries(pages.map((page) => [page, C.shareImage(page)]));
+  for (const page of ['makeup', 'hair', 'bridal', 'gallery']) assert.equal(images[page].src, `/img/share/${page}.jpg`, page);
+  for (const page of ['home', 'menu', 'reviews', 'book']) assert.equal(images[page].src, '/og.jpg', page);
+  for (const [page, { src, alt }] of Object.entries(images)) {
+    const bytes = readFileSync(new URL(`../public${src}`, import.meta.url));
+    assert.deepEqual(jpegSize(bytes), [1200, 630], `${page}: ${src}`);
+    assert.ok(bytes.length < 300_000, `${src} is small enough for WhatsApp's preview (${bytes.length} bytes)`);
+    assert.match(alt, /^OMG – Oh! My Glam logo and .+ by Asanda Tiwani/, page);
+  }
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<meta property="og:image" content="\/og\.jpg">/);
+  assert.match(page, /<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">/);
+});
+
 test('every page has its own title, description, H1 and chips, from the same content', async () => {
   const site = await C.loadSite(freshDb().env);
   // The simple view (/, the whole site on one page) and the full menu (every option a page).
