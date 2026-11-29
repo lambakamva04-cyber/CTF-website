@@ -139,19 +139,45 @@
     if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;      /* the phone's own back gesture */
     start = { x: touch.clientX, y: touch.clientY };
   }, { passive: true });
+  /* Past the first or last slide there is nothing to swipe to: the slide
+     stretches a little with the finger, like a rubber band, and springs back. */
+  function rubber(distance) {
+    var size = track.offsetWidth || 1, pull = (1 - 1 / (Math.abs(distance) * 0.55 / size + 1)) * size;
+    return distance < 0 ? -pull : pull;
+  }
+  function springBack() {
+    var panel = start && start.band;
+    if (!panel) return;
+    var from = panel.style.transform;
+    panel.style.transform = '';
+    if (from && !calm.matches && panel.animate) {
+      panel.animate([{ transform: from }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .9, .25, 1.15)' });
+    }
+  }
   track.addEventListener('touchmove', function (e) {
     if (!start) return;
-    if (e.touches.length !== 1) { start = null; return; }
+    if (e.touches.length !== 1) { springBack(); start = null; return; }
     var dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
-    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.5) wake(panels[active + (dx < 0 ? 1 : -1)]);
+    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      var towards = panels[active + (dx < 0 ? 1 : -1)];
+      if (towards) {
+        wake(towards);
+        if (start.band) start.band.style.transform = '';
+      }
+      else if (!calm.matches && !slide) {
+        start.band = panels[active];
+        start.band.style.transform = 'translateX(' + rubber(dx) + 'px)';
+      }
+    }
   }, { passive: true });
   track.addEventListener('touchend', function (e) {
     if (!start) return;
     var touch = e.changedTouches[0], dx = touch.clientX - start.x, dy = touch.clientY - start.y;
+    springBack();
     start = null;
     if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) show(active + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  track.addEventListener('touchcancel', function () { start = null; }, { passive: true });
+  track.addEventListener('touchcancel', function () { springBack(); start = null; }, { passive: true });
 
   /* One video at a time. */
   track.addEventListener('play', function (e) {

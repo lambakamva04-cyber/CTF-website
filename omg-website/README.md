@@ -51,6 +51,26 @@ The calendar shows only busy time ranges: never names, numbers, services or
 notes. If saving fails, the page still offers the WhatsApp
 message, so a booking is never lost.
 
+How the calendar behaves for the client:
+
+- Every service row on the price lists is one tap target for its Book link,
+  not just the word "Book".
+- The free times come in two groups, Morning and Afternoon.
+- The next month is fetched in the background while a month is shown, so the
+  next-month button answers at once.
+- A picked day or time answers with one short pulse, and each step (the times,
+  the details form, the WhatsApp button) is uncovered from the top down as it
+  appears. Both only follow a tap; visitors who ask their phone for reduced
+  motion get neither.
+- From the keyboard, picking a day moves on to the first free time, and
+  picking a time moves on to the name field.
+- The name and number are checked as soon as the client leaves each field
+  (not only on Request), and the note clears the moment the field is right.
+  The button can't be pressed twice while the request is on its way.
+- If someone else took the time in the meantime, the page says so above the
+  times ("Sorry, that time has just been booked. Please pick another.") and
+  shows that time as taken.
+
 ## The admin page
 
 Open `/admin/` and sign in with the admin password. It is made for a phone.
@@ -414,7 +434,7 @@ touches real data. GitHub runs both on every push.
 | `img/logo-240.webp`, `img/logo.webp`, `img/logo-840.webp` | The OMG logo at three widths (240, 560 and 840px), WebP at quality 80 (alpha 80; lower bands the glow). It is OMG's own logo artwork, cut out of its brown satin background so it sits on any of the site's backgrounds. The masters they are made from are in `brand/` (`logo-1120.webp`, `logo-560.png`), outside the website |
 | `img/gallery/glam-*.webp` | The five starting looks supplied by OMG, 720px wide, each with a 360px copy for phones. Photos added on the Website tab are stored in KV instead |
 | `img/before-after/ba-*.webp` | The five starting before-and-after pictures supplied by OMG, used whole. 720px wide, each with a larger `-lg` copy for sharp phone screens |
-| `og.jpg` | 1200×630 link-preview card. It names no prices or number, so it stays true whatever is changed on the Website tab |
+| `og.jpg`, `img/share/*.jpg` | 1200×630 link-preview images (WhatsApp, Facebook): the logo, Asanda's name and title, a line about the page and one or three gallery photos. `/makeup`, `/hair`, `/bridal` and `/gallery` have their own; the other pages use `og.jpg`. They name no prices or number, so they stay true whatever is changed on the Website tab. Made by `node brand/share/make.mjs` from `brand/share/share.html`; remake them if the logo changes or if one of the photos they use (`glam-1`, `glam-3`, `glam-5`) is taken off the site |
 | `favicon.png`, `apple-touch-icon.png`, `img/icon-*.png` | The swirled "O" from the logo |
 | `img/contours.svg` | The swirled background pattern, redrawn as vector. It is the largest thing on a phone's first screen, so the page preloads it |
 | `fonts/*.woff2` | Montserrat, Cormorant Garamond and Great Vibes (Google Fonts, SIL Open Font License), latin characters, served from the site itself so the page waits for no other server |
@@ -462,6 +482,16 @@ Add, remove, reorder and describe them on the admin page's Website tab.
 **Before & after.** One picture per row on phones, two and then three across on
 wider screens. Also managed on the Website tab. A slide with no photos is
 hidden.
+
+**The photo viewer** (`js/lightbox.js`). Tapping a photo opens it full size:
+it grows out of its own place in the gallery, over a dimmed page. Swiping
+sideways, the arrow keys or the side buttons (on computers) move between the
+photos of that slide, and past the first or last photo it stretches and
+springs back, as does a sideways swipe past the last slide of "the glam".
+Escape, the close button, a tap beside the photo or the phone's back button
+closes it, and the photo shrinks back into its place. It shows the gallery's
+small copy at once and the large one as soon as it arrives, and fetches the
+photos either side ahead.
 
 **Videos.** The slide is built but commented out in `index.html` while there
 are no videos, so visitors (and Google) never meet an empty slide. With the

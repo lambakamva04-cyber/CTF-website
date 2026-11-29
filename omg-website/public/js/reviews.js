@@ -141,10 +141,18 @@ function setUp(section) {
     return input ? Number(input.value) : 0;
   };
   const paintStars = (value) => { el.stars.dataset.value = String(value); };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   for (const input of ratingInputs) {
     input.addEventListener('change', () => {
       paintStars(chosen());
       fieldError('rating', '');
+      // The star just picked answers with one short pulse (index.html, .is-pulse).
+      const label = el.stars.querySelector(`label[for="${input.id}"]`);
+      if (label && !calm.matches) {
+        label.classList.remove('is-pulse');
+        void label.offsetWidth;
+        label.classList.add('is-pulse');
+      }
     });
   }
   el.stars.addEventListener('mouseover', (event) => {
@@ -158,11 +166,7 @@ function setUp(section) {
     el.count.textContent = `${length} / 500`;
     el.count.classList.toggle('is-over', length > 500);
   };
-  el.comment.addEventListener('input', () => {
-    updateCount();
-    fieldError('comment', '');
-  });
-  el.name.addEventListener('input', () => fieldError('name', ''));
+  el.comment.addEventListener('input', updateCount);
   // A fixed mistake clears the note by the Send button too.
   el.form.addEventListener('input', () => {
     if (el.status.classList.contains('is-bad') && !sending) {
@@ -185,6 +189,24 @@ function setUp(section) {
     return multiline ? text.replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() : text.replace(/\s+/g, ' ').trim();
   };
   const NAME_RE = /^[\p{L}\p{M}](?:[\p{L}\p{M}'’. -]*[\p{L}\p{M}.])?$/u;
+  const problems = {
+    name: (value) => {
+      const name = tidy(value, false);
+      return [...name].length >= 2 && [...name].length <= 40 && NAME_RE.test(name) ? '' : 'Please enter your name (letters only, up to 40 characters).';
+    },
+    comment: (value) => {
+      const comment = tidy(value, true);
+      return [...comment].length < 2 ? 'Please write a few words about your visit.'
+        : [...comment].length > 500 ? 'Please keep it to 500 characters.'
+          : /https?:\/\/|www\./i.test(comment) ? 'Please leave links out of your review.' : '';
+    },
+  };
+  // A field is checked as soon as it is left (once something is typed in it),
+  // and again as it is corrected, so the note clears the moment it is right.
+  for (const [field, input] of [['name', el.name], ['comment', el.comment]]) {
+    input.addEventListener('blur', () => { if (input.value.trim()) fieldError(field, problems[field](input.value)); });
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') fieldError(field, problems[field](input.value)); });
+  }
 
   if (el.googleGo) {
     el.googleGo.addEventListener('click', () => {
@@ -200,10 +222,8 @@ function setUp(section) {
     const comment = tidy(el.comment.value, true);
     const errors = {
       rating: rating ? '' : `Please choose 1 to ${MAX_STARS} stars.`,
-      name: [...name].length >= 2 && [...name].length <= 40 && NAME_RE.test(name) ? '' : 'Please enter your name (letters only, up to 40 characters).',
-      comment: [...comment].length < 2 ? 'Please write a few words about your visit.'
-        : [...comment].length > 500 ? 'Please keep it to 500 characters.'
-          : /https?:\/\/|www\./i.test(comment) ? 'Please leave links out of your review.' : '',
+      name: problems.name(el.name.value),
+      comment: problems.comment(el.comment.value),
     };
     for (const [field, message] of Object.entries(errors)) fieldError(field, message);
     const first = Object.keys(errors).find((f) => errors[f]);

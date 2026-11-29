@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- The link-preview images (og:image), one per kind of page. make.mjs opens
+     this file once per page (?page=home, ?page=bridal, ...) and saves a
+     1200x630 JPEG. Everything is drawn from the site's own files: logo,
+     fonts, background and gallery photos. No prices or numbers, so an image
+     stays true whatever is changed on the Website tab. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OMG share image</title>
+<style>
+  @font-face { font-family: 'Montserrat'; font-weight: 400 700; src: url('../../public/fonts/montserrat-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant Garamond'; font-weight: 500 700; src: url('../../public/fonts/cormorant-garamond-latin.woff2') format('woff2'); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; isolation: isolate;
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px;
+    padding: 0 56px 0 64px;
+    background: #5A2F28; color: #F7EDD8;
+    font-family: 'Montserrat', sans-serif;
+  }
+  body::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: url('../../public/img/contours.svg') center / cover no-repeat; opacity: .6;
+  }
+  .text { display: grid; justify-items: center; text-align: center; }
+  .logo { width: 470px; height: auto; display: block; }
+  .who { margin: 14px 0 0; font-size: 27px; font-weight: 500; color: #F1D99A; text-wrap: balance; }
+  .who b { color: #FFF8E6; font-weight: 700; }
+  .what {
+    margin: 18px 0 0; max-width: 16em; text-wrap: balance;
+    font: 600 46px/1.08 'Cormorant Garamond', serif;
+    background: linear-gradient(180deg, #FFF3CF 0%, #F0D28E 38%, #D4A452 66%, #B07E33 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .photos { display: flex; gap: 14px; }
+  .photos img {
+    display: block; width: 392px; height: 534px; object-fit: cover;
+    border: 4px solid #F1D99A; border-radius: 26px;
+    box-shadow: 0 24px 44px -20px rgba(0, 0, 0, .85);
+  }
+  /* The gallery's image: three photos side by side. */
+  body.many { grid-template-columns: 1fr auto; gap: 36px; padding-right: 48px; }
+  body.many .logo { width: 400px; }
+  body.many .what { font-size: 42px; }
+  body.many .photos img { width: 196px; height: 500px; border-width: 3px; border-radius: 20px; }
+</style>
+</head>
+<body>
+  <div class="text">
+    <img class="logo" src="../../public/img/logo-840.webp" alt="">
+    <p class="who"><b>Asanda Tiwani</b>, bridal hair &amp; makeup artist</p>
+    <p class="what" id="what"></p>
+  </div>
+  <div class="photos" id="photos"></div>
+<script>
+  // Each page's line comes from the site's own copy for that page.
+  const PAGES = {
+    home: { what: 'Soft to bold glam for any occasion', photos: ['gallery/glam-3.webp'] },
+    makeup: { what: 'Makeup from soft and subtle to bold and dramatic', photos: ['gallery/glam-5.webp'] },
+    hair: { what: 'Weave installation and curling', photos: ['gallery/glam-3.webp'] },
+    bridal: { what: 'Hair and makeup for the bride and her bridesmaids', photos: ['gallery/glam-1.webp'] },
+    gallery: { what: 'Makeup and hair photos', photos: ['gallery/glam-1.webp', 'gallery/glam-3.webp', 'gallery/glam-5.webp'] },
+  };
+  const page = PAGES[new URLSearchParams(location.search).get('page')] || PAGES.home;
+  document.getElementById('what').textContent = page.what;
+  document.body.classList.toggle('many', page.photos.length > 1);
+  for (const src of page.photos) {
+    const img = document.createElement('img');
+    img.src = `../../public/img/${src}`;
+    img.alt = '';
+    document.getElementById('photos').append(img);
+  }
+</script>
+</body>
+</html>

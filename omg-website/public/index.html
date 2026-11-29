@@ -6,6 +6,7 @@
 <title>Asanda Tiwani – Bridal Hair &amp; Makeup Artist | OMG</title>
 <meta name="description" content="Asanda Tiwani: bridal hair &amp; makeup artist (OMG – Oh! My Glam). Bridal Package R4500, bridesmaids from R850, makeup from R750, hair from R400. Book online.">
 <meta name="theme-color" content="#3A1D18">
+<meta name="color-scheme" content="dark">
 <!-- The one address of this page: https, no www, no query string. Fixed, not
      taken from the request, so every other address points back here. -->
 <link rel="canonical" href="https://ohmyglam.online/">
@@ -21,7 +22,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="OMG – Oh! My Glam: makeup, hair and bridal glam, booked online">
+<meta property="og:image:alt" content="OMG – Oh! My Glam logo and a client&#39;s makeup and long waves by Asanda Tiwani, bridal hair &amp; makeup artist">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -260,7 +261,10 @@
   *, *::before, *::after { box-sizing: border-box; }
   /* `hidden` always wins, even over a class that sets display (e.g. .btn). */
   [hidden] { display: none !important; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  /* Dark from the first frame (browser chrome, scrollbars, form controls and the
+     area past the page's edges never flash white), and anything scrolled to, an
+     anchor or a field with an error, lands below the sticky top bar. */
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; color-scheme: dark; background: var(--cocoa-950); scroll-padding-top: 80px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
   body {
@@ -505,7 +509,15 @@
   .svc-list { list-style: none; margin: 0; padding: 0; }
   .card-note { margin: 18px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--cream-soft); }
   .card-note b { color: var(--gold-100); font-weight: 600; }
-  .svc { padding: 18px 0; border-bottom: 1px dashed rgba(230, 194, 122, .2); }
+  .svc { position: relative; padding: 18px 0; border-bottom: 1px dashed rgba(230, 194, 122, .2); }
+  /* The whole row is the Book link's tap target: its ::after covers the row. */
+  .svc-book::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+  .svc-book:focus-visible { outline: none; }
+  .svc-book:focus-visible::after { outline: 3px solid var(--gold-200); outline-offset: 2px; }
+  @media (hover: hover) {
+    .svc:hover .svc-name { color: var(--gold-50); }
+    .svc:hover .svc-book { color: var(--gold-50); text-decoration-color: currentColor; }
+  }
   .svc:last-child { border-bottom: 0; }
   .svc-line { display: flex; align-items: baseline; gap: 10px; }
   .svc-name { font: 600 clamp(17px, 4.4vw, 20px)/1.25 var(--sans); color: var(--cream); }
@@ -582,7 +594,7 @@
     font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase;
     color: var(--gold-200);
   }
-  .looks-panel { scroll-margin-top: 156px; }
+  .looks-panel { scroll-margin-top: 76px; }
   .looks-panel + .looks-panel { margin-top: 56px; }
   .looks-panel[hidden] { display: none; }
   /* A slide with nothing in it yet (Videos, until the first one is added) stays out of sight. */
@@ -830,7 +842,12 @@
   .bk-cal-note p, .bk-form-note p { margin: 0 0 12px; color: var(--cream); }
   .bk-cal-note[hidden], .bk-form-note[hidden] { display: none; }
 
-  .bk-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  /* The free times come in two short groups, morning and afternoon, so there are fewer to scan at once. */
+  .bk-times { display: grid; gap: 18px; }
+  .bk-time-group { display: grid; gap: 8px; min-width: 0; }
+  .bk-time-label { margin: 0; font: 600 14px/1.2 var(--sans); color: var(--cream-soft); }
+  .bk-time-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .bk-hint.is-error { color: #ffb4a0; font-weight: 600; }
   .bk-time {
     min-height: 46px; border-radius: 12px; cursor: pointer;
     border: 1.5px solid rgba(230, 194, 122, .5); background: rgba(230, 194, 122, .09);
@@ -916,6 +933,70 @@
   .rv-google-after { display: grid; gap: 10px; justify-items: start; }
   .rv-google-after[hidden] { display: none; }
   .rv-google-after p { margin: 0; color: var(--cream-soft); }
+  /* ===== Small interaction details ===== */
+  /* The Menu button's icon turns into a close icon with a short crossfade and blur. */
+  .mnav-icons { display: inline-grid; width: 1.15em; height: 1.15em; }
+  .mnav-icons .icon { grid-area: 1 / 1; transition: opacity .22s ease, filter .22s ease, transform .22s ease; }
+  .mnav-icons .i-close, .mnav[open] .mnav-icons .i-open { opacity: 0; filter: blur(3px); transform: scale(.7); }
+  .mnav[open] .mnav-icons .i-close { opacity: 1; filter: none; transform: none; }
+
+  /* Picking a day, a time or a star rating answers with one short pulse. */
+  @keyframes pulse-confirm {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(241, 217, 154, .55); }
+    35% { transform: scale(1.07); }
+    100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(241, 217, 154, 0); }
+  }
+  @keyframes star-pop { 40% { transform: scale(1.28); } }
+  .bk-day.is-pulse, .bk-time.is-pulse { animation: pulse-confirm .42s cubic-bezier(.2, .8, .3, 1); }
+  .rv-star-inputs label.is-pulse .icon { animation: star-pop .36s cubic-bezier(.2, .8, .3, 1); }
+
+  /* A booking step that appears is uncovered from the top down. This runs when a
+     step appears after a tap, never on scroll. */
+  @keyframes mask-reveal {
+    from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); }
+    to { clip-path: inset(0 0 0 0); transform: none; }
+  }
+  .is-revealing { animation: mask-reveal .45s cubic-bezier(.2, .7, .2, 1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .bk-day.is-pulse, .bk-time.is-pulse, .rv-star-inputs label.is-pulse .icon, .is-revealing { animation: none; }
+  }
+
+  /* ===== Photo viewer (js/lightbox.js) ===== */
+  /* A photo opens from where it sits in the gallery, at full size over a dimmed page. */
+  .shot-open { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; border-radius: 20px; cursor: zoom-in; }
+  .shot-open:focus-visible { outline-offset: 4px; }
+  .lightbox {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; background: transparent; color: var(--cream); overflow: hidden;
+  }
+  .lightbox::backdrop { background: rgba(15, 6, 4, .94); }
+  /* While it is open the page behind stays still, and a one-finger drag never scrolls it. */
+  html.has-lightbox { overflow: hidden; }
+  .lightbox { overscroll-behavior: contain; touch-action: pinch-zoom; }
+  .lb-stage { position: absolute; inset: 64px 12px 84px; display: grid; place-items: center; margin: 0; touch-action: pinch-zoom; }
+  @media (min-width: 900px) { .lb-stage { inset: 64px 96px 84px; } }
+  .lb-img {
+    display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+    border-radius: 14px; user-select: none; -webkit-user-select: none; -webkit-user-drag: none;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8); background: var(--cocoa-700);
+  }
+  .lb-close, .lb-nav {
+    position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
+    border-radius: 50%; border: 1.5px solid rgba(241, 217, 154, .45); background: rgba(31, 14, 11, .6);
+    color: var(--gold-100); cursor: pointer;
+  }
+  .lb-close .icon, .lb-nav .icon { width: 24px; height: 24px; }
+  .lb-close { top: 8px; right: 8px; }
+  .lb-nav { top: 50%; margin-top: -26px; }
+  .lb-prev { left: 20px; }
+  .lb-next { right: 20px; }
+  .lb-prev .icon { transform: scaleX(-1); }
+  .lb-nav:disabled { opacity: .25; cursor: default; }
+  @media (hover: hover) { .lb-close:hover, .lb-nav:hover:not(:disabled) { background: rgba(241, 217, 154, .14); } }
+  /* On touch screens a swipe moves between photos, so the side buttons stay out of the picture. */
+  @media (hover: none) and (pointer: coarse) { .lb-nav { display: none; } }
+  .lb-count { position: absolute; top: 24px; left: 18px; margin: 0; font: 600 14px/1 var(--sans); color: var(--cream-soft); }
+  .lb-caption { position: absolute; left: 16px; right: 16px; bottom: 16px; margin: 0; max-width: 60ch; margin-inline: auto; text-align: center; font-size: 14.5px; line-height: 1.45; color: var(--cream-soft); }
 </style>
 </head>
 <body>
@@ -927,6 +1008,7 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 6.5a1 1 0 0 1 1 1V16a1 1 0 1 1-2 0v-4.5a1 1 0 0 1 1-1Zm0-3.75a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13.2 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4l4.3-4.3H4a1 1 0 1 1 0-2h13.5l-4.3-4.3a1 1 0 0 1 0-1.4Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.7 5.3a1 1 0 0 0-1.4 1.4l5.3 5.3-5.3 5.3a1 1 0 1 0 1.4 1.4l5.3-5.3 5.3 5.3a1 1 0 0 0 1.4-1.4L13.4 12l5.3-5.3a1 1 0 0 0-1.4-1.4L12 10.6 6.7 5.3Z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 6a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm1 5a1 1 0 1 0 0 2h16a1 1 0 1 0 0-2H4Z"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1Zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9ZM8 13h3v3H8v-3Z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4 14.95 8.5l6.65.95-4.8 4.65 1.15 6.6L12 17.55 6.05 20.7l1.15-6.6-4.8-4.65 6.65-.95z"/></symbol>
@@ -957,7 +1039,7 @@
     </nav>
     <!-- Phones: the same links behind a Menu button (no script needed to open it). -->
     <details class="mnav">
-      <summary><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span class="mnav-label">Menu</span></summary>
+      <summary><span class="mnav-icons" aria-hidden="true"><svg class="icon i-open"><use href="#i-menu"/></svg><svg class="icon i-close"><use href="#i-close"/></svg></span><span class="mnav-label">Menu</span></summary>
       <nav class="mnav-panel" aria-label="Sections" data-only="home">
         <a href="#prices">Prices</a>
         <a href="#bridal">Bridal</a>
@@ -1148,6 +1230,7 @@
         </div>
       </div>
       <script src="/js/looks.js"></script>
+      <script src="/js/lightbox.js" defer></script>
     </div>
   </section>
 

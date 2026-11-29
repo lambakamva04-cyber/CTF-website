@@ -210,13 +210,45 @@ async function withBusy(buttons, task) {
 
 // ---------------------------------------------------------------- feedback
 
+// A short note that goes away by itself after 4 seconds. While the pointer is
+// on it, a finger holds it or it has focus, the countdown waits, so a longer
+// note can be read to the end; it resumes with at least 1.5 seconds left.
 let toastTimer = 0;
+let toastLeft = 0;
+let toastSince = 0;
+let toastHeld = false;
+function toastCountdown(ms) {
+  clearTimeout(toastTimer);
+  toastLeft = ms;
+  toastSince = Date.now();
+  toastTimer = setTimeout(() => { $('toast').hidden = true; toastTimer = 0; }, ms);
+}
 function toast(text) {
   const node = $('toast');
   node.textContent = text;
   node.hidden = false;
+  if (toastHeld) {
+    clearTimeout(toastTimer);
+    toastTimer = 0;
+    toastLeft = 4000;
+  } else {
+    toastCountdown(4000);
+  }
+}
+function holdToast() {
+  toastHeld = true;
+  if (!toastTimer) return;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, 4000);
+  toastTimer = 0;
+  toastLeft -= Date.now() - toastSince;
+}
+function releaseToast() {
+  toastHeld = false;
+  if (!$('toast').hidden && !toastTimer) toastCountdown(Math.max(toastLeft, 1500));
+}
+for (const [hold, release] of [['pointerenter', 'pointerleave'], ['focusin', 'focusout'], ['touchstart', 'touchend']]) {
+  $('toast').addEventListener(hold, holdToast, { passive: true });
+  $('toast').addEventListener(release, releaseToast, { passive: true });
 }
 
 let bannerRetry = null;

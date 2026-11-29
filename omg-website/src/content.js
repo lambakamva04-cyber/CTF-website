@@ -663,6 +663,24 @@ export function llmsTxt(site, origin) {
  * page's sections, and sets its address, title and opening words. Needs no
  * database, so a page keeps its shape even if the content can't be read.
  */
+/**
+ * The link-preview image (og:image) for a page: the service pages and the
+ * gallery have their own, the rest share /og.jpg. All are made from the site's
+ * own logo and photos by brand/share/make.mjs, and name no prices.
+ */
+const SHARE_IMAGES = {
+  makeup: ['/img/share/makeup.jpg', `OMG – Oh! My Glam logo and a client's copper and gold eye makeup by ${ARTIST}`],
+  hair: ['/img/share/hair.jpg', `OMG – Oh! My Glam logo and a client's long brown waves by ${ARTIST}`],
+  bridal: ['/img/share/bridal.jpg', `OMG – Oh! My Glam logo and a client's soft glam with a braided updo by ${ARTIST}`],
+  gallery: ['/img/share/gallery.jpg', `OMG – Oh! My Glam logo and three makeup and hair looks by ${ARTIST}`],
+};
+const SHARE_DEFAULT = ['/og.jpg', `OMG – Oh! My Glam logo and a client's makeup and long waves by ${ARTIST}, bridal hair & makeup artist`];
+
+export function shareImage(page) {
+  const [src, alt] = SHARE_IMAGES[page] || SHARE_DEFAULT;
+  return { src, alt };
+}
+
 export function pageShell(response, page) {
   const spec = PAGES[page];
   const full = page !== 'home';
@@ -686,6 +704,8 @@ export function pageShell(response, page) {
     .on('meta[property="og:title"]', { element(el) { el.setAttribute('content', pageTitle(bare, page)); } })
     .on('meta[name="description"]', { element(el) { el.setAttribute('content', description); } })
     .on('meta[property="og:description"]', { element(el) { el.setAttribute('content', description); } })
+    .on('meta[property="og:image"]', { element(el) { el.setAttribute('content', shareImage(page).src); } })
+    .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', shareImage(page).alt); } })
     .on('[data-cms-hero]', { element(el) { el.setInnerContent(heroLine(bare, page), { html: true }); } })
     .on('[data-cms-chips]', { element(el) { el.setInnerContent(''); } })
     // The logo's alt text names the link (search engines flag an empty alt).
