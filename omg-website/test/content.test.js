@@ -196,13 +196,14 @@ test("OMG's Google Business Profile: in the business's sameAs, /llms.txt, and tw
   assert.ok(!graph.find((n) => n['@type'] === 'Person').sameAs.includes(C.GOOGLE_PROFILE), "the profile is the business's, not Asanda's");
   assert.ok(C.llmsTxt(site, 'https://omg.example').includes(`- [Google Business Profile and reviews](${C.GOOGLE_PROFILE})`));
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  // New reviews go to Google: its review form, and its reviews. The site's own form is gone.
   const links = html.match(/<a [^>]*href="https:\/\/g\.page\/[^"]*"[^>]*>/g);
-  assert.equal(links.length, 2, 'under the summary, and after a review is sent');
-  for (const a of links) {
-    assert.ok(a.includes(`href="${C.GOOGLE_PROFILE}/review"`), a);
-    assert.ok(a.includes('target="_blank"') && a.includes('rel="noopener"'), a);
-  }
-  assert.match(html, /<div class="rv-google-after" id="rv-google-after" hidden>/, 'the after-send prompt starts hidden');
+  assert.equal(links.length, 2, 'Review OMG on Google, and Read its reviews on Google');
+  assert.ok(links[0].includes(`href="${C.GOOGLE_PROFILE}/review"`) && links[0].includes('class="btn btn-gold"'), links[0]);
+  assert.ok(links[1].includes(`href="${C.GOOGLE_PROFILE}"`), links[1]);
+  for (const a of links) assert.ok(a.includes('target="_blank"') && a.includes('rel="noopener"'), a);
+  assert.doesNotMatch(html, /id="rv-form"|id="rv-google-after"|name="rating"/, 'no review form on the site');
+  assert.match(C.reviewSummaryHtml({ count: 0, average: 0 }), /^<p class="rv-empty">OMG's client reviews are on Google\. Had your glam done by Asanda\? Leave yours there\.<\/p>$/);
   assert.ok(html.includes(`"${C.GOOGLE_PROFILE}"`), 'the built-in structured data has it too');
 });
 

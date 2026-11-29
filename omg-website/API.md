@@ -124,6 +124,10 @@ there are none. Ratings are out of **5**.
 
 ### `POST /api/reviews`
 
+The site no longer shows a review form: new reviews go to OMG's Google
+Business Profile (`/review` redirects there). This endpoint stays as it was,
+so the form can come back without a Worker change.
+
 ```json
 { "name": "Lerato M.", "rating": 4, "comment": "...", "company": "", "elapsed": 30500 }
 ```

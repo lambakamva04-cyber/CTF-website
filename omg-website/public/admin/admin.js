@@ -477,7 +477,7 @@ function renderAlerts(mode) {
   const views = {
     off: () => [
       el('h3', { text: 'Get an alert for every booking' }),
-      el('p', { text: 'Turn on alerts and this device tells you the moment someone requests a time or leaves a review.' }),
+      el('p', { text: 'Turn on alerts and this device tells you the moment someone requests a time.' }),
       el('div', { class: 'row' },
         el('button', { class: 'btn btn-primary small', type: 'button', id: 'alerts-on', text: 'Turn on alerts', onclick: (e) => turnOnAlerts(e.currentTarget) })),
     ],

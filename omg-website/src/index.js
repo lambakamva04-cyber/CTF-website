@@ -194,6 +194,11 @@ export default {
     let response;
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) response = await api(request, env, url, ctx);
     else if (url.pathname.startsWith('/media/')) response = await content.media(request, env, url.pathname.slice('/media/'.length));
+    // ohmyglam.online/review: a short link for WhatsApp messages and printed
+    // cards, straight to the review form on OMG's Google Business Profile. A
+    // 302, not a 301: browsers keep a 301 for good, and the reviews may come
+    // back to the site one day.
+    else if (url.pathname === '/review' || url.pathname === '/review/') response = Response.redirect(`${content.GOOGLE_PROFILE}/review`, 302);
     else if (PAGE_AT[url.pathname]) response = await sitePage(request, env, url, PAGE_AT[url.pathname]);
     // /makeup/ is /makeup, and so on.
     else if (PAGE_AT[url.pathname.replace(/\/$/, '')] && url.pathname !== '/') response = Response.redirect(new URL(url.pathname.replace(/\/$/, ''), url).toString(), 301);

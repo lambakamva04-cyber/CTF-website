@@ -135,3 +135,12 @@ test('every page answers at one address: /makeup/ goes to /makeup, and so on', a
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff', 'security headers on the redirect too');
   }
 });
+
+test("ohmyglam.online/review sends the visitor to OMG's Google review form (a 302, so it can change)", async () => {
+  for (const path of ['/review', '/review/']) {
+    const res = await worker.fetch(new Request(`https://ohmyglam.online${path}`), {}, {});
+    assert.equal(res.status, 302, path);
+    assert.equal(res.headers.get('location'), 'https://g.page/r/CQ2oMS3SaYYwECE/review', path);
+    assert.ok(res.headers.get('content-security-policy'), `${path} keeps the security headers`);
+  }
+});
