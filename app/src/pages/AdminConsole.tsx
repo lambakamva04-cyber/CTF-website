@@ -13,10 +13,9 @@ import type {
   TwoFactorStatus,
 } from '../../shared/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { LogoMark } from '../components/Logo';
 import { SecurityPanel } from '../components/SecurityPanel';
 import { StatGridSkeleton, TableSkeleton } from '../components/Skeleton';
-import { Banner, SegmentedControl, StatCard } from '../components/ui';
+import { Banner, SegmentedControl, StatRow } from '../components/ui';
 import { usePoll } from '../hooks/usePoll';
 import { api, ApiError } from '../lib/api';
 import { formatAbsolute, formatRelativeDate, formatZar } from '../lib/format';
@@ -67,10 +66,6 @@ export function AdminConsole({ session, onSignOut, onSessionExpired }: Props) {
     <div className="min-h-screen bg-white text-black">
       <div className="font-body max-w-4xl mx-auto px-6 pt-10 pb-20 sm:pt-14 lg:pb-14 space-y-10">
         <header className="space-y-3">
-          <div className="flex items-center gap-2 text-slate">
-            <LogoMark size={20} />
-            <p className="text-xs tracking-widest uppercase font-medium">Cut Through Faster</p>
-          </div>
           <div className="flex items-center justify-between gap-4">
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
               Admin console
@@ -101,7 +96,7 @@ export function AdminConsole({ session, onSignOut, onSessionExpired }: Props) {
             <StatGridSkeleton />
           ) : !ready ? (
             <section className="space-y-5">
-              <div className="flex items-start gap-3 border border-line rounded-2xl p-5">
+              <div className="flex items-start gap-3">
                 <ShieldCheck className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-sm text-slate leading-relaxed">
                   The console opens once this account has an authenticator app. After that, every
@@ -182,24 +177,27 @@ function Console({ onSessionExpired }: { onSessionExpired: () => void }) {
           </>
         ) : (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              <StatCard
-                label="Active clients"
-                value={`${overview.data.totals.active} / ${overview.data.totals.clients}`}
-              />
-              <StatCard label="Calls taken" value={overview.data.totals.calls} />
-              <StatCard label="Appointments booked" value={overview.data.totals.booked} />
-              <StatCard label="Minutes used" value={overview.data.totals.minutesUsed} />
-              <StatCard label="Extra minutes" value={overview.data.totals.extraMinutes} />
-              <StatCard label="Overage" value={formatZar(overview.data.totals.extraCostZar)} />
-            </div>
+            <StatRow
+              columns="grid-cols-2 sm:grid-cols-3"
+              items={[
+                {
+                  label: 'Active clients',
+                  value: `${overview.data.totals.active} / ${overview.data.totals.clients}`,
+                },
+                { label: 'Calls taken', value: overview.data.totals.calls },
+                { label: 'Appointments booked', value: overview.data.totals.booked },
+                { label: 'Minutes used', value: overview.data.totals.minutesUsed },
+                { label: 'Extra minutes', value: overview.data.totals.extraMinutes },
+                { label: 'Overage', value: formatZar(overview.data.totals.extraCostZar) },
+              ]}
+            />
 
             {overview.data.clients.length === 0 ? (
-              <p className="text-sm text-slate border border-line rounded-2xl p-5">
+              <p className="text-sm text-slate">
                 No clients yet. A business that signs up appears here, waiting for approval.
               </p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="border-y border-gray-200 divide-y divide-gray-200">
                 {overview.data.clients.map((client) => (
                   <ClientCard
                     key={client.id}
@@ -240,21 +238,21 @@ const ORG_STANDING_LABEL: Record<OrgStanding, string> = {
   blocked: 'Blocked',
 };
 
-function StandingPill({ standing }: { standing: OrgStanding | AccountStanding }) {
+function StandingLabel({ standing }: { standing: OrgStanding | AccountStanding }) {
   const tone =
     standing === 'active'
-      ? 'border-gray-200 text-gray-600'
+      ? 'text-gray-600'
       : standing === 'blocked'
-        ? 'border-red-200 bg-red-50 text-red-700'
+        ? 'text-red-700'
         : standing === 'suspended' || standing === 'disabled'
-          ? 'border-amber-200 bg-amber-50 text-amber-800'
-          : 'border-gray-200 bg-cream text-slate';
+          ? 'text-amber-800'
+          : 'text-slate';
   const label =
     standing in ORG_STANDING_LABEL
       ? ORG_STANDING_LABEL[standing as OrgStanding]
       : standing.charAt(0).toUpperCase() + standing.slice(1);
   return (
-    <span className={`text-xs font-medium px-2.5 py-1 rounded-full border shrink-0 ${tone}`}>
+    <span className={`text-xs font-medium shrink-0 ${tone}`}>
       {label}
     </span>
   );
@@ -269,18 +267,18 @@ function ClientCard({
 }) {
   const { billing } = client;
   return (
-    <li className="border border-gray-200 rounded-2xl p-5 space-y-4">
+    <li className="py-5 space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="font-medium truncate">{client.name}</p>
           <p className="text-xs text-slate">
             {client.activeLogins} of {client.logins} logins active
             {client.lastSignInAt
-              ? ` · last sign-in ${formatRelativeDate(client.lastSignInAt, CTF_TIME_ZONE)}`
-              : ' · never signed in'}
+              ? `. Last sign-in ${formatRelativeDate(client.lastSignInAt, CTF_TIME_ZONE)}`
+              : '. Never signed in'}
           </p>
         </div>
-        <StandingPill standing={client.standing} />
+        <StandingLabel standing={client.standing} />
       </div>
 
       <dl className="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
@@ -406,29 +404,29 @@ function AccountsSection({
       ) : !data ? (
         <TableSkeleton label="Loading accounts" rows={4} />
       ) : visible.length === 0 ? (
-        <p className="text-sm text-slate border border-line rounded-2xl p-5">
+        <p className="text-sm text-slate">
           {data.totals.total === 0 ? 'No client logins yet.' : 'No accounts match this filter.'}
         </p>
       ) : (
-        <ul className="border border-gray-200 rounded-2xl divide-y divide-gray-100">
+        <ul className="border-y border-gray-200 divide-y divide-gray-100">
           {visible.map((account) => (
-            <li key={account.id} className="p-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <li key={account.id} className="py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">
                   {account.name}{' '}
-                  <span className="text-slate font-normal">· {account.orgName}</span>
+                  <span className="text-slate font-normal">({account.orgName})</span>
                 </p>
                 <p className="text-xs text-slate truncate">
-                  {account.email} · {account.role}
+                  {account.email}, {account.role}
                   {account.lastSignInAt
-                    ? ` · signed in ${formatRelativeDate(account.lastSignInAt, CTF_TIME_ZONE)}`
-                    : ' · never signed in'}
+                    ? `. Signed in ${formatRelativeDate(account.lastSignInAt, CTF_TIME_ZONE)}`
+                    : '. Never signed in'}
                 </p>
                 {account.holdReason && (
                   <p className="text-xs text-slate mt-1">Reason: {account.holdReason}</p>
                 )}
               </div>
-              <StandingPill standing={account.standing} />
+              <StandingLabel standing={account.standing} />
               {account.standing !== 'blocked' && (
                 <div className="flex gap-2">
                   {account.standing === 'disabled' && account.holdReason ? (
@@ -486,16 +484,16 @@ function ActivitySection() {
       ) : !items ? (
         <TableSkeleton label="Loading activity" rows={5} />
       ) : items.length === 0 ? (
-        <p className="text-sm text-slate border border-line rounded-2xl p-5">No activity yet.</p>
+        <p className="text-sm text-slate">No activity yet.</p>
       ) : (
         <>
-          <ul className="border border-gray-200 rounded-2xl divide-y divide-gray-100">
+          <ul className="border-y border-gray-200 divide-y divide-gray-100">
             {items.map((item) => (
-              <li key={item.id} className="px-4 py-3 flex items-baseline justify-between gap-4">
+              <li key={item.id} className="py-3 flex items-baseline justify-between gap-4">
                 <p className="text-sm min-w-0">
                   <span className="font-medium">{item.byCtf ? 'CTF' : (item.actorName ?? 'Someone')}</span>{' '}
                   <span className="text-gray-600">{item.label.charAt(0).toLowerCase() + item.label.slice(1)}</span>
-                  {item.orgName && <span className="text-slate"> · {item.orgName}</span>}
+                  {item.orgName && <span className="text-slate"> ({item.orgName})</span>}
                 </p>
                 <time
                   className="text-xs text-slate shrink-0"
@@ -753,7 +751,7 @@ function ActionDialog({
               rows={2}
               autoFocus={!needsCode}
               disabled={needsCode}
-              className="w-full border border-field rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black disabled:bg-cream"
+              className="w-full border border-field rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black disabled:bg-gray-50"
             />
           </label>
         )}

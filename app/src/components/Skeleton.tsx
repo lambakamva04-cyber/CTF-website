@@ -75,29 +75,29 @@ export function SkeletonText({ lines = 3, className = '' }: { lines?: number; cl
   );
 }
 
-/** One of the three figures under Performance. */
-export function StatCardSkeleton({ delay }: { delay?: 1 | 2 | 3 }) {
+/** One of the three figures under Performance: its label, then its value. */
+export function StatSkeleton({ delay }: { delay?: 1 | 2 | 3 }) {
   return (
-    <div className="border border-gray-200 rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-2">
-      <Skeleton className="h-7 w-12" delay={delay} />
+    <div className="flex flex-col gap-2">
       <Skeleton className="h-2.5 w-16" delay={delay} />
+      <Skeleton className="h-7 w-12" delay={delay} />
     </div>
   );
 }
 
 export function StatGridSkeleton() {
   return (
-    <div className="grid grid-cols-3 gap-3">
-      <StatCardSkeleton delay={1} />
-      <StatCardSkeleton delay={2} />
-      <StatCardSkeleton delay={3} />
+    <div className="grid grid-cols-3 gap-4 border-y border-gray-200 py-4">
+      <StatSkeleton delay={1} />
+      <StatSkeleton delay={2} />
+      <StatSkeleton delay={3} />
     </div>
   );
 }
 
 /**
  * One row in the call history. Matches CallRow's collapsed height: an avatar
- * dot, a name, a line of detail, and the outcome pill on the right.
+ * circle, a name, a line of detail, and the outcome on the right.
  */
 export function CallRowSkeleton({ delay }: { delay?: 1 | 2 | 3 }) {
   return (
@@ -107,7 +107,7 @@ export function CallRowSkeleton({ delay }: { delay?: 1 | 2 | 3 }) {
         <Skeleton className="h-3.5 w-2/5" delay={delay} />
         <Skeleton className="h-2.5 w-3/5" delay={delay} />
       </span>
-      <Skeleton className="h-5 w-16 rounded-full shrink-0" delay={delay} />
+      <Skeleton className="h-3 w-16 shrink-0" delay={delay} />
     </div>
   );
 }
@@ -154,7 +154,7 @@ export function TableRowSkeleton({ delay }: { delay?: 1 | 2 | 3 }) {
         <Skeleton className="h-3.5 w-1/3" delay={delay} />
         <Skeleton className="h-2.5 w-1/2" delay={delay} />
       </span>
-      <Skeleton className="h-5 w-14 rounded-full shrink-0" delay={delay} />
+      <Skeleton className="h-5 w-14 shrink-0" delay={delay} />
     </div>
   );
 }
@@ -195,10 +195,9 @@ export function DashboardSkeleton() {
     <div className="min-h-screen bg-white text-black">
       <div className="font-body max-w-2xl mx-auto px-6 pt-10 pb-20 sm:pt-14 md:pb-14 space-y-10">
         <SkeletonRegion label="Loading your dashboard" className="space-y-3">
-          <Skeleton className="h-3 w-48" />
           <div className="flex items-center justify-between gap-4">
             <Skeleton className="h-8 w-1/2" delay={1} />
-            <Skeleton className="h-8 w-24 rounded-full shrink-0" delay={1} />
+            <Skeleton className="h-4 w-14 shrink-0" delay={1} />
           </div>
           <Skeleton className="h-3 w-40" delay={2} />
         </SkeletonRegion>
@@ -207,16 +206,16 @@ export function DashboardSkeleton() {
 
         <section className="space-y-5">
           <h2 className="font-display text-lg font-semibold">Performance</h2>
-          <Skeleton className="h-8 w-56 rounded-full" />
+          <Skeleton className="h-8 w-56" />
           <StatGridSkeleton />
         </section>
 
         <section className="space-y-5">
           <h2 className="font-display text-lg font-semibold">Recent Activity</h2>
           <div className="flex gap-2">
-            <Skeleton className="h-7 w-14 rounded-full" />
-            <Skeleton className="h-7 w-20 rounded-full" delay={1} />
-            <Skeleton className="h-7 w-20 rounded-full" delay={2} />
+            <Skeleton className="h-7 w-14" />
+            <Skeleton className="h-7 w-20" delay={1} />
+            <Skeleton className="h-7 w-20" delay={2} />
           </div>
           <CallListSkeleton />
         </section>

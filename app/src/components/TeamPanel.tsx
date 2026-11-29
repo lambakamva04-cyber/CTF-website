@@ -223,7 +223,7 @@ export function TeamPanel({ currentUser, timeZone }: Props) {
           onClick={() => setAdding((value) => !value)}
           aria-expanded={adding}
           aria-controls={formId}
-          className="text-xs px-3 py-1.5 rounded-full border border-gray-200 text-slate hover:border-black hover:text-black transition font-medium flex items-center gap-1.5"
+          className="text-xs px-3 py-1.5 rounded-md border border-gray-200 text-slate hover:border-black hover:text-black transition font-medium flex items-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add login
@@ -338,7 +338,7 @@ export function TeamPanel({ currentUser, timeZone }: Props) {
               <div className="min-w-0">
                 <p className="text-sm font-medium truncate">
                   {member.name}
-                  {member.isSelf && <span className="text-slate font-normal"> · you</span>}
+                  {member.isSelf && <span className="text-slate font-normal"> (you)</span>}
                 </p>
                 <p className="text-xs text-slate truncate">{member.email}</p>
                 <p className="text-xs text-slate mt-1 flex items-center gap-1.5 flex-wrap">
@@ -353,12 +353,13 @@ export function TeamPanel({ currentUser, timeZone }: Props) {
                       Staff
                     </span>
                   )}
-                  {member.googleLinked && <span>· Google linked</span>}
-                  {member.disabled && <span className="text-red-600">· Disabled</span>}
-                  {member.lastLoginAt && (
-                    <span>· Last in {formatRelativeDate(member.lastLoginAt, timeZone)}</span>
-                  )}
-                  {!member.lastLoginAt && <span>· Never signed in</span>}
+                  {member.googleLinked && <span>(Google linked)</span>}
+                  {member.disabled && <span className="text-red-600">(disabled)</span>}
+                </p>
+                <p className="text-xs text-slate">
+                  {member.lastLoginAt
+                    ? `Last in ${formatRelativeDate(member.lastLoginAt, timeZone)}`
+                    : 'Never signed in'}
                 </p>
 
                 {/* Takeover rings this number. Without one, taking over a live

@@ -30,7 +30,7 @@ export function TranscriptRow({ line }: { line: TranscriptLine }) {
 
   return (
     <div className={`transcript-line flex flex-col ${isBusinessSide ? 'items-end' : 'items-start'}`}>
-      <span className="text-xs uppercase tracking-wide text-slate mb-0.5 font-medium">
+      <span className="text-xs text-slate mb-0.5 font-medium">
         {speakerLabel}
       </span>
       <p
@@ -132,7 +132,7 @@ export function LiveCallPanel({
           {lastEnded && (
             <p className="text-xs text-slate">
               Last call with {lastEnded.name}
-              {lastEnded.outcome ? ` · ${lastEnded.outcome}` : ''}
+              {lastEnded.outcome ? ` (${lastEnded.outcome})` : ''}
             </p>
           )}
           {!org.receptionistLinked && (
@@ -186,9 +186,7 @@ export function LiveCallPanel({
         </div>
 
         {call.intent && (
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate border border-gray-200 rounded-full px-2.5 py-1">
-            {call.intent}
-          </div>
+          <p className="text-sm text-slate">{call.intent}</p>
         )}
 
         {transferring && call.transferTo && (

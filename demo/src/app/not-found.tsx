@@ -4,9 +4,7 @@
 export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col justify-center px-5 py-16 sm:px-8">
-      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
-        Cut Through Faster
-      </p>
+      <p className="font-display text-[15px] font-bold tracking-tight">Cut Through Faster</p>
       <h1 className="mt-6 text-3xl font-bold leading-tight">This link isn&rsquo;t live.</h1>
       <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">
         Demo links are issued one per practice and they do expire. If you were sent one and it

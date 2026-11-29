@@ -12,14 +12,12 @@ export default function PrivacyPage() {
 
   return (
     <main className="mx-auto w-full max-w-xl px-5 pb-20 pt-8 sm:px-8 sm:pb-16 sm:pt-14">
-      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
-        Cut Through Faster · Hope demo
-      </p>
+      <p className="font-display text-[15px] font-bold tracking-tight">Cut Through Faster</p>
 
       <header className="mt-7">
         <h1 className="text-[1.875rem] font-bold leading-[1.12] sm:text-[2.375rem]">{doc.title}</h1>
         <p className="mt-3 font-mono text-[12px] text-ink-faint">
-          Version {doc.version} · Updated {doc.updated}
+          Version {doc.version}, updated {doc.updated}
         </p>
         <p className="mt-5 text-[17px] leading-relaxed text-ink-soft">{doc.intro}</p>
       </header>

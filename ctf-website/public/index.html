@@ -28,13 +28,13 @@
   :root {
     --ink: #14161A;
     --ink-soft: #1E2126;
-    --cream: #F7F6F3;
-    --cream-dim: #EBEAE6;
+    --paper: #FFFFFF;
+    --paper-alt: #F4F4F5;
     --green: #FFFFFF;
     --green-dim: #2A2D33;
     --slate: #63666D;
     --amber: #FFFFFF;
-    --border-dark: rgba(247,246,243,0.12);
+    --border-dark: rgba(255,255,255,0.12);
     --border-light: rgba(20,22,26,0.12);
   }
 
@@ -44,7 +44,7 @@
 
   body {
     font-family: 'Inter', sans-serif;
-    background: var(--cream);
+    background: var(--paper);
     color: var(--ink);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -74,8 +74,7 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(20,22,26,0.94);
-    backdrop-filter: blur(10px);
+    background: var(--ink);
     border-bottom: 1px solid var(--border-dark);
   }
   .nav-inner {
@@ -90,35 +89,14 @@
     display: flex;
     gap: 24px;
     font-size: 14px;
-    color: rgba(247,246,243,0.7);
+    color: rgba(255,255,255,0.7);
   }
-  .nav-links a:hover { color: var(--cream); }
+  .nav-links a:hover { color: var(--paper); }
   .nav-right {
     display: flex;
     align-items: center;
     gap: 12px;
   }
-  .btn-call-nav {
-    font-size: 14px;
-    font-weight: 600;
-    padding: 9px 16px;
-    border: 1px solid rgba(247,246,243,0.3);
-    border-radius: 6px;
-    color: var(--cream);
-    transition: border-color 0.15s ease, background 0.15s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-  }
-  .btn-call-nav::before {
-    content: '';
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--cream);
-    flex-shrink: 0;
-  }
-  .btn-call-nav:hover { border-color: var(--cream); background: rgba(255,255,255,0.06); }
   .nav-cta {
     background: var(--green);
     color: var(--ink);
@@ -135,7 +113,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--cream);
+    background: var(--paper);
     overflow: hidden;
     border: 1px solid var(--border-dark);
     flex-shrink: 0;
@@ -165,7 +143,7 @@
     display: block;
     width: 16px;
     height: 2px;
-    background: var(--cream);
+    background: var(--paper);
     transition: transform 0.2s ease, opacity 0.2s ease;
   }
   .nav-hamburger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -183,11 +161,10 @@
   .mobile-menu.open { display: flex; }
   .mobile-menu a {
     padding: 13px 2px;
-    color: rgba(247,246,243,0.85);
+    color: rgba(255,255,255,0.85);
     font-size: 15px;
     border-bottom: 1px solid var(--border-dark);
   }
-  .mobile-menu .btn-call-nav,
   .mobile-menu .nav-cta {
     margin-top: 12px;
     justify-content: center;
@@ -197,7 +174,6 @@
 
   @media (max-width: 900px) {
     .nav-links { display: none; }
-    .btn-call-nav.nav-mobile-hide,
     .nav-cta.nav-mobile-hide { display: none; }
     .nav-hamburger { display: flex; }
   }
@@ -205,43 +181,17 @@
   /* ===== HERO ===== */
   .hero {
     background: var(--ink);
-    color: var(--cream);
+    color: var(--paper);
     padding: 88px 0 96px;
-    position: relative;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    top: -200px;
-    right: -200px;
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
-    pointer-events: none;
   }
   .hero-grid {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
     gap: 56px;
     align-items: center;
-    position: relative;
   }
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; }
-  }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--cream);
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.25);
-    padding: 6px 12px;
-    border-radius: 20px;
-    margin-bottom: 24px;
   }
   .hero h1 {
     font-size: clamp(36px, 5vw, 56px);
@@ -249,10 +199,9 @@
     line-height: 1.05;
     margin-bottom: 20px;
   }
-  .hero h1 span { color: var(--green); }
   .hero p.lede {
     font-size: 18px;
-    color: rgba(247,246,243,0.65);
+    color: rgba(255,255,255,0.65);
     max-width: 480px;
     margin-bottom: 32px;
   }
@@ -271,10 +220,10 @@
     display: inline-block;
     transition: background 0.15s ease;
   }
-  .btn-primary:hover { background: #E7E6E3; }
+  .btn-primary:hover { background: #E4E4E7; }
   .btn-secondary {
     border: 1px solid var(--border-dark);
-    color: var(--cream);
+    color: var(--paper);
     padding: 14px 24px;
     border-radius: 6px;
     font-weight: 500;
@@ -282,7 +231,7 @@
     display: inline-block;
     transition: border-color 0.15s ease;
   }
-  .btn-secondary:hover { border-color: rgba(247,246,243,0.4); }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.4); }
 
   /* Signature call log element */
   .call-log {
@@ -290,7 +239,6 @@
     border: 1px solid var(--border-dark);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
   }
   .call-log-header {
     padding: 14px 18px;
@@ -300,23 +248,9 @@
     justify-content: space-between;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
-    color: rgba(247,246,243,0.5);
+    color: rgba(255,255,255,0.5);
   }
-  .call-log-header .live {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--cream);
-  }
-  .live-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--cream);
-    animation: pulse 1.6s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
+  .call-log-header .live { color: var(--paper); }
   .call-log-body { padding: 20px; }
   .call-line {
     display: flex;
@@ -324,26 +258,16 @@
     gap: 12px;
     padding: 10px 0;
     font-size: 13px;
-    opacity: 0;
-    animation: fadeIn 0.5s ease forwards;
-  }
-  .call-line:nth-child(1) { animation-delay: 0.2s; }
-  .call-line:nth-child(2) { animation-delay: 1s; }
-  .call-line:nth-child(3) { animation-delay: 2s; }
-  .call-line:nth-child(4) { animation-delay: 3.2s; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
   }
   .call-time {
     font-family: 'JetBrains Mono', monospace;
-    color: rgba(247,246,243,0.35);
+    color: rgba(255,255,255,0.35);
     font-size: 12px;
     white-space: nowrap;
     padding-top: 1px;
   }
-  .call-text { color: rgba(247,246,243,0.85); }
-  .call-text strong { color: var(--cream); }
+  .call-text { color: rgba(255,255,255,0.85); }
+  .call-text strong { color: var(--paper); }
   .call-badge {
     display: inline-block;
     font-family: 'JetBrains Mono', monospace;
@@ -352,25 +276,13 @@
     border-radius: 4px;
     margin-left: 8px;
   }
-  .badge-booked { background: rgba(255,255,255,0.15); color: var(--cream); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .call-line { opacity: 1; animation: none; }
-    .live-dot { animation: none; }
-  }
+  .badge-booked { background: rgba(255,255,255,0.15); color: var(--paper); }
 
   /* ===== SECTION SHARED ===== */
   section { padding: 88px 0; }
   .section-head {
     max-width: 620px;
     margin-bottom: 56px;
-  }
-  .section-head .eyebrow-light {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--green-dim);
-    margin-bottom: 14px;
-    display: block;
   }
   .section-head h2 {
     font-size: clamp(28px, 3.6vw, 40px);
@@ -383,131 +295,52 @@
   }
 
   /* ===== PROBLEM ===== */
-  .problem { background: var(--cream); }
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-  @media (max-width: 760px) {
-    .stat-row { grid-template-columns: 1fr; }
-  }
-  .stat-card {
-    background: white;
-    border: 1px solid var(--border-light);
-    border-radius: 10px;
-    padding: 28px;
-  }
-  .stat-card .big {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 40px;
-    font-weight: 700;
-    color: var(--ink);
-    margin-bottom: 8px;
-  }
-  .stat-card p { color: var(--slate); font-size: 14px; }
+  .problem { background: var(--paper); }
+  .problem .section-head { margin-bottom: 0; }
 
   /* ===== HOW IT WORKS ===== */
-  .how { background: var(--ink); color: var(--cream); }
-  .how .section-head p { color: rgba(247,246,243,0.6); }
-  .how .section-head .eyebrow-light { color: var(--cream); }
-  .steps {
+  .how { background: var(--ink); color: var(--paper); }
+  .how .section-head p { color: rgba(255,255,255,0.6); }
+  /* A heading on the left and its explanation on the right, divided by
+     rules. Used for the call steps and for what the platform includes. */
+  .rows { list-style: none; border-top: 1px solid var(--border-dark); }
+  .rows li {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background: var(--border-dark);
-    border: 1px solid var(--border-dark);
-    border-radius: 12px;
-    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 6px 40px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border-dark);
   }
   @media (max-width: 760px) {
-    .steps { grid-template-columns: 1fr; }
+    .rows li { grid-template-columns: 1fr; }
   }
-  .step {
-    background: var(--ink);
-    padding: 32px 28px;
-    position: relative;
-  }
-  .step-time {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--cream);
-    margin-bottom: 16px;
-    display: block;
-  }
-  .step h3 {
-    font-size: 19px;
-    margin-bottom: 10px;
-    font-weight: 600;
-  }
-  .step p {
-    color: rgba(247,246,243,0.6);
-    font-size: 14px;
-  }
+  .rows h3 { font-size: 19px; font-weight: 600; }
+  .rows p { color: rgba(255,255,255,0.68); font-size: 15px; }
 
   /* ===== ABOUT US ===== */
-  .about { background: var(--cream-dim); }
+  .about { background: var(--paper-alt); }
   .about .section-head p { color: var(--slate); }
-  .about-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  @media (max-width: 760px) {
-    .about-grid { grid-template-columns: 1fr; }
-  }
-  .about-card {
-    background: white;
-    border: 1px solid var(--border-light);
-    border-radius: 10px;
-    padding: 28px;
-  }
-  .about-card .tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--green-dim);
-    display: block;
-    margin-bottom: 14px;
-  }
-  .about-card h3 {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 10px;
-  }
-  .about-card p { color: var(--slate); font-size: 14px; }
+  .about-points { max-width: 620px; }
+  .about-points h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .about-points p { color: var(--slate); font-size: 16px; margin-bottom: 22px; }
+  .about-points p:last-child { margin-bottom: 0; }
 
   /* ===== PRICING ===== */
-  .pricing { background: var(--cream); border-top: 1px solid var(--border-light); }
+  .pricing { background: var(--paper); border-top: 1px solid var(--border-light); }
   .price-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+    gap: 40px;
   }
   @media (max-width: 860px) {
-    .price-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+    .price-grid { grid-template-columns: 1fr; gap: 48px; max-width: 480px; }
   }
   .price-card {
-    background: white;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    padding: 32px 28px;
+    border-top: 2px solid var(--ink);
+    padding-top: 24px;
     display: flex;
     flex-direction: column;
   }
-  .price-card.featured {
-    background: var(--ink);
-    color: var(--cream);
-    border-color: var(--ink);
-    transform: translateY(-8px);
-    box-shadow: 0 24px 48px rgba(18,24,31,0.18);
-  }
-  .price-card .tier {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--green-dim);
-    margin-bottom: 14px;
-  }
-  .price-card.featured .tier { color: var(--cream); }
   .price-card h3 {
     font-size: 22px;
     margin-bottom: 6px;
@@ -518,7 +351,6 @@
     color: var(--slate);
     margin-bottom: 24px;
   }
-  .price-card.featured .price-note { color: rgba(247,246,243,0.55); }
   .price-card ul {
     list-style: none;
     margin-bottom: 28px;
@@ -531,10 +363,8 @@
     display: flex;
     gap: 10px;
   }
-  .price-card.featured li { border-top-color: var(--border-dark); }
   .price-card li:first-child { border-top: none; }
-  .check { color: var(--green-dim); font-weight: 700; }
-  .price-card.featured .check { color: var(--cream); }
+  .check { color: var(--ink); font-weight: 700; }
   .price-cta {
     text-align: center;
     padding: 12px;
@@ -548,11 +378,6 @@
     color: var(--ink);
     display: block;
   }
-  .price-card.featured .price-cta {
-    background: var(--green);
-    color: var(--ink);
-    border: none;
-  }
   .price-note-foot {
     text-align: center;
     color: var(--slate);
@@ -561,7 +386,7 @@
   }
 
   /* ===== CONTACT ===== */
-  .contact { background: var(--ink); color: var(--cream); }
+  .contact { background: var(--ink); color: var(--paper); }
   .contact-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -571,26 +396,7 @@
     .contact-grid { grid-template-columns: 1fr; }
   }
   .contact h2 { font-size: clamp(28px, 3.6vw, 38px); margin-bottom: 16px; }
-  .contact p.lede { color: rgba(247,246,243,0.6); font-size: 16px; margin-bottom: 28px; max-width: 440px; }
-  .btn-call-large {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--cream);
-    color: var(--ink);
-    font-weight: 700;
-    font-size: 16px;
-    padding: 16px 28px;
-    border-radius: 8px;
-    margin-bottom: 28px;
-    transition: background 0.15s ease, transform 0.15s ease;
-  }
-  .btn-call-large:hover { background: #FFFFFF; transform: translateY(-1px); }
-  .call-dot-large {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--ink);
-    flex-shrink: 0;
-  }
+  .contact p.lede { color: rgba(255,255,255,0.6); font-size: 16px; margin-bottom: 28px; max-width: 440px; }
   .contact-item {
     display: flex;
     align-items: center;
@@ -600,24 +406,17 @@
   }
   .contact-item:last-of-type { border-bottom: 1px solid var(--border-dark); }
   .contact-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: rgba(247,246,243,0.4);
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
     width: 90px;
     flex-shrink: 0;
   }
   .contact-value { font-size: 15px; font-weight: 500; }
-  .contact-form {
-    background: var(--ink-soft);
-    border: 1px solid var(--border-dark);
-    border-radius: 12px;
-    padding: 32px;
-  }
   .form-row { margin-bottom: 18px; }
   .form-row label {
     display: block;
     font-size: 13px;
-    color: rgba(247,246,243,0.6);
+    color: rgba(255,255,255,0.6);
     margin-bottom: 7px;
   }
   .form-row input, .form-row select, .form-row textarea {
@@ -626,7 +425,7 @@
     border: 1px solid var(--border-dark);
     border-radius: 6px;
     padding: 12px 14px;
-    color: var(--cream);
+    color: var(--paper);
     font-family: 'Inter', sans-serif;
     font-size: 14px;
   }
@@ -634,7 +433,7 @@
     outline: 1px solid rgba(255,255,255,0.5);
   }
   .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
-    outline: 2px solid var(--cream);
+    outline: 2px solid var(--paper);
     outline-offset: 1px;
   }
   .form-submit {
@@ -651,14 +450,14 @@
     margin-top: 6px;
     transition: background 0.15s ease;
   }
-  .form-submit:hover { background: #E7E6E3; }
+  .form-submit:hover { background: #E4E4E7; }
   .form-submit:focus-visible, a:focus-visible, button:focus-visible {
-    outline: 2px solid var(--cream);
+    outline: 2px solid var(--paper);
     outline-offset: 2px;
   }
   .form-hint {
     font-size: 12px;
-    color: rgba(247,246,243,0.4);
+    color: rgba(255,255,255,0.4);
     margin-top: 12px;
     text-align: center;
   }
@@ -675,7 +474,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    color: rgba(247,246,243,0.4);
+    color: rgba(255,255,255,0.4);
     font-size: 13px;
   }
   /* The accessibility button (a11y.js) sits in the bottom-left corner. Wherever
@@ -684,23 +483,23 @@
      keeps the footer under the button on wider screens too. */
   @media (max-width: 1520px) { footer { padding-bottom: 76px; } }
 
-  .faq { padding: 96px 0; background: var(--cream); }
+  .faq { padding: 96px 0; background: var(--paper); }
   .faq-list { display: grid; gap: 4px; margin-top: 44px; max-width: 760px; }
   .faq-item h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; margin-bottom: 10px; }
   .faq-item p { color: var(--slate); font-size: 0.97rem; line-height: 1.65; }
 
-  .whatis { padding: 92px 0; background: var(--cream-dim); }
+  .whatis { padding: 92px 0; background: var(--paper-alt); }
   .whatis-inner { max-width: 760px; }
-  .whatis h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.22; margin: 14px 0 22px; }
+  .whatis h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.22; margin: 0 0 22px; }
   .whatis p { color: var(--slate); font-size: 1.02rem; line-height: 1.7; margin-bottom: 16px; }
   .whatis p:last-child { margin-bottom: 0; }
 
-  .trydemo { padding: 92px 0; background: var(--ink); color: var(--cream); text-align: center; }
+  .trydemo { padding: 92px 0; background: var(--ink); color: var(--paper); text-align: center; }
   .trydemo-inner { max-width: 680px; margin: 0 auto; }
-  .trydemo h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 14px 0 16px; }
-  .trydemo p { color: rgba(247,246,243,0.74); font-size: 1.02rem; line-height: 1.65; }
+  .trydemo h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 16px; }
+  .trydemo p { color: rgba(255,255,255,0.74); font-size: 1.02rem; line-height: 1.65; }
   .trydemo-cta { display: inline-block; margin-top: 30px; }
-  .trydemo-note { margin-top: 20px; font-size: 0.86rem; color: rgba(247,246,243,0.5); }
+  .trydemo-note { margin-top: 20px; font-size: 0.86rem; color: rgba(255,255,255,0.5); }
 
   .honesty { max-width: 720px; margin: 34px auto 0; text-align: center; font-family: 'Space Grotesk', sans-serif;
              font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-weight: 600; line-height: 1.4; color: var(--ink); }
@@ -738,36 +537,23 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(20,22,26,0.94);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      background: var(--ink);
       border-top: 1px solid var(--border-dark);
     }
     .stickybar a {
-      display: block; text-align: center; padding: 13px 10px; border-radius: 999px;
+      display: block; text-align: center; padding: 13px 10px; border-radius: 6px;
       font-size: 0.92rem; font-weight: 600; text-decoration: none; letter-spacing: -0.01em;
     }
-    .sb-call { background: var(--cream); color: var(--ink); }
+    .sb-call { background: var(--paper); color: var(--ink); }
     .sb-wa { background: #25D366; color: #0B1F12; }
     /* keep the footer clear of the bar */
     body { padding-bottom: 78px; }
   }
 
   /* ===== YOUR PLATFORM ===== */
-  .platform { background: var(--ink); color: var(--cream); border-top: 1px solid var(--border-dark); }
-  .platform .section-head p { color: rgba(247,246,243,0.6); }
-  .platform .section-head .eyebrow-light { color: var(--cream); }
-  .dfy-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--border-dark);
-    border: 1px solid var(--border-dark);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 72px;
-  }
-  @media (max-width: 960px) { .dfy-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .dfy-grid { grid-template-columns: 1fr; } }
+  .platform { background: var(--ink); color: var(--paper); border-top: 1px solid var(--border-dark); }
+  .platform .section-head p { color: rgba(255,255,255,0.6); }
+  .platform .rows { margin-bottom: 72px; }
   .platform-split {
     display: grid;
     grid-template-columns: 1fr 1.1fr;
@@ -776,20 +562,19 @@
   }
   @media (max-width: 860px) { .platform-split { grid-template-columns: 1fr; gap: 36px; } }
   .platform-split h3 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; margin-bottom: 12px; }
-  .platform-split .split-lede { color: rgba(247,246,243,0.6); font-size: 16px; margin-bottom: 24px; }
+  .platform-split .split-lede { color: rgba(255,255,255,0.6); font-size: 16px; margin-bottom: 24px; }
   .feature-list { list-style: none; }
   .feature-list li {
     padding: 14px 0;
     border-top: 1px solid var(--border-dark);
     font-size: 14px;
-    color: rgba(247,246,243,0.6);
+    color: rgba(255,255,255,0.6);
   }
   .feature-list li:last-child { border-bottom: 1px solid var(--border-dark); }
-  .feature-list strong { display: block; color: var(--cream); font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .feature-list strong { display: block; color: var(--paper); font-size: 15px; font-weight: 600; margin-bottom: 2px; }
   .feature-list .tier-note {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: rgba(247,246,243,0.62);
+    font-size: 13px;
+    color: rgba(255,255,255,0.62);
     margin-left: 6px;
     font-weight: 400;
   }
@@ -799,21 +584,16 @@
     font-size: 12px;
     padding: 8px 14px;
     border-radius: 6px;
-    border: 1px solid rgba(247,246,243,0.3);
-    color: var(--cream);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: var(--paper);
   }
-  .dash-btn.primary { background: var(--cream); border-color: var(--cream); color: var(--ink); font-weight: 500; }
-  .dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border-dark); }
-  .dash-stat { padding: 14px 18px; }
-  .dash-stat + .dash-stat { border-left: 1px solid var(--border-dark); }
-  .dash-stat .n { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--cream); display: block; }
-  .dash-stat .l { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(247,246,243,0.62); }
+  .dash-btn.primary { background: var(--paper); border-color: var(--paper); color: var(--ink); font-weight: 500; }
 
   /* The hero's call log keeps its fainter timestamps; this one is raised to
      4.5:1, as new text on the page. */
-  .platform .call-time { color: rgba(247,246,243,0.6); }
+  .platform .call-time { color: rgba(255,255,255,0.6); }
 
-  .form-privacy { font-size: 12px; color: rgba(247,246,243,0.62); margin-top: 8px; text-align: center; }
+  .form-privacy { font-size: 12px; color: rgba(255,255,255,0.62); margin-top: 8px; text-align: center; }
 
   /* ===== ACCESSIBILITY =====
      Added on top of the rules above rather than by editing them, so the
@@ -821,7 +601,7 @@
      people who ask for less motion, or where faint text failed WCAG AA. */
   .skip-link {
     position: absolute; left: 16px; top: -100px; z-index: 200;
-    background: var(--cream); color: var(--ink);
+    background: var(--paper); color: var(--ink);
     padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px;
   }
   .skip-link:focus { top: 12px; }
@@ -830,14 +610,14 @@
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
   main:focus { outline: none; }
-  /* The cream focus ring above disappears on the light sections. */
+  /* The white focus ring above disappears on the light sections. */
   .whatis a:focus-visible, .problem a:focus-visible, .about a:focus-visible,
   .pricing a:focus-visible, .faq a:focus-visible, .readnext a:focus-visible,
   .whatis button:focus-visible, .pricing button:focus-visible { outline-color: var(--ink); }
-  .form-row select:focus { outline: 2px solid var(--cream); outline-offset: 1px; }
+  .form-row select:focus { outline: 2px solid var(--paper); outline-offset: 1px; }
   /* Small text on the dark background, raised to at least 4.5:1. */
-  .contact-label, .footer-inner { color: rgba(247,246,243,0.62); }
-  .form-hint { color: rgba(247,246,243,0.66); }
+  .contact-label, .footer-inner { color: rgba(255,255,255,0.62); }
+  .form-hint { color: rgba(255,255,255,0.66); }
   /* The menu's own link colour was overriding the button's, leaving
      white text on the white "Book a callback" button. */
   .mobile-menu a.nav-cta { color: var(--ink); }
@@ -845,8 +625,12 @@
      wider than the screen; long values wrap instead. No effect where they fit. */
   .contact-grid > * { min-width: 0; }
   .contact-value { overflow-wrap: anywhere; }
-  /* Same for the two "More on CTF" cards, whose 280px minimum is set inline. */
-  .readnext [style*="minmax(280px"] { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) !important; }
+  .readnext { background: var(--paper-alt); padding: 56px 0; }
+  .readnext h2 { font-size: clamp(1.3rem, 2.6vw, 1.6rem); margin-bottom: 18px; }
+  .readnext-list { list-style: none; max-width: 760px; border-top: 1px solid var(--border-light); }
+  .readnext-list li { padding: 18px 0; border-bottom: 1px solid var(--border-light); }
+  .readnext-list a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .readnext-list p { color: var(--slate); font-size: 0.94rem; margin-top: 4px; }
   .form-row input[aria-invalid="true"] { outline: 1px solid rgba(255,255,255,0.5); }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -869,7 +653,7 @@
       "image": "https://www.cutthroughfaster.com/og.png",
       "email": "hello@cutthroughfaster.com",
       "telephone": "+27764162531",
-      "description": "CTF (Cut Through Faster) is a South African company that builds AI receptionists for appointment-driven small businesses. Its AI receptionist, Hope, answers the business phone 24 hours a day in a South African accent using the practice\u2019s real hours and services, books appointments into the calendar, and escalates urgent calls to a person. It is an overflow line that works alongside the receptionist rather than replacing her.",
+      "description": "CTF (Cut Through Faster) is a South African company that builds AI receptionists for appointment-driven small businesses. Its AI receptionist, Hope, answers the business phone 24 hours a day in a South African accent using the practice\u2019s own hours and services, books appointments into the calendar, and escalates urgent calls to a person. It is an overflow line that works alongside the receptionist rather than replacing her.",
       "founder": { "@type": "Person", "name": "Kamva Tiwani", "jobTitle": "Co-founder", "sameAs": ["https://www.linkedin.com/in/kamva-tiwani-70586a407"] },
       "areaServed": { "@type": "Country", "name": "South Africa" },
       "contactPoint": {
@@ -973,7 +757,7 @@
         {
           "@type": "Question",
           "name": "Does an AI receptionist replace my receptionist?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. CTF is an overflow line. It picks up the calls your front desk physically cannot get to, such as when reception is already on another call, with a patient at the counter, at lunch, or after closing. Your receptionist keeps doing the job she does better than any machine; CTF catches what would otherwise ring out to voicemail." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No, CTF is an overflow line. It picks up the calls your front desk physically cannot get to, such as when reception is already on another call, with a patient at the counter, at lunch, or after closing. Your receptionist keeps doing the job she does better than any machine; CTF catches what would otherwise ring out to voicemail." }
         },
         {
           "@type": "Question",
@@ -983,12 +767,12 @@
         {
           "@type": "Question",
           "name": "Do I need a new phone number or new hardware?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. CTF works with the number your patients already have, or a dedicated CTF line if you prefer to keep them separate. There is nothing to install at the practice and no handset to replace." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No, CTF works with the number your patients already have, or a dedicated CTF line if you prefer to keep them separate. There is nothing to install at the practice and no handset to replace." }
         },
         {
           "@type": "Question",
           "name": "What happens when a caller needs an actual person?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Anything the AI cannot handle is escalated to you, and urgent calls can be transferred live to a real phone. Every call ends up with your team as a summary, so nothing is lost even when nobody was free to answer it." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Anything the AI cannot handle is escalated to you, and urgent calls can be transferred live to someone on your team. Every call ends up with your team as a summary, so nothing is lost even when nobody was free to answer it." }
         },
         {
           "@type": "Question",
@@ -1072,8 +856,8 @@
     </div>
     <div class="call-log" role="img" aria-label="Example of an after-hours call: Hope answers at 21:47 with the front desk closed, the caller asks for the earliest cleaning appointment, and the slot is booked into the calendar.">
       <div class="call-log-header">
-        <span>INCOMING: +27 71 ••• ••42</span>
-        <span class="live"><span class="live-dot"></span>LIVE</span>
+        <span>INCOMING CALL</span>
+        <span class="live">LIVE</span>
       </div>
       <div class="call-log-body">
         <div class="call-line">
@@ -1100,9 +884,8 @@
 
 <section class="whatis" id="what">
   <div class="container whatis-inner">
-    <span class="eyebrow-light"><span aria-hidden="true">// </span>WHAT IS CTF</span>
     <h2>CTF is an AI receptionist for South African businesses.</h2>
-    <p>CTF stands for Cut Through Faster. We build an AI receptionist called Hope, who answers your business phone 24 hours a day in a South African accent, using your real opening hours, your suburb and the services you actually offer. She books appointments straight into your calendar, takes messages, and puts anything urgent through to a person.</p>
+    <p>CTF stands for Cut Through Faster. We build an AI receptionist called Hope, who answers your business phone 24 hours a day in a South African accent, using your opening hours, your suburb and the services you actually offer. She books appointments straight into your calendar, takes messages, and puts anything urgent through to a person.</p>
     <p>Hope works alongside your receptionist as the overflow line that picks up when your team physically cannot: when reception is already on another call, when there is a patient at the counter, over lunch, after closing, and on weekends. Every call she takes lands in your inbox with a summary, so nothing is lost.</p>
     <p>We build one for your practice specifically, so you can phone it and hear exactly what your patients would hear before you decide anything.</p>
     <p><strong>CTF works anywhere in South Africa.</strong> Hope answers a phone number, not a street address, so a practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein is set up exactly the same way as one in Johannesburg, on the same hours and at the same price.</p>
@@ -1112,23 +895,8 @@
 <section class="problem">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow-light"><span aria-hidden="true">// </span>MISSED CALLS</span>
       <h2>Every unanswered call is a customer calling your competitor next.</h2>
-      <p>Front desks can't answer the phone while they're with a patient, closing up, or off for the day.</p>
-    </div>
-    <div class="stat-row">
-      <div class="stat-card">
-        <div class="big">"Next."</div>
-        <p>Most callers who reach voicemail hang up without leaving a message, then call the next business on the list.</p>
-      </div>
-      <div class="stat-card">
-        <div class="big">24/7</div>
-        <p>is when people decide to book, including evenings, weekends and lunch breaks.</p>
-      </div>
-      <div class="stat-card">
-        <div class="big">Picked up.</div>
-        <p>The calls your front desk can&rsquo;t get to, after hours, mid-appointment or on another line, are answered instead of ringing out.</p>
-      </div>
+      <p>Front desks can't answer the phone while they're with a patient, closing up, or off for the day. CTF answers the calls your front desk can&rsquo;t get to, after hours, mid-appointment or on another line, instead of letting them ring out.</p>
     </div>
   </div>
 </section>
@@ -1136,53 +904,39 @@
 <section class="how" id="how">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow-light"><span aria-hidden="true">// </span>HOW IT WORKS</span>
       <h2>Three steps, from ringing phone to booked appointment.</h2>
       <p>It works on the number your callers already have and needs no new hardware.</p>
     </div>
-    <div class="steps">
-      <div class="step">
-        <span class="step-time mono">STEP 01</span>
+    <ol class="rows">
+      <li>
         <h3>Someone calls your business</h3>
         <p>Your existing number, or a dedicated CTF line, rings through, any time of day, on any day of the week.</p>
-      </div>
-      <div class="step">
-        <span class="step-time mono">STEP 02</span>
+      </li>
+      <li>
         <h3>Your AI receptionist answers</h3>
         <p>A natural-sounding South African voice greets the caller, understands what they need, and checks your live calendar for open slots.</p>
-      </div>
-      <div class="step">
-        <span class="step-time mono">STEP 03</span>
+      </li>
+      <li>
         <h3>You get notified, they get booked</h3>
         <p>The appointment lands on your calendar automatically, and you receive a summary, or a live transfer if it's urgent.</p>
-      </div>
-    </div>
+      </li>
+    </ol>
   </div>
 </section>
 
 <section class="about" id="about">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow-light"><span aria-hidden="true">// </span>ABOUT US</span>
       <h2>Built to answer, when your business can't.</h2>
       <p>We started CTF because South African businesses lose customers when the phone rings and nobody is there to answer it. We built an AI receptionist for businesses that can't justify a full-time front desk but can't afford to miss another booking either.</p>
     </div>
-    <div class="about-grid">
-      <div class="about-card">
-        <span class="tag mono">PILLAR 01</span>
-        <h3>Built for South Africa</h3>
-        <p>Local accents, local business hours, and an understanding of how South African customers talk on the phone.</p>
-      </div>
-      <div class="about-card">
-        <span class="tag mono">PILLAR 02</span>
-        <h3>Picks up when you can&rsquo;t</h3>
-        <p>After 5pm, with a patient or on another line, CTF answers instead of voicemail or "please hold," and takes the booking.</p>
-      </div>
-      <div class="about-card">
-        <span class="tag mono">PILLAR 03</span>
-        <h3>Human backup, always</h3>
-        <p>Anything the AI can't handle gets escalated straight to you.</p>
-      </div>
+    <div class="about-points">
+      <h3>Built for South Africa</h3>
+      <p>Local accents, local business hours, and an understanding of how South African customers talk on the phone.</p>
+      <h3>Picks up when you can&rsquo;t</h3>
+      <p>After 5pm, with a patient or on another line, CTF answers instead of voicemail or "please hold," and takes the booking.</p>
+      <h3>Hands over to a person</h3>
+      <p>Anything the AI can't handle gets escalated straight to you.</p>
     </div>
   </div>
 </section>
@@ -1190,46 +944,41 @@
 <section class="platform" id="platform">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow-light"><span aria-hidden="true">// </span>YOUR PLATFORM</span>
       <h2>Your own AI receptionist, on a platform we run for you.</h2>
       <p>Every CTF plan includes the platform your AI receptionist runs on, with your own private dashboard.</p>
     </div>
-    <div class="dfy-grid">
-      <div class="step">
-        <span class="step-time mono">WE BUILD IT</span>
-        <h3>Made for your business</h3>
-        <p>Built around your services, hours and the questions your callers ask most, so it answers the way your front desk would.</p>
-      </div>
-      <div class="step">
-        <span class="step-time mono">WE SET IT UP</span>
-        <h3>Connected and tested</h3>
+    <ul class="rows">
+      <li>
+        <h3>We build it</h3>
+        <p>It is built around your services, hours and the questions your callers ask most, so it answers the way your front desk would.</p>
+      </li>
+      <li>
+        <h3>We set it up</h3>
         <p>We connect it to your phone line and your calendar, and test it before it goes live.</p>
-      </div>
-      <div class="step">
-        <span class="step-time mono">WE HOST IT</span>
-        <h3>Always on, nothing to install</h3>
+      </li>
+      <li>
+        <h3>We host it</h3>
         <p>It runs on our platform rather than your computers, so you have no servers, software or updates to manage, and it answers day and night.</p>
-      </div>
-      <div class="step">
-        <span class="step-time mono">WE HANDLE SECURITY</span>
-        <h3>Your team, your login</h3>
+      </li>
+      <li>
+        <h3>We handle security</h3>
         <p>Sign-in is limited to the people you add, with two-factor sign-in if you want it. Your calls are kept separate from every other business on the platform, and every sign-in is recorded.</p>
-      </div>
-    </div>
+      </li>
+    </ul>
     <div class="platform-split">
       <div>
         <h3>Your dashboard</h3>
         <p class="split-lede">Sign in to your own dashboard from any browser and see exactly what your receptionist is doing.</p>
         <ul class="feature-list">
           <li><strong>Watch any call live</strong>Follow the conversation word for word as it happens.</li>
-          <li><strong>Take over a call<span class="tier-note">PROFESSIONAL &amp; ENTERPRISE</span></strong>Have the call put through to your own phone whenever you want to step in.</li>
+          <li><strong>Take over a call<span class="tier-note">(Professional and Enterprise plans)</span></strong>Have the call put through to your own phone whenever you want to step in.</li>
           <li><strong>Every call on record</strong>Transcripts, call history and booking numbers, all in one place.</li>
         </ul>
       </div>
-      <div class="call-log" role="img" aria-label="Example of the CTF client dashboard: a live call transcript, buttons to take over or end the call, and today&rsquo;s figures of 14 calls taken, 9 booked and a 64 percent booking rate.">
+      <div class="call-log" role="img" aria-label="Example of the CTF client dashboard: a live call transcript, with buttons to take over or end the call.">
         <div class="call-log-header">
           <span>YOUR DASHBOARD</span>
-          <span class="live"><span class="live-dot"></span>CALL IN PROGRESS</span>
+          <span class="live">CALL IN PROGRESS</span>
         </div>
         <div class="call-log-body">
           <div class="call-line">
@@ -1249,11 +998,6 @@
           <span class="dash-btn primary">Take over call</span>
           <span class="dash-btn">End call</span>
         </div>
-        <div class="dash-stats">
-          <div class="dash-stat"><span class="n">14</span><span class="l">CALLS TAKEN</span></div>
-          <div class="dash-stat"><span class="n">9</span><span class="l">BOOKED</span></div>
-          <div class="dash-stat"><span class="n">64%</span><span class="l">BOOKING RATE</span></div>
-        </div>
       </div>
     </div>
   </div>
@@ -1262,15 +1006,13 @@
 <section class="pricing" id="pricing">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow-light"><span aria-hidden="true">// </span>PRICING</span>
       <h2>Three plans, from solo practice to multi-location group.</h2>
       <p>Priced on your call volume and how many locations you run. We quote on a fifteen-minute call, once we know what your phone actually does.</p>
     </div>
     <div class="price-grid">
       <div class="price-card">
-        <span class="tier">STARTER</span>
-        <h3>For solo practices</h3>
-        <p class="price-note">Single location, one calendar</p>
+        <h3>Starter</h3>
+        <p class="price-note">Solo practices with a single location and one calendar</p>
         <ul>
           <li><span class="check" aria-hidden="true">✓</span> 24/7 call answering</li>
           <li><span class="check" aria-hidden="true">✓</span> Appointment booking</li>
@@ -1280,10 +1022,9 @@
         </ul>
         <a href="#contact" class="price-cta">Get a quote</a>
       </div>
-      <div class="price-card featured">
-        <span class="tier">PROFESSIONAL</span>
-        <h3>For growing teams</h3>
-        <p class="price-note">Multi-staff practices</p>
+      <div class="price-card">
+        <h3>Professional</h3>
+        <p class="price-note">Growing teams and multi-staff practices</p>
         <ul>
           <li><span class="check" aria-hidden="true">✓</span> Everything in Starter</li>
           <li><span class="check" aria-hidden="true">✓</span> Live call transfer</li>
@@ -1294,9 +1035,8 @@
         <a href="#contact" class="price-cta">Get a quote</a>
       </div>
       <div class="price-card">
-        <span class="tier">ENTERPRISE</span>
-        <h3>For multi-location groups</h3>
-        <p class="price-note">Custom volume &amp; integration needs</p>
+        <h3>Enterprise</h3>
+        <p class="price-note">Multi-location groups with custom volume and integration needs</p>
         <ul>
           <li><span class="check" aria-hidden="true">✓</span> Everything in Professional</li>
           <li><span class="check" aria-hidden="true">✓</span> Multiple locations/calendars</li>
@@ -1314,7 +1054,6 @@
 
 <section class="trydemo" id="try">
   <div class="container trydemo-inner">
-    <span class="eyebrow-light"><span aria-hidden="true">// </span>HEAR IT YOURSELF</span>
     <h2>Talk to Hope from this page, right now.</h2>
     <p>Pick a type of business and you are talking to Hope in your browser, with no form or sales call first. You get a minute on our public line, which is enough to ask what time they close on a Saturday or to try booking a Thursday morning. Then decide whether it is worth fifteen minutes of your time.</p>
     <a href="https://demo.cutthroughfaster.com/demo/try" class="btn-primary trydemo-cta">Phone Hope now</a>
@@ -1328,16 +1067,16 @@
       <h2>Let's get your phone covered.</h2>
       <p class="lede">Leave your details and the CTF team will be in touch to answer questions, and to set up a working demo line for your own practice.</p>
       <div class="contact-item">
-        <span class="contact-label">EMAIL</span>
+        <span class="contact-label">Email</span>
         <span class="contact-value">hello@cutthroughfaster.com</span>
       </div>
       <div class="contact-item">
-        <span class="contact-label">WHATSAPP</span>
+        <span class="contact-label">WhatsApp</span>
         <span class="contact-value"><a href="https://wa.me/27764162531?text=Hi%20CTF%2C%20I%27d%20like%20a%20demo%20line%20for%20my%20practice." class="contact-link" target="_blank" rel="noopener">Message us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a></span>
       </div>
       <div class="contact-item">
-        <span class="contact-label">FOUNDER</span>
-        <span class="contact-value">Kamva Tiwani, co-founder, <a href="tel:+27764162531" class="contact-link">076&nbsp;416&nbsp;2531</a> &middot; <a href="https://www.linkedin.com/in/kamva-tiwani-70586a407" class="contact-link" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></span>
+        <span class="contact-label">Founder</span>
+        <span class="contact-value">Kamva Tiwani, co-founder, <a href="tel:+27764162531" class="contact-link">076&nbsp;416&nbsp;2531</a>, <a href="https://www.linkedin.com/in/kamva-tiwani-70586a407" class="contact-link" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></span>
       </div>
     </div>
     <div class="contact-form">
@@ -1380,13 +1119,12 @@
 <section class="faq" id="faq">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow-light"><span aria-hidden="true">// </span>COMMON QUESTIONS</span>
       <h2>What practice owners ask us first.</h2>
     </div>
     <div class="faq-list">
       <details class="faq-item">
         <summary><h3>Does an AI receptionist replace my receptionist?</h3></summary>
-        <p>No. CTF is an overflow line. It picks up the calls your front desk physically cannot get to, such as when reception is already on another call, with a patient at the counter, at lunch, or after closing. Your receptionist keeps doing the job she does better than any machine; CTF catches what would otherwise ring out to voicemail.</p>
+        <p>No, CTF is an overflow line. It picks up the calls your front desk physically cannot get to, such as when reception is already on another call, with a patient at the counter, at lunch, or after closing. Your receptionist keeps doing the job she does better than any machine; CTF catches what would otherwise ring out to voicemail.</p>
       </details>
       <details class="faq-item">
         <summary><h3>What does an AI receptionist cost in South Africa?</h3></summary>
@@ -1394,11 +1132,11 @@
       </details>
       <details class="faq-item">
         <summary><h3>Do I need a new phone number or new hardware?</h3></summary>
-        <p>No. CTF works with the number your patients already have, or a dedicated CTF line if you prefer to keep them separate. There is nothing to install at the practice and no handset to replace.</p>
+        <p>No, CTF works with the number your patients already have, or a dedicated CTF line if you prefer to keep them separate. There is nothing to install at the practice and no handset to replace.</p>
       </details>
       <details class="faq-item">
         <summary><h3>What happens when a caller needs an actual person?</h3></summary>
-        <p>Anything the AI cannot handle is escalated to you, and urgent calls can be transferred live to a real phone. Every call ends up with your team as a summary, so nothing is lost even when nobody was free to answer it.</p>
+        <p>Anything the AI cannot handle is escalated to you, and urgent calls can be transferred live to someone on your team. Every call ends up with your team as a summary, so nothing is lost even when nobody was free to answer it.</p>
       </details>
       <details class="faq-item">
         <summary><h3>Can I hear it before I commit to anything?</h3></summary>
@@ -1421,20 +1159,19 @@
 </section>
 
 
-<section class="readnext" id="pages" style="background:var(--cream-dim);padding:56px 0;">
+<section class="readnext" id="pages">
   <div class="container">
-    <span class="eyebrow-light" style="display:block;margin-bottom:14px;"><span aria-hidden="true">// </span>MORE ON CTF</span>
-    <h2 style="margin-bottom:22px;">Pages for after-hours calls and dental practices.</h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
-      <a href="/after-hours-answering-johannesburg" style="display:block;padding:22px;border:1px solid var(--border-light);border-radius:10px;background:var(--cream);">
-        <strong style="display:block;margin-bottom:6px;">After hours answering service, Johannesburg</strong>
-        <span style="color:var(--slate);font-size:0.94rem;">The evening, weekend and public holiday calls your front desk never hears, and what happens to them instead. Written for Johannesburg, true anywhere in the country.</span>
-      </a>
-      <a href="/ai-receptionist-for-dentists" style="display:block;padding:22px;border:1px solid var(--border-light);border-radius:10px;background:var(--cream);">
-        <strong style="display:block;margin-bottom:6px;">AI receptionist for dental practices</strong>
-        <span style="color:var(--slate);font-size:0.94rem;">Booking, rescheduling, cancellations caught early and emergencies escalated, written for a practice diary.</span>
-      </a>
-    </div>
+    <h2>Pages for after-hours calls and dental practices.</h2>
+    <ul class="readnext-list">
+      <li>
+        <a href="/after-hours-answering-johannesburg">After hours answering service, Johannesburg</a>
+        <p>The evening, weekend and public holiday calls your front desk never hears, and what happens to them instead. Written for Johannesburg, true anywhere in the country.</p>
+      </li>
+      <li>
+        <a href="/ai-receptionist-for-dentists">AI receptionist for dental practices</a>
+        <p>Booking, rescheduling, cancellations caught early and emergencies escalated, written for a practice diary.</p>
+      </li>
+    </ul>
   </div>
 </section>
 

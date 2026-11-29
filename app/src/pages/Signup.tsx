@@ -38,9 +38,6 @@ export function Signup({ onBackToSignIn }: { onBackToSignIn: () => void }) {
     <BrandShell>
       <div className="space-y-8">
         <div className="space-y-2">
-          <p className="text-xs tracking-widest uppercase text-slate font-medium">
-            Create an account
-          </p>
           <h1 className="text-2xl font-semibold">Set up your dashboard</h1>
           <p className="text-sm text-slate">
             Register your business, then a member of the Cut Through Faster team activates it.

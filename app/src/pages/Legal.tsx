@@ -24,7 +24,7 @@ export function Legal({ document, onBack }: { document: LegalDocumentId; onBack:
         <header className="space-y-2">
           <h1 className="text-2xl font-semibold">{doc.title}</h1>
           <p className="text-xs text-slate font-mono-data">
-            Version {doc.version} · Updated {doc.updated}
+            Version {doc.version}, updated {doc.updated}
           </p>
           <p className="text-sm text-slate leading-relaxed">{doc.intro}</p>
         </header>
@@ -37,9 +37,9 @@ export function Legal({ document, onBack }: { document: LegalDocumentId; onBack:
             // included — so it is set apart from the sections around it.
             <section
               key={section.heading}
-              className="space-y-2 border-2 border-ink rounded-xl p-5 bg-cream-dim/40"
+              className="space-y-2 border-2 border-ink rounded-xl p-5"
             >
-              <p className="text-[0.65rem] tracking-widest uppercase font-semibold text-ink">
+              <p className="text-sm font-semibold text-ink">
                 Please read this section carefully
               </p>
               <h2 className="text-base font-semibold">{section.heading}</h2>
@@ -69,7 +69,7 @@ export function Legal({ document, onBack }: { document: LegalDocumentId; onBack:
             <h2 className="text-base font-semibold">Who else handles the information</h2>
             <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full min-w-[34rem] text-left text-sm">
-                <thead className="bg-ink/5 text-xs uppercase tracking-wide text-slate">
+                <thead className="bg-ink/5 text-xs text-slate">
                   <tr>
                     <th className="px-3 py-2 font-medium">Company</th>
                     <th className="px-3 py-2 font-medium">What they do</th>

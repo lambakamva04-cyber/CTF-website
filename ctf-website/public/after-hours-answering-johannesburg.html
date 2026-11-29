@@ -21,32 +21,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#14161A; --ink-soft:#1E2126; --cream:#F7F6F3; --cream-dim:#EBEAE6;
-           --slate:#63666D; --line:rgba(20,22,26,0.12); --line-d:rgba(247,246,243,0.14); }
+  :root { --ink:#14161A; --ink-soft:#1E2126; --paper:#FFFFFF; --paper-alt:#F4F4F5;
+           --slate:#63666D; --line:rgba(20,22,26,0.12); --line-d:rgba(255,255,255,0.14); }
   * { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { font-family:'Inter',system-ui,sans-serif; background:var(--cream); color:var(--ink);
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--paper); color:var(--ink);
           line-height:1.6; -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
   .container { max-width:1100px; margin:0 auto; padding:0 24px; }
   .narrow { max-width:760px; }
-  nav { background:var(--ink); color:var(--cream); padding:16px 0; position:sticky; top:0; z-index:50; }
+  nav { background:var(--ink); color:var(--paper); padding:16px 0; position:sticky; top:0; z-index:50; }
   .nav-inner { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
   .nav-links { display:flex; gap:22px; font-size:14px; flex-wrap:wrap; }
   .nav-links a { text-decoration:none; opacity:0.78; }
   .nav-links a:hover { opacity:1; }
   .brandmark { font-family:'Space Grotesk',sans-serif; font-weight:700; text-decoration:none; letter-spacing:-0.02em; }
-  .hero { background:var(--ink); color:var(--cream); padding:76px 0 84px; }
-  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.18em;
-              text-transform:uppercase; opacity:0.62; display:block; margin-bottom:18px; }
+  .hero { background:var(--ink); color:var(--paper); padding:76px 0 84px; }
   h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.95rem,5vw,3rem); font-weight:700;
         line-height:1.1; letter-spacing:-0.02em; margin-bottom:22px; max-width:15ch; }
-  .lede { font-size:clamp(1rem,2.2vw,1.18rem); color:rgba(247,246,243,0.76); max-width:60ch; }
+  .lede { font-size:clamp(1rem,2.2vw,1.18rem); color:rgba(255,255,255,0.76); max-width:60ch; }
   .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:34px; }
   .btn { display:inline-block; padding:14px 26px; border-radius:6px; text-decoration:none;
           font-weight:600; font-size:15px; }
-  .btn-primary { background:var(--cream); color:var(--ink); }
-  .btn-secondary { border:1px solid var(--line-d); color:var(--cream); }
+  .btn-primary { background:var(--paper); color:var(--ink); }
+  .btn-secondary { border:1px solid var(--line-d); color:var(--paper); }
   section { padding:72px 0; }
   h2 { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.45rem,3.2vw,2rem); font-weight:700;
         line-height:1.2; margin-bottom:18px; letter-spacing:-0.01em; }
@@ -54,16 +52,13 @@
   p { margin-bottom:16px; color:var(--slate); }
   .lead-p { font-size:1.08rem; color:var(--ink); }
   ul.ticks { list-style:none; margin:22px 0; }
-  ul.ticks li { padding:11px 0; border-top:1px solid var(--line); display:flex; gap:12px; color:var(--slate); }
+  ul.ticks li { padding:11px 0; border-top:1px solid var(--line); color:var(--slate); }
   ul.ticks li:first-child { border-top:none; }
-  ul.ticks .tick { color:var(--ink); font-weight:700; flex-shrink:0; }
-  .alt { background:var(--cream-dim); }
-  .dark { background:var(--ink); color:var(--cream); text-align:center; }
-  .dark h2 { color:var(--cream); }
-  .dark p { color:rgba(247,246,243,0.74); }
-  .areas { display:flex; flex-wrap:wrap; gap:9px; margin-top:24px; }
-  .areas span { font-family:'JetBrains Mono',monospace; font-size:12px; padding:7px 13px;
-                 border:1px solid var(--line); border-radius:999px; color:var(--slate); }
+  ul.ticks strong { color:var(--ink); }
+  .alt { background:var(--paper-alt); }
+  .dark { background:var(--ink); color:var(--paper); text-align:center; }
+  .dark h2 { color:var(--paper); }
+  .dark p { color:rgba(255,255,255,0.74); }
   details.faq { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:4px; }
   details.faq summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between;
                          align-items:flex-start; gap:18px; padding:8px 0; }
@@ -72,9 +67,9 @@
   details.faq summary::after { content:"+"; font-family:'JetBrains Mono',monospace; font-size:1.25rem;
                                 color:var(--slate); flex-shrink:0; }
   details.faq[open] summary::after { content:"\2212"; }
-  footer { background:var(--ink); color:rgba(247,246,243,0.45); padding:30px 0; font-size:13px; }
+  footer { background:var(--ink); color:rgba(255,255,255,0.45); padding:30px 0; font-size:13px; }
   .footer-inner { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-  footer a { color:rgba(247,246,243,0.72); }
+  footer a { color:rgba(255,255,255,0.72); }
   /* The accessibility button (a11y.js) sits in the bottom-left corner. Wherever
      the footer starts near the left edge, leave its last line room above it.
      1520px, not 1200px: the menu's Largest text size zooms the page by 1.3, which
@@ -84,10 +79,10 @@
   @media (max-width:760px) {
     .stickybar { display:grid; grid-template-columns:1fr 1fr; gap:10px; position:fixed;
       left:0; right:0; bottom:0; z-index:60; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-      background:rgba(20,22,26,0.94); backdrop-filter:blur(10px); border-top:1px solid var(--line-d); }
-    .stickybar a { display:block; text-align:center; padding:13px 10px; border-radius:999px;
+      background:var(--ink); border-top:1px solid var(--line-d); }
+    .stickybar a { display:block; text-align:center; padding:13px 10px; border-radius:6px;
       font-size:0.92rem; font-weight:600; text-decoration:none; }
-    .sb-call { background:var(--cream); color:var(--ink); }
+    .sb-call { background:var(--paper); color:var(--ink); }
     .sb-wa { background:#25D366; color:#0B1F12; }
     body { padding-bottom:78px; }
     .nav-links { font-size:13px; gap:16px; }
@@ -96,7 +91,7 @@
      Added on top of the rules above rather than by editing them, so the
      design is untouched: these only show for keyboard users, screen readers,
      people who ask for less motion, or where faint text failed WCAG AA. */
-  .skip-link { position:absolute; left:16px; top:-100px; z-index:200; background:var(--cream); color:var(--ink);
+  .skip-link { position:absolute; left:16px; top:-100px; z-index:200; background:var(--paper); color:var(--ink);
                padding:10px 16px; border-radius:6px; font-weight:600; font-size:14px; text-decoration:none; }
   .skip-link:focus { top:12px; }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
@@ -104,8 +99,8 @@
   main:focus { outline:none; }
   a:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:4px; }
   nav a:focus-visible, .hero a:focus-visible, .dark a:focus-visible, footer a:focus-visible,
-  .stickybar a:focus-visible, .skip-link:focus-visible { outline-color:var(--cream); }
-  footer { color:rgba(247,246,243,0.62); }
+  .stickybar a:focus-visible, .skip-link:focus-visible { outline-color:var(--paper); }
+  footer { color:rgba(255,255,255,0.62); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 </style>
 <script type="application/ld+json">
@@ -230,7 +225,7 @@
           "name": "Does CTF answer calls at night and over weekends in Johannesburg?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. The line runs 24 hours a day, every day of the year, including public holidays. It does not queue, it does not take a lunch break and it answers the tenth simultaneous call the same way it answers the first."
+            "text": "Yes, the line runs 24 hours a day, every day of the year, including public holidays. It does not queue and it does not take a lunch break."
           }
         },
         {
@@ -246,7 +241,7 @@
           "name": "Do you only serve Johannesburg?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. CTF works anywhere in South Africa. A practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein is set up exactly the same way, on the same hours and at the same price. This page is written for Johannesburg because that is where we started, not because the service stops at the N1."
+            "text": "No, CTF works anywhere in South Africa. A practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein is set up exactly the same way, on the same hours and at the same price. This page is written for Johannesburg because that is where we started, not because the service stops at the N1."
           }
         },
         {
@@ -270,7 +265,7 @@
           "name": "How is this different from a human answering service?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Human answering services typically charge per operator hour or per message, and their operators are shared across every client they have, so your caller can still end up in a queue at half past eight in the morning. CTF answers instantly, handles unlimited concurrent calls and books straight into a calendar rather than reading a message back to you the next day."
+            "text": "Human answering services typically charge per operator hour or per message, and their operators are shared across every client they have, so your caller can still end up in a queue at half past eight in the morning. CTF answers instantly, takes more than one call at a time and books straight into a calendar rather than reading a message back to you the next day."
           }
         },
         {
@@ -278,7 +273,7 @@
           "name": "Do you replace my receptionist?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Most of our work sits in the hours your receptionist is not at the desk, plus the overflow when she is already on a call. The point is that the phone stops going unanswered, not that somebody loses a job."
+            "text": "No, most of our work sits in the hours your receptionist is not at the desk, plus the overflow when she is already on a call. The point is that the phone stops going unanswered, not that somebody loses a job."
           }
         },
         {
@@ -371,7 +366,6 @@
 
 <header class="hero">
   <div class="container">
-    <span class="eyebrow">Johannesburg &middot; Gauteng</span>
     <h1>After hours answering service for Johannesburg businesses.</h1>
     <p class="lede">Your phone rings at twenty to eight on a Tuesday evening. Nobody is at the front desk. CTF answers it in a South African voice, books the appointment, and the details are waiting for you in the morning.</p>
     <div class="actions">
@@ -394,13 +388,13 @@
   <div class="container narrow">
     <h2>What actually happens on the call</h2>
     <ul class="ticks">
-      <li><span class="tick">1.</span><span>It answers on the first or second ring, in a South African accent, using your business name.</span></li>
-      <li><span class="tick">2.</span><span>It works out why the person is phoning: a new booking, a reschedule, a price question, or something that needs a human.</span></li>
-      <li><span class="tick">3.</span><span>If it is a booking, it offers real slots and takes the appointment there and then. No callback, no form.</span></li>
-      <li><span class="tick">4.</span><span>If it is not a booking, it takes the name, the number and the reason, and sends it to you so you start the day with a callback list instead of three voicemails.</span></li>
-      <li><span class="tick">5.</span><span>If it is urgent, it does not improvise. It points the caller at the right emergency route and flags the call to you immediately.</span></li>
+      <li><span>It answers on the first or second ring, in a South African accent, using your business name.</span></li>
+      <li><span>It works out why the person is phoning: a new booking, a reschedule, a price question, or something that needs a human.</span></li>
+      <li><span>If it is a booking, it offers open slots and takes the appointment there and then, with no callback or form to fill in.</span></li>
+      <li><span>If it is not a booking, it takes the name, the number and the reason, and sends it to you so you start the day with a callback list instead of three voicemails.</span></li>
+      <li><span>If it is urgent, it does not improvise. It points the caller at the right emergency route and flags the call to you immediately.</span></li>
     </ul>
-    <p>It does all of that at two in the morning on a Sunday exactly the way it does it at two in the afternoon on a Wednesday, and it handles ten calls at once as easily as one.</p>
+    <p>It does all of that at two in the morning on a Sunday exactly the way it does it at two in the afternoon on a Wednesday, and a second caller does not wait for the first to finish.</p>
   </div>
 </section>
 
@@ -408,27 +402,9 @@
   <div class="container narrow">
     <h2>Johannesburg areas we answer for</h2>
     <p>The receptionist answers a phone number, not a street address, so your suburb changes nothing about how it works. If you are in any of these suburbs, or anywhere else in Johannesburg, we can answer your phone.</p>
-    <div class="areas">
-      <span>Sandton</span>
-      <span>Rosebank</span>
-      <span>Bryanston</span>
-      <span>Fourways</span>
-      <span>Randburg</span>
-      <span>Northcliff</span>
-      <span>Linden</span>
-      <span>Melville</span>
-      <span>Norwood</span>
-      <span>Parktown North</span>
-      <span>Parkmore</span>
-      <span>Morningside</span>
-      <span>Rivonia</span>
-      <span>Sunninghill</span>
-      <span>Ferndale</span>
-      <span>Northriding</span>
-      <span>Bedfordview</span>
-    </div>
-    <p style="margin-top:26px;">CTF is not a call centre with a Johannesburg address. The line is software, so it stays on all night, it does not phone in sick, and it costs less than the overtime you would pay a person to sit through the same hours.</p>
-    <p style="padding:18px 20px;border-left:3px solid var(--ink);background:var(--cream-dim);color:var(--ink);"><strong>Not in Johannesburg?</strong> Every word on this page is just as true of a practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein. This page is written for Johannesburg because Johannesburg is where we started. <a href="/" style="text-decoration:underline;">See the main page</a>.</p>
+    <p>Sandton, Rosebank, Bryanston, Fourways, Randburg, Northcliff, Linden, Melville, Norwood, Parktown North, Parkmore, Morningside, Rivonia, Sunninghill, Ferndale, Northriding and Bedfordview.</p>
+    <p>CTF is not a call centre with a Johannesburg address. The line is software, so it stays on all night, it does not phone in sick, and it costs less than the overtime you would pay a person to sit through the same hours.</p>
+    <p><strong>Not in Johannesburg?</strong> Every word on this page is just as true of a practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein. This page is written for Johannesburg because Johannesburg is where we started. <a href="/" style="text-decoration:underline;">See the main page</a>.</p>
   </div>
 </section>
 
@@ -436,10 +412,10 @@
   <div class="container narrow">
     <h2>Against a traditional answering service</h2>
     <ul class="ticks">
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Queueing.</strong> A human answering service shares its operators across every client it has. At half past eight in the morning you are in a queue. CTF answers every call at the same time, because there is no operator to wait for.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Messages versus bookings.</strong> Most answering services take a message. CTF takes the booking, which is the part that actually earns you money.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Per message pricing.</strong> Where a service charges per message, a busy month arrives as a bigger invoice. We charge a monthly fee based on volume, agreed up front.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Consistency.</strong> It says the same thing on every call, at four in the morning, in December, on the two hundredth call of the week.</span></li>
+      <li><span><strong>Queueing.</strong> A human answering service shares its operators across every client it has. At half past eight in the morning you are in a queue. CTF answers every call at the same time, because there is no operator to wait for.</span></li>
+      <li><span><strong>Messages versus bookings.</strong> Most answering services take a message. CTF takes the booking, which is the part that actually earns you money.</span></li>
+      <li><span><strong>Per message pricing.</strong> Where a service charges per message, a busy month arrives as a bigger invoice. We charge a monthly fee based on volume, agreed up front.</span></li>
+      <li><span><strong>Consistency.</strong> It says the same thing on every call, at four in the morning, in December, on the two hundredth call of the week.</span></li>
     </ul>
   </div>
 </section>
@@ -455,7 +431,7 @@
 <section class="dark">
   <div class="container narrow">
     <h2>Phone the demo line and judge it yourself.</h2>
-    <p>The demo line is a real receptionist for a fictional business of your kind (a dental practice, law firm, mechanic or salon), free, no form, no card. Talk to it the way a difficult caller would and see whether it holds up.</p>
+    <p>The demo line is a working receptionist for a fictional business of your kind (a dental practice, law firm, mechanic or salon), free, no form, no card. Talk to it the way a difficult caller would and see whether it holds up.</p>
     <div class="actions" style="justify-content:center;">
       <a class="btn btn-primary" href="https://demo.cutthroughfaster.com/demo/try">Phone the demo line</a>
       <a class="btn btn-secondary" href="/#contact">Get a quote for your number</a>
@@ -467,13 +443,13 @@
   <div class="container narrow">
     <h2>After hours answering in Johannesburg: questions</h2>
     <details class="faq"><summary><h3>What is an after hours answering service?</h3></summary><p style="margin-top:10px;">It is a service that answers your business phone outside your trading hours, so a caller who rings at night, over a weekend or on a public holiday reaches a voice instead of voicemail. CTF does this with an AI receptionist rather than a human call centre agent, which is why it can answer every call at once and why it costs a fraction of a night shift.</p></details>
-    <details class="faq"><summary><h3>Does CTF answer calls at night and over weekends in Johannesburg?</h3></summary><p style="margin-top:10px;">Yes. The line runs 24 hours a day, every day of the year, including public holidays. It does not queue, it does not take a lunch break and it answers the tenth simultaneous call the same way it answers the first.</p></details>
+    <details class="faq"><summary><h3>Does CTF answer calls at night and over weekends in Johannesburg?</h3></summary><p style="margin-top:10px;">Yes, the line runs 24 hours a day, every day of the year, including public holidays. It does not queue and it does not take a lunch break.</p></details>
     <details class="faq"><summary><h3>Which Johannesburg areas do you cover?</h3></summary><p style="margin-top:10px;">All of them. The receptionist answers a phone number, not a street, so the suburb does not change anything: Sandton, Rosebank, Bryanston, Fourways, Randburg, Northcliff, Linden, Melville, Norwood, Parktown North, Parkmore, Morningside, Rivonia, Sunninghill, Ferndale, Northriding and Bedfordview are all served the same way. If you have a Johannesburg number, we can answer it.</p></details>
-    <details class="faq"><summary><h3>Do you only serve Johannesburg?</h3></summary><p style="margin-top:10px;">No. CTF works anywhere in South Africa. A practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein is set up exactly the same way, on the same hours and at the same price. This page is written for Johannesburg because that is where we started, not because the service stops at the N1.</p></details>
+    <details class="faq"><summary><h3>Do you only serve Johannesburg?</h3></summary><p style="margin-top:10px;">No, CTF works anywhere in South Africa. A practice in Cape Town, Durban, Pretoria, Gqeberha or Bloemfontein is set up exactly the same way, on the same hours and at the same price. This page is written for Johannesburg because that is where we started, not because the service stops at the N1.</p></details>
     <details class="faq"><summary><h3>Will my callers know it is not a person?</h3></summary><p style="margin-top:10px;">Some will and some will not. We do not coach the receptionist to pretend to be human, and if a caller asks directly it says so. What matters more is that the call gets answered and the booking gets taken. Phone the demo line on this page and decide for yourself.</p></details>
     <details class="faq"><summary><h3>What happens to a call it cannot handle?</h3></summary><p style="margin-top:10px;">It takes the caller's name, number and reason for calling and sends it to you, so you have a callback instead of a missed call. For urgent clinical or legal matters it does not improvise. It directs the caller to the right emergency route and flags the call to you.</p></details>
-    <details class="faq"><summary><h3>How is this different from a human answering service?</h3></summary><p style="margin-top:10px;">Human answering services typically charge per operator hour or per message, and their operators are shared across every client they have, so your caller can still end up in a queue at half past eight in the morning. CTF answers instantly, handles unlimited concurrent calls and books straight into a calendar rather than reading a message back to you the next day.</p></details>
-    <details class="faq"><summary><h3>Do you replace my receptionist?</h3></summary><p style="margin-top:10px;">No. Most of our work sits in the hours your receptionist is not at the desk, plus the overflow when she is already on a call. The point is that the phone stops going unanswered, not that somebody loses a job.</p></details>
+    <details class="faq"><summary><h3>How is this different from a human answering service?</h3></summary><p style="margin-top:10px;">Human answering services typically charge per operator hour or per message, and their operators are shared across every client they have, so your caller can still end up in a queue at half past eight in the morning. CTF answers instantly, takes more than one call at a time and books straight into a calendar rather than reading a message back to you the next day.</p></details>
+    <details class="faq"><summary><h3>Do you replace my receptionist?</h3></summary><p style="margin-top:10px;">No, most of our work sits in the hours your receptionist is not at the desk, plus the overflow when she is already on a call. The point is that the phone stops going unanswered, not that somebody loses a job.</p></details>
     <details class="faq"><summary><h3>What does it cost?</h3></summary><p style="margin-top:10px;">There is a once off build fee to configure and train the receptionist on your business, then a monthly fee based on your call volume and how many locations you run. We quote on a fifteen minute call once we know what your phone actually does.</p></details>
   </div>
 </section>
@@ -495,7 +471,8 @@
 <footer>
   <div class="container footer-inner">
     <span>&copy; 2026 CTF (Cut Through Faster). <a href="/">cutthroughfaster.com</a></span>
-    <span><a href="mailto:hello@cutthroughfaster.com">hello@cutthroughfaster.com</a> &middot; <a href="tel:+27764162531">076&nbsp;416&nbsp;2531</a></span>
+    <span><a href="mailto:hello@cutthroughfaster.com">hello@cutthroughfaster.com</a></span>
+    <span><a href="tel:+27764162531">076&nbsp;416&nbsp;2531</a></span>
   </div>
 </footer>
 </body>

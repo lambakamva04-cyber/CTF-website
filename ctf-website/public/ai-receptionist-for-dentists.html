@@ -21,32 +21,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#14161A; --ink-soft:#1E2126; --cream:#F7F6F3; --cream-dim:#EBEAE6;
-           --slate:#63666D; --line:rgba(20,22,26,0.12); --line-d:rgba(247,246,243,0.14); }
+  :root { --ink:#14161A; --ink-soft:#1E2126; --paper:#FFFFFF; --paper-alt:#F4F4F5;
+           --slate:#63666D; --line:rgba(20,22,26,0.12); --line-d:rgba(255,255,255,0.14); }
   * { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { font-family:'Inter',system-ui,sans-serif; background:var(--cream); color:var(--ink);
+  body { font-family:'Inter',system-ui,sans-serif; background:var(--paper); color:var(--ink);
           line-height:1.6; -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
   .container { max-width:1100px; margin:0 auto; padding:0 24px; }
   .narrow { max-width:760px; }
-  nav { background:var(--ink); color:var(--cream); padding:16px 0; position:sticky; top:0; z-index:50; }
+  nav { background:var(--ink); color:var(--paper); padding:16px 0; position:sticky; top:0; z-index:50; }
   .nav-inner { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
   .nav-links { display:flex; gap:22px; font-size:14px; flex-wrap:wrap; }
   .nav-links a { text-decoration:none; opacity:0.78; }
   .nav-links a:hover { opacity:1; }
   .brandmark { font-family:'Space Grotesk',sans-serif; font-weight:700; text-decoration:none; letter-spacing:-0.02em; }
-  .hero { background:var(--ink); color:var(--cream); padding:76px 0 84px; }
-  .eyebrow { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.18em;
-              text-transform:uppercase; opacity:0.62; display:block; margin-bottom:18px; }
+  .hero { background:var(--ink); color:var(--paper); padding:76px 0 84px; }
   h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.95rem,5vw,3rem); font-weight:700;
         line-height:1.1; letter-spacing:-0.02em; margin-bottom:22px; max-width:15ch; }
-  .lede { font-size:clamp(1rem,2.2vw,1.18rem); color:rgba(247,246,243,0.76); max-width:60ch; }
+  .lede { font-size:clamp(1rem,2.2vw,1.18rem); color:rgba(255,255,255,0.76); max-width:60ch; }
   .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:34px; }
   .btn { display:inline-block; padding:14px 26px; border-radius:6px; text-decoration:none;
           font-weight:600; font-size:15px; }
-  .btn-primary { background:var(--cream); color:var(--ink); }
-  .btn-secondary { border:1px solid var(--line-d); color:var(--cream); }
+  .btn-primary { background:var(--paper); color:var(--ink); }
+  .btn-secondary { border:1px solid var(--line-d); color:var(--paper); }
   section { padding:72px 0; }
   h2 { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.45rem,3.2vw,2rem); font-weight:700;
         line-height:1.2; margin-bottom:18px; letter-spacing:-0.01em; }
@@ -54,16 +52,13 @@
   p { margin-bottom:16px; color:var(--slate); }
   .lead-p { font-size:1.08rem; color:var(--ink); }
   ul.ticks { list-style:none; margin:22px 0; }
-  ul.ticks li { padding:11px 0; border-top:1px solid var(--line); display:flex; gap:12px; color:var(--slate); }
+  ul.ticks li { padding:11px 0; border-top:1px solid var(--line); color:var(--slate); }
   ul.ticks li:first-child { border-top:none; }
-  ul.ticks .tick { color:var(--ink); font-weight:700; flex-shrink:0; }
-  .alt { background:var(--cream-dim); }
-  .dark { background:var(--ink); color:var(--cream); text-align:center; }
-  .dark h2 { color:var(--cream); }
-  .dark p { color:rgba(247,246,243,0.74); }
-  .areas { display:flex; flex-wrap:wrap; gap:9px; margin-top:24px; }
-  .areas span { font-family:'JetBrains Mono',monospace; font-size:12px; padding:7px 13px;
-                 border:1px solid var(--line); border-radius:999px; color:var(--slate); }
+  ul.ticks strong { color:var(--ink); }
+  .alt { background:var(--paper-alt); }
+  .dark { background:var(--ink); color:var(--paper); text-align:center; }
+  .dark h2 { color:var(--paper); }
+  .dark p { color:rgba(255,255,255,0.74); }
   details.faq { border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:4px; }
   details.faq summary { list-style:none; cursor:pointer; display:flex; justify-content:space-between;
                          align-items:flex-start; gap:18px; padding:8px 0; }
@@ -72,9 +67,9 @@
   details.faq summary::after { content:"+"; font-family:'JetBrains Mono',monospace; font-size:1.25rem;
                                 color:var(--slate); flex-shrink:0; }
   details.faq[open] summary::after { content:"\2212"; }
-  footer { background:var(--ink); color:rgba(247,246,243,0.45); padding:30px 0; font-size:13px; }
+  footer { background:var(--ink); color:rgba(255,255,255,0.45); padding:30px 0; font-size:13px; }
   .footer-inner { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-  footer a { color:rgba(247,246,243,0.72); }
+  footer a { color:rgba(255,255,255,0.72); }
   /* The accessibility button (a11y.js) sits in the bottom-left corner. Wherever
      the footer starts near the left edge, leave its last line room above it.
      1520px, not 1200px: the menu's Largest text size zooms the page by 1.3, which
@@ -84,10 +79,10 @@
   @media (max-width:760px) {
     .stickybar { display:grid; grid-template-columns:1fr 1fr; gap:10px; position:fixed;
       left:0; right:0; bottom:0; z-index:60; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-      background:rgba(20,22,26,0.94); backdrop-filter:blur(10px); border-top:1px solid var(--line-d); }
-    .stickybar a { display:block; text-align:center; padding:13px 10px; border-radius:999px;
+      background:var(--ink); border-top:1px solid var(--line-d); }
+    .stickybar a { display:block; text-align:center; padding:13px 10px; border-radius:6px;
       font-size:0.92rem; font-weight:600; text-decoration:none; }
-    .sb-call { background:var(--cream); color:var(--ink); }
+    .sb-call { background:var(--paper); color:var(--ink); }
     .sb-wa { background:#25D366; color:#0B1F12; }
     body { padding-bottom:78px; }
     .nav-links { font-size:13px; gap:16px; }
@@ -96,7 +91,7 @@
      Added on top of the rules above rather than by editing them, so the
      design is untouched: these only show for keyboard users, screen readers,
      people who ask for less motion, or where faint text failed WCAG AA. */
-  .skip-link { position:absolute; left:16px; top:-100px; z-index:200; background:var(--cream); color:var(--ink);
+  .skip-link { position:absolute; left:16px; top:-100px; z-index:200; background:var(--paper); color:var(--ink);
                padding:10px 16px; border-radius:6px; font-weight:600; font-size:14px; text-decoration:none; }
   .skip-link:focus { top:12px; }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
@@ -104,8 +99,8 @@
   main:focus { outline:none; }
   a:focus-visible, button:focus-visible, summary:focus-visible { outline:2px solid var(--ink); outline-offset:3px; border-radius:4px; }
   nav a:focus-visible, .hero a:focus-visible, .dark a:focus-visible, footer a:focus-visible,
-  .stickybar a:focus-visible, .skip-link:focus-visible { outline-color:var(--cream); }
-  footer { color:rgba(247,246,243,0.62); }
+  .stickybar a:focus-visible, .skip-link:focus-visible { outline-color:var(--paper); }
+  footer { color:rgba(255,255,255,0.62); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
 </style>
 <script type="application/ld+json">
@@ -212,7 +207,7 @@
           "name": "Can it book, reschedule and cancel appointments?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Booking and rescheduling are the two things it is built to do well, because they are the two things that cost a practice money when nobody answers. Cancellation handling matters just as much: a cancellation you hear about on the night frees a slot you can still fill."
+            "text": "Yes, booking and rescheduling are the two things it is built to do well, because they are the two things that cost a practice money when nobody answers. Cancellation handling matters just as much: a cancellation you hear about on the night frees a slot you can still fill."
           }
         },
         {
@@ -244,7 +239,7 @@
           "name": "Does it sound South African?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. It is built around South African accents, South African trading hours and the way South African patients actually talk on the phone. Phone the demo line on this page and judge the voice yourself before you believe anything written here."
+            "text": "Yes, it is built around South African accents, South African trading hours and the way South African patients actually talk on the phone. Phone the demo line on this page and judge the voice yourself before you believe anything written here."
           }
         },
         {
@@ -345,7 +340,6 @@
 
 <header class="hero">
   <div class="container">
-    <span class="eyebrow">Built for dental practices</span>
     <h1>An AI receptionist that books dental appointments.</h1>
     <p class="lede">It answers every call, day or night, books new patients while your front desk is on another line, and catches cancellations in the evening, while you can still fill the slot.</p>
     <div class="actions">
@@ -368,12 +362,12 @@
   <div class="container narrow">
     <h2>What it does for a practice</h2>
     <ul class="ticks">
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Books new patients.</strong> It qualifies the call, offers real slots and takes the appointment. The patient is booked before they have a chance to phone anyone else.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Reschedules without a callback.</strong> The single most common call a practice gets, handled at the moment it comes in.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Catches cancellations early.</strong> A patient who cancels at eight in the evening gives you the whole next morning to refill the slot. A patient who cancels to a voicemail gives you nothing.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Answers the boring questions.</strong> Where you are, where to park, which schemes you are contracted to, what your hours are over the holidays.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Escalates real emergencies.</strong> It does not triage and it does not give clinical advice. It gives the caller the emergency route you have chosen and flags the call to you straight away.</span></li>
-      <li><span class="tick" aria-hidden="true">&bull;</span><span><strong>Takes the overflow.</strong> Ten patients can phone at the same time and all ten get answered.</span></li>
+      <li><span><strong>Books new patients.</strong> It qualifies the call, offers open slots and takes the appointment. The patient is booked before they have a chance to phone anyone else.</span></li>
+      <li><span><strong>Reschedules without a callback.</strong> A patient who needs to move an appointment can do it the moment they phone.</span></li>
+      <li><span><strong>Catches cancellations early.</strong> A patient who cancels at eight in the evening gives you the whole next morning to refill the slot. A patient who cancels to a voicemail gives you nothing.</span></li>
+      <li><span><strong>Answers the boring questions.</strong> Where you are, where to park, which schemes you are contracted to, what your hours are over the holidays.</span></li>
+      <li><span><strong>Escalates emergencies.</strong> It does not triage and it does not give clinical advice. It gives the caller the emergency route you have chosen and flags the call to you straight away.</span></li>
+      <li><span><strong>Takes the overflow.</strong> A patient who phones while another call is in progress is answered instead of hearing a busy tone.</span></li>
     </ul>
   </div>
 </section>
@@ -410,11 +404,11 @@
   <div class="container narrow">
     <h2>Dental practices ask us this</h2>
     <details class="faq"><summary><h3>What is an AI receptionist for a dental practice?</h3></summary><p style="margin-top:10px;">It is a voice that answers your practice phone, understands what the caller wants, and books, reschedules or cancels the appointment in your diary. It runs 24 hours a day and answers every call at once, so a patient never hears a busy tone or a voicemail beep.</p></details>
-    <details class="faq"><summary><h3>Can it book, reschedule and cancel appointments?</h3></summary><p style="margin-top:10px;">Yes. Booking and rescheduling are the two things it is built to do well, because they are the two things that cost a practice money when nobody answers. Cancellation handling matters just as much: a cancellation you hear about on the night frees a slot you can still fill.</p></details>
+    <details class="faq"><summary><h3>Can it book, reschedule and cancel appointments?</h3></summary><p style="margin-top:10px;">Yes, booking and rescheduling are the two things it is built to do well, because they are the two things that cost a practice money when nobody answers. Cancellation handling matters just as much: a cancellation you hear about on the night frees a slot you can still fill.</p></details>
     <details class="faq"><summary><h3>Will it handle a dental emergency correctly?</h3></summary><p style="margin-top:10px;">It does not give clinical advice and it does not try to triage. It recognises that the call is urgent, gives the caller the emergency route you have told us to give, and flags the call to you immediately rather than leaving it in a morning summary.</p></details>
     <details class="faq"><summary><h3>Does it work with medical aid questions?</h3></summary><p style="margin-top:10px;">It can answer the factual questions you have taught it, such as which schemes you are contracted to and whether you bill the scheme directly. It will not quote a patient a co-payment or interpret their benefits, because getting that wrong costs you a patient and a complaint.</p></details>
     <details class="faq"><summary><h3>Is patient information safe?</h3></summary><p style="margin-top:10px;">The receptionist only holds what it needs to book the appointment, and it only passes that to you. Under POPIA your practice is the responsible party, which means the obligation lands on you, not on your supplier. So ask every provider you evaluate, including us, exactly what is stored, where it is stored and for how long, and get the answer in writing before you sign anything.</p></details>
-    <details class="faq"><summary><h3>Does it sound South African?</h3></summary><p style="margin-top:10px;">Yes. It is built around South African accents, South African trading hours and the way South African patients actually talk on the phone. Phone the demo line on this page and judge the voice yourself before you believe anything written here.</p></details>
+    <details class="faq"><summary><h3>Does it sound South African?</h3></summary><p style="margin-top:10px;">Yes, it is built around South African accents, South African trading hours and the way South African patients actually talk on the phone. Phone the demo line on this page and judge the voice yourself before you believe anything written here.</p></details>
     <details class="faq"><summary><h3>What does it cost a dental practice?</h3></summary><p style="margin-top:10px;">A once off build fee to configure and train the receptionist on your practice, then a monthly fee based on your call volume and how many locations you run. We quote on a fifteen minute call. If the maths does not work for your practice we will tell you on that call rather than sell you something.</p></details>
     <details class="faq"><summary><h3>Do I have to replace my receptionist?</h3></summary><p style="margin-top:10px;">No, and most practices should not. Your receptionist is at her best with the patient in front of her. CTF takes the calls that arrive while she is already on the phone, at lunch, or gone for the day.</p></details>
   </div>
@@ -437,7 +431,8 @@
 <footer>
   <div class="container footer-inner">
     <span>&copy; 2026 CTF (Cut Through Faster). <a href="/">cutthroughfaster.com</a></span>
-    <span><a href="mailto:hello@cutthroughfaster.com">hello@cutthroughfaster.com</a> &middot; <a href="tel:+27764162531">076&nbsp;416&nbsp;2531</a></span>
+    <span><a href="mailto:hello@cutthroughfaster.com">hello@cutthroughfaster.com</a></span>
+    <span><a href="tel:+27764162531">076&nbsp;416&nbsp;2531</a></span>
   </div>
 </footer>
 </body>

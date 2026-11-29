@@ -93,7 +93,7 @@ export function PasswordField({
                 />
               ))}
             </span>
-            <span className="text-[0.65rem] uppercase tracking-widest text-slate w-12 text-right">
+            <span className="text-xs text-slate w-12 text-right">
               {started ? STRENGTH_LABEL[result.strength] : ''}
             </span>
           </div>

@@ -84,13 +84,10 @@ export default async function DemoPage({ params, searchParams }: PageProps) {
   // button in the bottom-left corner (public/a11y.js).
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pb-20 pt-8 sm:px-8 sm:pb-12 sm:pt-14">
-      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-faint">
-        Cut Through Faster
-      </p>
+      <p className="font-display text-[15px] font-bold tracking-tight">Cut Through Faster</p>
 
       {prospect.public_line ? (
         <header className="mt-7">
-          <p className="text-sm font-medium text-signal">Our public line</p>
           <h1 className="mt-2 text-[1.875rem] font-bold leading-[1.12] sm:text-[2.375rem]">
             Talk to Hope, our AI receptionist.
           </h1>
@@ -103,7 +100,6 @@ export default async function DemoPage({ params, searchParams }: PageProps) {
         </header>
       ) : (
         <header className="mt-7">
-          <p className="text-sm font-medium text-signal">Prepared for {prospect.practice_name}</p>
           <h1 className="mt-2 text-[1.875rem] font-bold leading-[1.12] sm:text-[2.375rem]">
             Hope, answering for {prospect.practice_name}.
           </h1>

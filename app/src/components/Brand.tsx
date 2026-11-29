@@ -4,7 +4,7 @@ import { LogoLockup } from './Logo';
 /**
  * The shell every signed-out screen sits in — sign in, sign up, the policies,
  * and the waiting-for-approval page. Matching the marketing site's dark header
- * over a cream page is what makes the dashboard read as the same product.
+ * over a white page is what makes the dashboard read as the same product.
  */
 export function BrandShell({
   children,
@@ -14,15 +14,15 @@ export function BrandShell({
   wide?: boolean;
 }) {
   return (
-    <div className="min-h-screen bg-cream text-ink font-body flex flex-col">
+    <div className="min-h-screen bg-white text-ink font-body flex flex-col">
       <header className="bg-ink">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <a href="/" className="text-cream">
+          <a href="/" className="text-white">
             <LogoLockup markSize={26} />
           </a>
           <a
             href="https://www.cutthroughfaster.com"
-            className="text-xs text-cream/70 hover:text-cream transition"
+            className="text-xs text-white/70 hover:text-white transition"
           >
             cutthroughfaster.com
           </a>
@@ -67,7 +67,7 @@ export function PrimaryButton({
   return (
     <button
       {...props}
-      className={`w-full bg-ink text-cream rounded-lg py-3 font-medium text-sm hover:bg-ink-soft transition flex items-center justify-center gap-2 disabled:opacity-40 ${className}`}
+      className={`w-full bg-ink text-white rounded-lg py-3 font-medium text-sm hover:bg-ink-soft transition flex items-center justify-center gap-2 disabled:opacity-40 ${className}`}
     >
       {children}
     </button>

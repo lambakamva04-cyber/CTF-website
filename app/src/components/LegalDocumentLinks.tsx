@@ -17,14 +17,14 @@ const SUMMARY: Record<LegalDocumentId, string> = {
  */
 export function LegalDocumentLinks() {
   return (
-    <div className="border border-line rounded-xl divide-y divide-line bg-white">
+    <div className="border-y border-line divide-y divide-line">
       {ORDER.map((id) => (
         <a
           key={id}
           href={`/${id}`}
           target="_blank"
           rel="noreferrer"
-          className="flex items-start justify-between gap-4 px-4 py-3 hover:bg-cream transition"
+          className="flex items-start justify-between gap-4 py-3 hover:bg-gray-50 transition"
         >
           <span className="space-y-0.5">
             <span className="block text-sm font-medium">{LEGAL_DOCUMENTS[id].title}</span>

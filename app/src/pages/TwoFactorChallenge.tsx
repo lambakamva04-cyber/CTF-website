@@ -72,9 +72,6 @@ export function TwoFactorChallenge({
     <BrandShell>
       <div className="space-y-8">
         <div className="space-y-2">
-          <p className="text-xs tracking-widest uppercase text-slate font-medium">
-            Two-step verification
-          </p>
           <h1 className="text-2xl font-semibold">
             {useBackup ? 'Enter a backup code' : 'Enter your code'}
           </h1>
