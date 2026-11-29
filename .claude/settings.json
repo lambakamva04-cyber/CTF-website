@@ -1,13 +1,5 @@
 {
-  "extraKnownMarketplaces": {
-    "heydamir": {
-      "source": {
-        "source": "github",
-        "repo": "heydamir/unslop"
-      }
-    }
-  },
   "enabledPlugins": {
-    "unslop@heydamir": true
+    "unslop@anthropic-plugin-directory": true
   }
 }
