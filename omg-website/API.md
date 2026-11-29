@@ -62,9 +62,11 @@ month to 12 months ahead; anything else is 400.
 
 `busy` lists only days that have something booked or blocked, merged and
 sorted, including times busy in OMG's own calendar once she has linked it
-(see *Phone calendar*). Pending requests are **not** busy (otherwise anyone could fill the
-calendar with fake requests); only bookings OMG has confirmed and time OMG has
-blocked off. `today`/`now` are SAST, so the page does not trust the visitor's
+(see *Phone calendar*). Pending requests are busy too: a request holds its time
+until OMG confirms it (it becomes a booking) or declines it (the time is free
+again), so two clients can't ask for the same time. The request limits (see
+*Rate limits*) keep anyone from filling the calendar with fake requests, and
+declining one frees its time. `today`/`now` are SAST, so the page does not trust the visitor's
 clock for minimum notice.
 
 ### `POST /api/bookings`
@@ -80,8 +82,8 @@ A visitor asks for a time. Stored as a **pending request** for OMG to confirm.
   characters, at least two words, letters (any script) plus `space ' - .`.
 - `phone`: "Contact Number". Digits, spaces, `+ - ( )`; 9–15 digits in total.
 - `service`: the `id` of a service that is shown on the site (`services.visible = 1`).
-- `date` + `time`: must pass `isBookable` against confirmed bookings and
-  blocks for that date, the opening hours, the 30-minute grid, the minimum
+- `date` + `time`: must pass `isBookable` against confirmed bookings,
+  blocks and other pending requests for that date, the opening hours, the 30-minute grid, the minimum
   notice and the booking window, all from `catalog.js`.
 - `company`: honeypot, hidden from people. The page's field is named and labelled so that browser autofill never fills it (a field called "Company" was filled by Chrome, and the request then looked like a bot's). Non-empty → reply 201 as if it
   worked, store nothing.
@@ -102,7 +104,11 @@ A visitor asks for a time. Stored as a **pending request** for OMG to confirm.
 A second identical request (same phone, date and time) within 10 minutes
 returns the first request's `ref` instead of storing a duplicate.
 
-`409 taken` when the time is no longer free. The page should reload the month.
+`409 taken` when the time is no longer free: booked, time off, busy in her
+calendar, or held by another pending request. The save checks again in the
+same statement (`INSERT … WHERE NOT EXISTS`), so of two requests for one time
+sent at the same moment, one gets 201 and the other 409. The page should
+reload the month.
 
 ### `GET /api/reviews?page=1`
 

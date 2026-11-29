@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { timingSafeEqual } from 'node:crypto';
 import * as K from '../src/calendar.js';
 import { busyOn, externalBusy } from '../src/calendar-busy.js';
-import { availability, create } from '../src/bookings.js';
+import { availability, create, holdTime } from '../src/bookings.js';
 import { UTC_OFFSET_MINUTES } from '../public/js/catalog.js';
 import { addDays, monthOf, nowInZone } from '../public/js/slots.js';
 import { freshDb } from './d1.js';
@@ -351,6 +351,71 @@ test("busy times in her calendar show as busy, and can't be booked", async () =>
   }).then((r) => r.status, (e) => e.status);
   assert.equal(await book('09:30'), 409, 'runs into her own appointment');
   assert.equal(await book('11:00'), 201, 'right after it is free');
+});
+
+test('a booking request holds its time until OMG answers: nobody can book over it', async () => {
+  const { db, env } = freshDb();
+  const { declineRequest } = await import('../src/admin.js');
+  const { sha256Hex } = await import('../src/ratelimit.js');
+  const date = addDays(nowInZone(UTC_OFFSET_MINUTES).date, 12);
+  const month = new URL(`https://omg.example/api/availability?month=${monthOf(date)}`);
+  const busyThatDay = async () => (await (await availability({ env, url: month, client: 'c' })).json()).busy[date];
+  const book = (time, phone, client) => create({
+    env, client, waitUntil: () => {}, url: new URL('https://omg.example/api/bookings'),
+    request: new Request('https://omg.example/api/bookings', {
+      method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://omg.example' },
+      body: JSON.stringify({ name: 'Thandi M', phone, service: 'full-glam', date, time, elapsed: 9000 }),
+    }),
+  }).then(async (r) => ({ status: r.status, ref: (await r.json()).ref }), (e) => ({ status: e.status, code: e.code }));
+
+  const first = await book('10:00', '0821234567', 'a');
+  assert.equal(first.status, 201);
+  assert.deepEqual(await busyThatDay(), [['10:00', '11:30']], 'the calendar shows it taken, and nothing about who');
+  assert.deepEqual(await book('10:30', '0831111111', 'b'), { status: 409, code: 'taken' }, 'inside it');
+  assert.deepEqual(await book('09:00', '0832222222', 'c'), { status: 409, code: 'taken' }, 'running into its start');
+  assert.equal((await book('08:30', '0833333333', 'd')).status, 201, 'ending as it starts');
+  assert.equal((await book('11:30', '0834444444', 'e')).status, 201, 'starting as it ends');
+  assert.deepEqual(await book('10:00', '0821234567', 'a'), first, 'a double tap gets the same request back, not "taken"');
+
+  // OMG declines it: the time is free again at once.
+  const token = 'T'.repeat(43);
+  db.prepare('INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)').run(await sha256Hex(token), Date.now() + 60_000);
+  const id = db.prepare('SELECT id FROM booking_requests WHERE ref = ?').get(first.ref).id;
+  const declined = await declineRequest({
+    env, client: 'admin', params: [String(id)], url: new URL(`https://omg.example/api/admin/requests/${id}/decline`),
+    request: new Request(`https://omg.example/api/admin/requests/${id}/decline`, { method: 'POST', headers: { cookie: `__Host-omg_admin=${token}`, 'content-type': 'application/json', origin: 'https://omg.example' }, body: '{}' }),
+  });
+  assert.equal(declined.status, 200);
+  assert.deepEqual(await busyThatDay(), [['08:30', '10:00'], ['11:30', '13:00']], 'only the other two requests are left');
+  assert.equal((await book('10:00', '0835555555', 'f')).status, 201, 'someone else can have it now');
+});
+
+test('two clients choosing the same free time at the same moment: only one is saved', async () => {
+  const { db, env } = freshDb();
+  const date = addDays(nowInZone(UTC_OFFSET_MINUTES).date, 14);
+  const row = (ref, time, minutes = 90) => ({ ref, name: 'Lerato K', phone: '0820000000', service: 'full-glam', date, time, minutes });
+  // The save itself refuses an overlap, even when the earlier check missed it.
+  assert.equal(await holdTime(env, row('OMG-AAAA', '10:00')), true);
+  assert.equal(await holdTime(env, row('OMG-BBBB', '10:30')), false, 'overlapping a pending request');
+  assert.equal(await holdTime(env, row('OMG-CCCC', '11:30')), true, 'starting as it ends');
+  db.prepare("INSERT INTO blocks (date, start, \"end\", kind, label, request_id, created_at) VALUES (?, '13:30', '14:30', 'closed', NULL, NULL, 1)").run(date);
+  assert.equal(await holdTime(env, row('OMG-DDDD', '13:00')), false, 'overlapping time off');
+  assert.equal(await holdTime(env, row('OMG-EEEE', '14:30')), true, 'right after time off');
+  db.prepare("UPDATE booking_requests SET status = 'confirmed' WHERE ref = 'OMG-AAAA'").run();
+  assert.equal(await holdTime(env, row('OMG-FFFF', '10:00')), true, 'a confirmed request holds through its booking, not the request row');
+
+  // Both requests pass every check before either is saved: the save decides.
+  const other = addDays(date, 1);
+  const send = (phone, client) => create({
+    env, client, waitUntil: () => {}, url: new URL('https://omg.example/api/bookings'),
+    request: new Request('https://omg.example/api/bookings', {
+      method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://omg.example' },
+      body: JSON.stringify({ name: 'Naledi P', phone, service: 'soft-glam', date: other, time: '09:00', elapsed: 9000 }),
+    }),
+  }).then((r) => r.status, (e) => e.status);
+  const statuses = await Promise.all([send('0841111111', 'x'), send('0842222222', 'y')]);
+  assert.deepEqual(statuses.sort(), [201, 409], `got ${statuses}`);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM booking_requests WHERE date = ? AND start = '09:00'").get(other).n, 1, 'one request stored');
 });
 
 test('the admin calendar shows her busy times, and warns before booking over them', async () => {

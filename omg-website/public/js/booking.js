@@ -337,6 +337,9 @@ function setUp(root) {
       });
       const data = await res.json().catch(() => null);
       if (res.status === 201 && data && data.ok) {
+        // The request now holds its time: read the month again, so booking
+        // another appointment shows this one as taken.
+        load(monthOf(request.date), { fresh: true }).catch(() => {});
         showDone(data);
       } else if (res.status === 409) {
         state.time = null;
