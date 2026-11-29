@@ -4,9 +4,9 @@ Five deployables live in this repository.
 
 | Directory | What it is | Deploys to |
 | --- | --- | --- |
-| `ctf-website/public/` | Marketing site — the public `cutthroughfaster.com` page | Cloudflare Workers, the `throbbing-disk-fd8d` Worker (`npm run deploy` from the repo root) |
-| `app/` | Client control platform — where clients watch their AI receptionist, take calls over, and read transcripts | Cloudflare Workers (`npm run deploy` from `app/`) |
-| `demo/` | Personalised demo pages — one link per cold-email prospect, who talks to Hope live in the browser | Cloudflare Workers (`npm run deploy` from `demo/`) |
+| `ctf-website/public/` | Marketing site — the public `cutthroughfaster.com` page | Cloudflare Workers, the `throbbing-disk-fd8d` Worker (on merge to `main`, see [Deploys](#deploys)) |
+| `app/` | Client control platform — where clients watch their AI receptionist, take calls over, and read transcripts | Cloudflare Workers (on merge to `main`) |
+| `demo/` | Personalised demo pages — one link per cold-email prospect, who talks to Hope live in the browser | Cloudflare Workers (on merge to `main`) |
 | `omg-website/` | Client site for OMG – Oh! My Glam (makeup and hair): price list, gallery, booking calendar, reviews and an admin page, on a Worker with a D1 database ([README](omg-website/README.md)) | Cloudflare Workers, the `omg-oh-my-glam` Worker (`npm run setup:omg` from the repo root the first time, `npm run deploy:omg` after that) |
 | `infra/n8n/` | Self-hosted n8n for back-office automation, published through a Cloudflare Tunnel with no inbound ports open | Your own Ubuntu VPS ([runbook](infra/n8n/README.md)) |
 
@@ -18,6 +18,25 @@ The demo pages are the top of the funnel: a cold email carries one link, the
 prospect taps one button and talks to Hope, already primed with their practice's
 details. Its [README](demo/README.md) covers the single-assistant rule, the
 spend caps and how to read the click-to-talk numbers.
+
+## Deploys
+
+Merging a pull request to `main` publishes the marketing site, the control
+platform and the demo pages: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
+deploys whichever of the three changed. The platform's tests run and any new
+database migrations are applied before it goes out. To redeploy without a
+change, open **Actions → Deploy → Run workflow** and pick one or all.
+
+It needs two repository secrets, set once under **Settings → Secrets and
+variables → Actions**:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token made from the *Edit Cloudflare
+  Workers* template, with **Account → D1 → Edit** added.
+- `CLOUDFLARE_ACCOUNT_ID`: the Account ID on the Cloudflare dashboard's Workers
+  & Pages overview.
+
+The OMG site deploys through its own Cloudflare build ([README](omg-website/README.md)).
+The commands below still deploy any of them by hand.
 
 ## Quick reference
 
