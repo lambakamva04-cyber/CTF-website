@@ -316,11 +316,32 @@ let markSeq = 0;
 /** A marker to find a review again; plain ASCII so no normalisation touches it. */
 const newMark = () => `[m${NONCE}${(markSeq += 1)}]`;
 
+// A booking request holds its time until OMG answers, so every test booking
+// gets a time of its own unless the test names one: eight 90-minute slots a
+// day, from 100 days ahead (the caps phase from 200; the phases share one
+// database, and run.sh starts every run on a fresh one).
+const SLOT_TIMES = ['06:00', '07:30', '09:00', '10:30', '12:00', '13:30', '15:00', '16:30'];
+const SLOT_FIRST_DAY = PHASE === 'caps' ? 200 : 100;
+let slotSeq = 0;
+const slotsUsedOn = new Map();
+function freeSlot(date) {
+  if (date === undefined) {
+    const n = slotSeq++;
+    return { date: dateAt(SLOT_FIRST_DAY + Math.floor(n / SLOT_TIMES.length)), time: SLOT_TIMES[n % SLOT_TIMES.length] };
+  }
+  // The test names the day: the next free time that day (then the days after).
+  const n = slotsUsedOn.get(date) || 0;
+  slotsUsedOn.set(date, n + 1);
+  return { date: n < SLOT_TIMES.length ? date : addDays(date, Math.floor(n / SLOT_TIMES.length)), time: SLOT_TIMES[n % SLOT_TIMES.length] };
+}
+
 function booking(over = {}) {
-  return {
-    name: `Test ${NAME_TAG}`, phone: newPhone(), service: SERVICE, date: dateAt(50), time: '10:00',
-    company: '', elapsed: 30_000, ...over,
+  const slot = 'date' in over && 'time' in over ? {} : freeSlot(over.date);
+  booking.lastSent = {
+    name: `Test ${NAME_TAG}`, phone: newPhone(), service: SERVICE, ...slot,
+    company: '', elapsed: 30_000, ...over, ...('date' in over && !('time' in over) ? { date: slot.date } : {}),
   };
+  return booking.lastSent;
 }
 
 function review(over = {}) {
@@ -1124,8 +1145,11 @@ async function input() {
     assert.ok(mine, 'not in the pending list (was it confirmed?)');
     assert.equal(mine.minutes, SERVICE_MINUTES, `minutes is ${mine.minutes}`);
     const busy = (await call('GET', `/api/availability?month=${monthOf(date)}`)).json?.busy?.[date];
-    assert.ok(!busy, `the day became busy: ${JSON.stringify(busy)}`);
-    return 'ignored';
+    const sent = booking.lastSent;
+    assert.deepEqual(busy, [[sent.time, hhmm(toMin(sent.time) + SERVICE_MINUTES)]], `held ${JSON.stringify(busy)}, not the service's 90 minutes`);
+    const blocks = (await admin('GET', `/api/admin/blocks?from=${date}&to=${date}`)).json?.blocks || [];
+    assert.equal(blocks.length, 0, `a booking was made: ${JSON.stringify(blocks)}`);
+    return 'ignored: still a 90-minute request, nothing confirmed';
   });
 
   await check('an extra "status": "approved" key cannot publish a review', async () => {
@@ -1170,6 +1194,30 @@ async function input() {
     for (let t = OPEN; t + SERVICE_MINUTES <= CLOSE; t += STEP) if (t < NOW_MIN + MIN_NOTICE) tooSoon = t;
     if (tooSoon === null) return `not testable at ${hhmm(NOW_MIN)} SAST: every slot today is still far enough ahead`;
     return expectError(await call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date: TODAY, time: hhmm(tooSoon) }) }), [400, 409]);
+  });
+
+  await check('a pending request holds its time: nobody else can book over it, the times either side stay free', async () => {
+    const date = dateAt(60 + 30);
+    const first = await call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date, time: '12:00' }) });
+    expectStatus(first, 201);
+    const busy = (await call('GET', `/api/availability?month=${monthOf(date)}`)).json?.busy?.[date];
+    assert.deepEqual(busy, [['12:00', hhmm(720 + SERVICE_MINUTES)]], `busy ${JSON.stringify(busy)}`);
+    expectError(await call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date, time: '12:30' }) }), 409, 'taken');
+    expectError(await call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date, time: '11:00' }) }), 409, 'taken');
+    expectStatus(await call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date, time: hhmm(720 + SERVICE_MINUTES) }) }), 201);
+    expectStatus(await call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date, time: hhmm(720 - SERVICE_MINUTES) }) }), 201);
+    return 'held; 409 inside it and over its start; 201 either side';
+  });
+
+  await check('two clients booking the same free time at the same moment: exactly one gets it', async () => {
+    const date = dateAt(60 + 31);
+    const twice = await Promise.all([1, 2].map(() => call('POST', '/api/bookings', { ip: freshIp(), json: booking({ date, time: '09:00' }) })));
+    const statuses = twice.map((r) => r.status).sort();
+    assert.deepEqual(statuses, [201, 409], `got ${statuses.join(', ')}`);
+    expectError(twice.find((r) => r.status === 409), 409, 'taken');
+    const mine = (await pendingRequests()).filter((x) => x.date === date && x.time === '09:00');
+    assert.equal(mine.length, 1, `${mine.length} requests stored for that time`);
+    return '201 and 409; one request stored';
   });
 
   const busyCases = [
@@ -1317,12 +1365,13 @@ async function privacy() {
     return `checked ${months.join(', ')}`;
   });
 
-  await check('a pending request does not make its time busy', async () => {
+  await check('a pending request holds its time, and the calendar shows only the time', async () => {
     const r = await call('GET', `/api/availability?month=${monthOf(FX.d2)}`);
     expectStatus(r, 200);
     const ranges = r.json?.busy?.[FX.d2] ?? [];
-    assert.ok(!ranges.some(([s, e]) => s < hhmm(600 + SERVICE_MINUTES) && e > '10:00'), `busy on ${FX.d2}: ${JSON.stringify(ranges)}`);
-    return 'free';
+    assert.ok(ranges.some(([s, e]) => s <= '10:00' && e >= hhmm(600 + SERVICE_MINUTES)), `10:00 not held on ${FX.d2}: ${JSON.stringify(ranges)}`);
+    for (const secret of [FX.name2, digits(FX.phone2), FX.ref2]) assert.ok(!r.text.includes(secret), `the calendar shows ${secret}`);
+    return `held ${JSON.stringify(ranges)}; no name, number or ref`;
   });
 
   await check('public reviews carry only id, name, rating, comment and date', async () => {
@@ -2055,7 +2104,7 @@ async function rateLimits() {
   // so nobody can hammer it) and "saved" (tighter, counts only what is stored,
   // so a visitor who mistypes a field is not locked out).
   const writes = [
-    ['POST /api/bookings', '/api/bookings', 5, 30, 10, () => booking({ date: dateAt(70) }), () => booking({ phone: 'not a phone' }), 'phone'],
+    ['POST /api/bookings', '/api/bookings', 5, 30, 10, () => booking(), () => booking({ phone: 'not a phone' }), 'phone'],
     ['POST /api/reviews', '/api/reviews', 3, 20, 20, () => review(), () => review({ rating: 7 }), 'rating'],
   ];
   for (const [label, path, saved, attempts, n, valid, invalid, field] of writes) {
@@ -2155,7 +2204,7 @@ async function caps() {
     for (let n = 1; n <= 110; n += 1) {
       const ip = ipFor('caps', n);
       for (let k = 0; k < 4; k += 1) { // stays under the per-address limit of 5
-        const r = await call('POST', '/api/bookings', { ip, json: booking({ name: `Cap ${NAME_TAG}`, date: dateAt(80) }) });
+        const r = await call('POST', '/api/bookings', { ip, json: booking({ name: `Cap ${NAME_TAG}` }) });
         if (r.status === 201) {
           created += 1;
           continue;
@@ -2163,7 +2212,7 @@ async function caps() {
         if (r.status === 429) {
           expectError(r, 429, 'rate_limited');
           assertRetryAfter(r);
-          expectError(await call('POST', '/api/bookings', { ip: ipFor('caps', 900), json: booking({ date: dateAt(80) }) }), 429, 'rate_limited');
+          expectError(await call('POST', '/api/bookings', { ip: ipFor('caps', 900), json: booking() }), 429, 'rate_limited');
           return `refused after ${created} more today, from an address that had sent ${k}; a fresh address is refused too`;
         }
         throw new Error(`unexpected ${r.status} after ${created} bookings: ${snip(r.text)}`);

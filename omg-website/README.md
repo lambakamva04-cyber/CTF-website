@@ -36,11 +36,16 @@ database. The Worker runs the **booking calendar**, the **reviews** and the
    Ref: OMG-7K2P
    ```
 
-3. OMG confirms it on the admin page with one tap. Only then does the time
-   show as booked on the calendar.
+3. OMG confirms it on the admin page with one tap, or declines it.
 
-Pending requests never block the calendar, so nobody can fill it with fake
-requests. Once OMG links her phone's calendar (below), the times that are busy
+A request holds its time from the moment it is sent: the calendar shows it as
+taken and nobody else can book over it, so two clients can never ask for the
+same time. It stays taken until OMG confirms it (it becomes a booking) or
+declines it (the time is free again at once). The check and the save are one
+database step, so two clients tapping Book on the same time at the same moment
+can't both get it. The limits on requests (5 an hour from one address, 300 a
+day in all) keep anyone from filling the calendar with fake ones, and declining
+a fake request frees its time. Once OMG links her phone's calendar (below), the times that are busy
 in it are blocked too, so nobody can book a time she has already given away.
 The calendar shows only busy time ranges: never names, numbers, services or
 notes. If saving fails, the page still offers the WhatsApp
