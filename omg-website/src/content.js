@@ -43,11 +43,11 @@ export const GOOGLE_PROFILE = 'https://g.page/r/CQ2oMS3SaYYwECE';
 export const PAGES = {
   home: { path: '/', canonical: `${SITE}/`, index: true, calendar: true },
   menu: { path: '/menu', canonical: `${SITE}/menu`, cta: ['#services', 'See the services'] },
-  makeup: { path: '/makeup', canonical: `${SITE}/makeup`, index: true, cards: ['makeup'], cta: ['#prices', 'See the prices'], lede: 'From soft and subtle to bold and dramatic: choose your level of glam, then pick a time. Home calls on request.', pricesTitle: 'Makeup Prices', pricesNote: 'Pick your level of glam, then tap Book to choose a time.' },
+  makeup: { path: '/makeup', canonical: `${SITE}/makeup`, index: true, cards: ['makeup'], cta: ['#prices', 'See the prices'], lede: 'Makeup from soft and subtle to bold and dramatic. Home calls on request.', pricesTitle: 'Makeup Prices', pricesNote: 'Pick your level of glam, then tap Book to choose a time.' },
   hair: { path: '/hair', canonical: `${SITE}/hair`, index: true, cards: ['hair'], cta: ['#prices', 'See the prices'], lede: 'Weave installation and curling, on its own or with your makeup. Home calls on request.', pricesTitle: 'Hair Prices', pricesNote: 'Tap Book on a service to choose a time.' },
-  bridal: { path: '/bridal', canonical: `${SITE}/bridal`, index: true, cards: ['package', 'bride', 'bridesmaid'], cta: ['#bridal', 'See the bridal prices'], lede: 'Hair and makeup for your wedding day, for the bride and the whole bridal party. Home calls on request.' },
+  bridal: { path: '/bridal', canonical: `${SITE}/bridal`, index: true, cards: ['package', 'bride', 'bridesmaid'], cta: ['#bridal', 'See the bridal prices'], lede: 'Hair and makeup for your wedding day. Home calls on request.' },
   gallery: { path: '/gallery', canonical: `${SITE}/gallery`, compact: true, lede: 'Looks and before-and-after pictures of makeup and hair done by Asanda.' },
-  reviews: { path: '/reviews', canonical: `${SITE}/reviews`, compact: true, lede: 'What clients say about their glam. Had yours done? Leave a review below.' },
+  reviews: { path: '/reviews', canonical: `${SITE}/reviews`, compact: true, lede: 'What clients say about their glam.' },
   // The booking section says how it works, so its page needs no second line.
   book: { path: '/book', canonical: `${SITE}/book`, calendar: true, compact: true, lede: '' },
 };
@@ -546,7 +546,7 @@ export function chipsHtml(site, page = 'home') {
       from('bridesmaid') !== null && `<li><a href="#bridal">Bridesmaids from <b>R${from('bridesmaid')}</b></a></li>`,
     ],
   }[page]();
-  return [...chips, '<li>Home calls on request</li>'].filter(Boolean).join('');
+  return chips.filter(Boolean).join('');
 }
 
 /** The full menu's cards: one per page, the services with what they offer and from what price. */
