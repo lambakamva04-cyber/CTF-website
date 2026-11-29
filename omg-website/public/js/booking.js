@@ -71,7 +71,7 @@ function setUp(root) {
     if (!inGroup.length) continue;
     const optgroup = document.createElement('optgroup');
     optgroup.label = group;
-    for (const s of inGroup) optgroup.append(new Option(`${s.name} · R${s.price}`, s.id));
+    for (const s of inGroup) optgroup.append(new Option(`${s.name} (R${s.price})`, s.id));
     el.service.append(optgroup);
   }
   el.service.addEventListener('change', () => chooseService(el.service.value));
@@ -81,7 +81,7 @@ function setUp(root) {
     if (!service) return;
     state.service = service;
     el.service.value = service.id;
-    el.serviceInfo.textContent = `Takes about ${formatDuration(service.minutes)} · R${service.price}`;
+    el.serviceInfo.textContent = `Takes about ${formatDuration(service.minutes)} and costs R${service.price}.`;
     state.time = null;
     renderMonth();
     renderTimes();
@@ -291,7 +291,7 @@ function setUp(root) {
     const ready = Boolean(state.date && state.time);
     el.form.hidden = !ready;
     if (!ready) return;
-    el.summary.textContent = `${state.service.name} (R${state.service.price}) · ${formatDateLong(state.date)} · ${state.time}–${endTime()}`;
+    el.summary.textContent = `${state.service.name} (R${state.service.price}) on ${formatDateLong(state.date)}, ${state.time}–${endTime()}`;
     el.done.hidden = true;
   }
 

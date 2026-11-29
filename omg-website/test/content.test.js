@@ -174,7 +174,7 @@ test('the area OMG works in can be saved (migration 0006), and every other text 
   assert.equal(site.text.area, 'Soweto, Johannesburg');
   for (const row of before) assert.equal(site.text[row.key], row.value, row.key);
   assert.equal(C.pageTitle(site), 'Asanda Tiwani – Bridal Hair & Makeup, Soweto, Johannesburg');
-  assert.equal(C.heroLine(site), '<b>Asanda Tiwani</b> · bridal hair &amp; makeup artist in <b>Soweto, Johannesburg</b>');
+  assert.equal(C.heroLine(site), '<b>Asanda Tiwani</b>, bridal hair &amp; makeup artist in <b>Soweto, Johannesburg</b>');
 });
 
 test('a Facebook link, once saved, shows everywhere Instagram does', async () => {
@@ -221,6 +221,29 @@ test('a photo needs a real description, not its file name', () => {
   assert.equal(C.photoAlt('Bridal look, image 2 of 3'), 'Bridal look, image 2 of 3');
 });
 
+test('none of the stock design tells: eyebrows, middots, arrows on links, sparkle icons, cream panels, numbered steps', async () => {
+  const site = await C.loadSite(freshDb().env);
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const page = read('../public/index.html');
+  const pages = Object.keys(C.PAGES);
+  const rendered = [
+    ...pages.flatMap((p) => [C.heroLine(site, p), C.chipsHtml(site, p), C.shareDescription(site, p)]),
+    C.menuHtml(site), C.reviewSummaryHtml({ count: 3, average: 4.7 }),
+    ...['makeup', 'hair', 'bride', 'bridesmaid', 'package'].map((card) => C.listHtml(card, site)),
+    C.photosHtml('looks', site), C.photosHtml('before_after', site),
+  ].join('\n');
+  const scripts = ['booking.js', 'reviews.js'].map((f) => read(`../public/js/${f}`)).join('\n');
+  assert.doesNotMatch(page + rendered + scripts, /·|&middot;/, 'words are separated by commas, not middots');
+  assert.doesNotMatch(page, /class="eyebrow"|class="pkg-tag"/, 'no label over a heading');
+  assert.doesNotMatch(page + rendered, /i-spark|class="sparkle"/, 'no sparkle icons (the logo keeps its own)');
+  assert.doesNotMatch(page, /--band-top|--band-bot/, 'no cream panels');
+  assert.doesNotMatch(page, /bk-num/, 'the booking steps are not numbered');
+  assert.doesNotMatch(rendered, /#i-arrow/, 'no arrows on Book links, the menu rows or the gallery tiles');
+  // Arrows stay only where they point somewhere: the calendar's month buttons (and the gallery pager, drawn by looks.js).
+  assert.equal(page.match(/<use href="#i-arrow"\/>/g).length, 2);
+  assert.doesNotMatch(rendered, /<strong>Your turn\.<\/strong>/);
+});
+
 test('every page has its own title, description, H1 and chips, from the same content', async () => {
   const site = await C.loadSite(freshDb().env);
   // The simple view (/, the whole site on one page) and the full menu (every option a page).
@@ -241,8 +264,8 @@ test('every page has its own title, description, H1 and chips, from the same con
     'Book an Appointment with Asanda Tiwani | OMG',
   ]);
   assert.deepEqual(Object.keys(C.PAGES).map((page) => C.heroLine(site, page)), [
-    '<b>Asanda Tiwani</b> · bridal hair &amp; makeup artist',
-    '<b>Asanda Tiwani</b> · bridal hair &amp; makeup artist',
+    '<b>Asanda Tiwani</b>, bridal hair &amp; makeup artist',
+    '<b>Asanda Tiwani</b>, bridal hair &amp; makeup artist',
     'Makeup by <b>Asanda Tiwani</b>',
     'Hair installation &amp; styling by <b>Asanda Tiwani</b>',
     'Bridal hair &amp; makeup by <b>Asanda Tiwani</b>',
@@ -277,10 +300,10 @@ test('every page has its own title, description, H1 and chips, from the same con
   const menu = C.menuHtml(site);
   assert.deepEqual(hrefs(menu), ['/makeup', '/hair', '/bridal', '/gallery', '/reviews', '/book']);
   assert.ok(menu.includes('<h3 class="gold-text">Gallery</h3><span>10 photos</span>'), menu);
-  assert.ok(menu.includes('From R750</span></div><p class="svc-card-list">Soft Glam · Full Glam · Bold / Dramatic</p>'), menu);
-  assert.ok(menu.includes('<p class="svc-card-list">Bridal Package · Bride options · Bridesmaids</p>'), menu);
-  assert.match(C.shareDescription(site, 'bridal'), /^Bridal Package R4500 · Bride from R750 · Bridesmaids from R850\. Book online or on WhatsApp: \+27 78 576 7604\.$/);
-  assert.match(C.shareDescription(site, 'hair'), /^Basic Installation R400 · Curling Long Weave R450\. /);
+  assert.ok(menu.includes('From R750</span></div><p class="svc-card-list">Soft Glam, Full Glam, Bold / Dramatic</p>'), menu);
+  assert.ok(menu.includes('<p class="svc-card-list">Bridal Package, Bride options, Bridesmaids</p>'), menu);
+  assert.match(C.shareDescription(site, 'bridal'), /^Bridal Package R4500, Bride from R750, Bridesmaids from R850\. Book online or on WhatsApp: \+27 78 576 7604\.$/);
+  assert.match(C.shareDescription(site, 'hair'), /^Basic Installation R400, Curling Long Weave R450\. /);
   // Asanda Tiwani: a Person of her own, linked to the business, for name searches.
   const graph = JSON.parse(C.jsonLd({ ...site, text: { ...site.text, area: 'Soweto' } }, 'https://omg.example'))['@graph'];
   const person = graph.find((n) => n['@type'] === 'Person');

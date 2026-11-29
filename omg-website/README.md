@@ -191,8 +191,8 @@ Two dashboard settings go with that:
 
 ## The pages
 
-The site has two views, and a **Simple · Full menu** switch at the top of
-every page moves between them.
+The site has two views, and a **Simple view / Full menu view** switch at the
+foot of every page's header moves between them.
 
 - **Simple** (the default, at `/`): the whole site on one page, as it first
   launched: prices, bridal prices, the gallery, reviews and the booking
@@ -434,12 +434,10 @@ size each album shows them: Photos 720px (360px copy), Before & after 1080px
 
 ## The logo's sparkles
 
-The big logo at the top of the page has moving sparkles. They are plain CSS,
-with no script and no extra files:
-
-- Thirteen sit exactly on the sparkles painted into the logo and flare in
-  turn, so those sparkles appear to twinkle.
-- Three more travel around the outline of the OMG letters.
+The sparkles painted into the big logo at the top of the page twinkle. It is
+plain CSS, with no script and no extra files: thirteen glints sit exactly on
+those sparkles and flare in turn. Nothing is added around the logo; the site
+has no other sparkle icons.
 
 Every position is measured as a share of the logo's width, so the sparkles
 stay in place at any screen size. Visitors who have asked their device for
