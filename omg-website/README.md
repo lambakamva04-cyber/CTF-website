@@ -99,8 +99,10 @@ way, the `ADMIN_PASSWORD` secret (if any) is used instead.
   Send it the day before to cut no-shows. At the top, **Link your phone's
   calendar** connects it to OMG's own calendar, both ways (below). Times busy
   in her calendar show in the month as "Busy · From your own calendar".
-- **Reviews**: new reviews wait here. **Approve** puts one on the site. Approve
-  genuine reviews, critical ones included; delete only spam or abuse.
+- **Reviews**: reviews left on the website before it sent new ones to Google
+  (see Google Business Profile below). **Approve** puts one on the site. Approve
+  genuine reviews, critical ones included; delete only spam or abuse. Google
+  reviews are read and answered in the Google Business Profile app.
 - **Website**: change the site itself, no developer needed. Changes show
   within a few seconds.
   - **Services**: every service on the price lists, by card (Makeup, Hair,
@@ -121,7 +123,8 @@ Sign-in lasts 14 days on a device. Log out on shared devices.
 ### Phone alerts
 
 The card at the top of **Requests** turns on an alert for every new booking
-request and review, on the device it is opened on. Tap **Turn on alerts**,
+request, on the device it is opened on (new reviews now go to Google, which
+sends its own notices). Tap **Turn on alerts**,
 allow notifications, then **Send a test**.
 
 - **iPhone**: Apple only allows alerts for home-screen apps. Open `/admin/` in
@@ -228,7 +231,8 @@ foot of every page's header moves between them.
 | `/hair` | Full menu | The hair prices | Indexed: "hair installation in …" |
 | `/bridal` | Full menu | The bridal prices | Indexed: "bridal hair and makeup packages in …" |
 | `/gallery` | Full menu | Photos and before & after | Hidden |
-| `/reviews` | Full menu | Reviews, and the form to leave one | Hidden |
+| `/reviews` | Full menu | Reviews, and the buttons to review OMG on Google | Hidden |
+| `/review` | Short link | Sends the visitor straight to OMG's Google review form (a 302, so it can change) | Not a page |
 | `/book` | Full menu | The booking calendar (also the short link for an Instagram bio) | Hidden |
 
 "Hidden" pages answer `X-Robots-Tag: noindex, follow`: they repeat what the
@@ -281,12 +285,17 @@ footer, in the schema.org `sameAs` of Asanda and the business, and in
 
 **Google Business Profile.** OMG's verified profile is `GOOGLE_PROFILE` in
 `src/content.js` (https://g.page/r/CQ2oMS3SaYYwECE). It's in the business's
-schema.org `sameAs` and in `/llms.txt`. Its review form (the same link +
-`/review`) sits behind two buttons in `public/index.html`: **Review OMG on
-Google** under the review summary, and **Post it on Google** once a client has
-sent a review on the site, which also copies their review so they can paste it.
-Every reviewer sees it, whatever their rating: Google forbids asking only happy
-clients for reviews, and Google reviews are what move a business up the map.
+schema.org `sameAs` and in `/llms.txt`. New reviews go to Google, not the
+website: the site's own review form is switched off, and the Reviews section
+has **Review OMG on Google** (its review form, the same link + `/review`) and
+**Read OMG's reviews on Google**. `ohmyglam.online/review` is a short link to
+the same review form, for WhatsApp messages and the printed QR card. Ask every
+client, whatever their visit was like: Google forbids asking only happy clients
+for reviews, and Google reviews are what move a business up the map. Reviews
+left on the website before stay on show, and the reviews API is unchanged, so
+the form can come back with a change to `public/index.html` and
+`public/js/reviews.js` (see git history) if Google reviews are later shown on
+the site.
 
 **The area OMG works in** (Website tab > Contact & text > Area you work in,
 e.g. "Soweto, Johannesburg") goes into Google's title, the description, the H1,

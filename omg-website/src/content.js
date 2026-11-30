@@ -569,7 +569,7 @@ export function menuHtml(site) {
       list.some((s) => s.card === 'bridesmaid') && 'Bridesmaids',
     ].filter(Boolean)),
     option('/gallery', 'Gallery', site.photos.length ? `${site.photos.length} photos` : '', 'Looks and before & after', 'See the photos'),
-    option('/reviews', 'Reviews', site.reviews?.count ? `${site.reviews.count} ${site.reviews.count === 1 ? 'review' : 'reviews'}` : '', 'What clients say, and room for yours', 'Read the reviews'),
+    option('/reviews', 'Reviews', site.reviews?.count ? `${site.reviews.count} ${site.reviews.count === 1 ? 'review' : 'reviews'}` : '', 'What clients say, and how to review OMG on Google', 'Read the reviews'),
     option('/book', 'Book', '', 'Pick a service, a day and a free time', 'Book an appointment'),
   ].join('');
 }
@@ -600,7 +600,7 @@ export function reviewCardHtml(r) {
 }
 
 export function reviewSummaryHtml({ count, average }) {
-  if (!count) return `<p class="rv-empty">No reviews yet. Had your glam done by ${FIRST_NAME}? Be the first to leave one.</p>`;
+  if (!count) return `<p class="rv-empty">OMG's client reviews are on Google. Had your glam done by ${FIRST_NAME}? Leave yours there.</p>`;
   const avg = average.toFixed(1);
   return `<span class="rv-score">${avg}</span>${starRowHtml(average, `Average ${avg} out of 5 stars`, 'avg')}`
     + `<span class="rv-outof">out of 5, from ${count} ${count === 1 ? 'review' : 'reviews'}</span>`;

@@ -883,7 +883,7 @@
   @media (max-width: 420px) { .bk-done dl { grid-template-columns: 1fr; gap: 0; } .bk-done dd { margin-bottom: 8px; } }
   .bk-noscript { padding: 18px; border-radius: 18px; background: rgba(31, 14, 11, .55); }
   .bk-noscript a { color: var(--gold-200); }
-  @media (max-width: 559px) { .bk-form > .btn, .rv-form > .btn, .bk-done .btn { width: 100%; } }
+  @media (max-width: 559px) { .bk-form > .btn, .bk-done .btn { width: 100%; } }
 
   /* ===== Reviews ===== */
   .reviews { background: var(--cocoa-700); }
@@ -907,32 +907,14 @@
   .rv-empty { margin: 0 auto; max-width: 46ch; color: var(--cream-soft); text-align: center; }
   .rv-list-note { text-align: center; color: var(--cream-soft); }
   .rv-more-wrap { margin-top: 18px; text-align: center; }
-  .rv-form { display: grid; gap: 16px; max-width: 640px; margin: 56px auto 0; }
-  .rv-form h3 { margin: 0; font: 600 30px/1.1 var(--serif); color: var(--gold-100); }
-  .rv-form > .btn { justify-self: start; }
-  .rv-stars { min-width: 0; margin: 0; padding: 0; border: 0; }
-  .rv-stars legend { margin-bottom: 8px; padding: 0; font-weight: 600; font-size: 14.5px; color: var(--cream); }
-  .rv-star-inputs { display: flex; gap: 4px; }
-  .rv-star-inputs input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .rv-star-inputs label { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; }
-  .rv-star-inputs .icon { width: 34px; height: 34px; fill: rgba(230, 194, 122, .25); transition: fill .12s ease, transform .12s ease; }
-  .rv-star-inputs label:hover .icon { transform: scale(1.08); }
-  .rv-star-inputs input:focus-visible + label { outline: 3px solid var(--gold-200); outline-offset: 2px; }
-  .rv-stars[data-value="1"] label:nth-of-type(-n+1) .icon,
-  .rv-stars[data-value="2"] label:nth-of-type(-n+2) .icon,
-  .rv-stars[data-value="3"] label:nth-of-type(-n+3) .icon,
-  .rv-stars[data-value="4"] label:nth-of-type(-n+4) .icon,
-  .rv-stars[data-value="5"] label:nth-of-type(-n+5) .icon { fill: var(--gold-300); }
-  .rv-count { margin: 6px 0 0; text-align: right; font-size: 13px; color: var(--cream-faint); }
-  .rv-count.is-over { color: #ffb4a0; }
-  .rv-status { margin: 0; font-weight: 600; }
-  .rv-status:empty { display: none; }
-  .rv-status.is-good { color: var(--gold-100); }
-  .rv-status.is-bad { color: #ffb4a0; }
-  .rv-google { margin: -14px 0 30px; text-align: center; }
-  .rv-google-after { display: grid; gap: 10px; justify-items: start; }
-  .rv-google-after[hidden] { display: none; }
-  .rv-google-after p { margin: 0; color: var(--cream-soft); }
+  /* New reviews go to Google: the review form, and the reviews already there. */
+  .rv-google { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 22px; margin: -14px 0 34px; }
+  .rv-google-read {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-weight: 600; color: var(--gold-200);
+    text-decoration: underline; text-decoration-color: rgba(241, 217, 154, .4); text-underline-offset: 4px;
+  }
+  .rv-google-read:hover { color: var(--gold-50); text-decoration-color: currentColor; }
   /* ===== Small interaction details ===== */
   /* The Menu button's icon turns into a close icon with a short crossfade and blur. */
   .mnav-icons { display: inline-grid; width: 1.15em; height: 1.15em; }
@@ -940,15 +922,13 @@
   .mnav-icons .i-close, .mnav[open] .mnav-icons .i-open { opacity: 0; filter: blur(3px); transform: scale(.7); }
   .mnav[open] .mnav-icons .i-close { opacity: 1; filter: none; transform: none; }
 
-  /* Picking a day, a time or a star rating answers with one short pulse. */
+  /* Picking a day or a time answers with one short pulse. */
   @keyframes pulse-confirm {
     0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(241, 217, 154, .55); }
     35% { transform: scale(1.07); }
     100% { transform: scale(1); box-shadow: 0 0 0 12px rgba(241, 217, 154, 0); }
   }
-  @keyframes star-pop { 40% { transform: scale(1.28); } }
   .bk-day.is-pulse, .bk-time.is-pulse { animation: pulse-confirm .42s cubic-bezier(.2, .8, .3, 1); }
-  .rv-star-inputs label.is-pulse .icon { animation: star-pop .36s cubic-bezier(.2, .8, .3, 1); }
 
   /* A booking step that appears is uncovered from the top down. This runs when a
      step appears after a tap, never on scroll. */
@@ -958,7 +938,7 @@
   }
   .is-revealing { animation: mask-reveal .45s cubic-bezier(.2, .7, .2, 1) both; }
   @media (prefers-reduced-motion: reduce) {
-    .bk-day.is-pulse, .bk-time.is-pulse, .rv-star-inputs label.is-pulse .icon, .is-revealing { animation: none; }
+    .bk-day.is-pulse, .bk-time.is-pulse, .is-revealing { animation: none; }
   }
 
   /* ===== Photo viewer (js/lightbox.js) ===== */
@@ -1240,50 +1220,18 @@
         <h2 id="reviews-title" class="gold-text">Client Reviews</h2>
       </div>
       <div class="rv-summary" id="rv-summary" aria-live="polite"></div>
-      <p class="rv-google"><a class="btn btn-ghost" href="https://g.page/r/CQ2oMS3SaYYwECE/review" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Review OMG on Google</a></p>
+      <!-- New reviews go to OMG's Google Business Profile: straight to its review form,
+           or to read the reviews already there. (ohmyglam.online/review is a short
+           link to the same review form, for WhatsApp messages and printed cards.) -->
+      <p class="rv-google">
+        <a class="btn btn-gold" href="https://g.page/r/CQ2oMS3SaYYwECE/review" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Review OMG on Google</a>
+        <a class="rv-google-read" href="https://g.page/r/CQ2oMS3SaYYwECE" target="_blank" rel="noopener">Read OMG's reviews on Google</a>
+      </p>
       <ul class="rv-list" id="rv-list"></ul>
       <p class="rv-list-note" id="rv-list-note" hidden></p>
       <div class="rv-app" id="rv-app" hidden>
         <div class="rv-more-wrap"><button type="button" class="btn btn-ghost" id="rv-more" hidden>Show more reviews</button></div>
-
-        <form class="rv-form" id="rv-form" novalidate>
-          <h3>Leave a review</h3>
-          <fieldset class="rv-stars" id="rv-stars" data-value="0" aria-describedby="rv-rating-error">
-            <legend>Your rating, out of 5</legend>
-            <div class="rv-star-inputs">
-                <input type="radio" name="rating" id="rv-r1" value="1"><label for="rv-r1" data-value="1"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">1 star</span></label>
-                <input type="radio" name="rating" id="rv-r2" value="2"><label for="rv-r2" data-value="2"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">2 stars</span></label>
-                <input type="radio" name="rating" id="rv-r3" value="3"><label for="rv-r3" data-value="3"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">3 stars</span></label>
-                <input type="radio" name="rating" id="rv-r4" value="4"><label for="rv-r4" data-value="4"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">4 stars</span></label>
-                <input type="radio" name="rating" id="rv-r5" value="5"><label for="rv-r5" data-value="5"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span class="sr-only">5 stars</span></label>
-            </div>
-            <p class="bk-error" id="rv-rating-error" hidden></p>
-          </fieldset>
-          <div class="bk-field">
-            <label for="rv-name">Your name</label>
-            <input id="rv-name" name="name" type="text" autocomplete="given-name" maxlength="40" aria-describedby="rv-name-error">
-            <p class="bk-error" id="rv-name-error" hidden></p>
-          </div>
-          <div class="bk-field">
-            <label for="rv-comment">Your review</label>
-            <textarea id="rv-comment" name="comment" rows="4" maxlength="600" aria-describedby="rv-count rv-comment-error"></textarea>
-            <p class="rv-count" id="rv-count">0 / 500</p>
-            <p class="bk-error" id="rv-comment-error" hidden></p>
-          </div>
-          <div class="hp" aria-hidden="true">
-            <label for="rv-hp">Leave this empty</label>
-            <input id="rv-hp" name="hp_note" type="text" tabindex="-1" autocomplete="off">
-          </div>
-          <button class="btn btn-gold" type="submit" id="rv-submit">Send review</button>
-          <p class="rv-status" id="rv-status" role="status" aria-live="polite"></p>
-          <div class="rv-google-after" id="rv-google-after" hidden>
-            <p>Would you post it on Google too? It helps other clients find Asanda. Tap below and your review is copied, ready to paste.</p>
-            <a class="btn btn-gold" id="rv-google-go" href="https://g.page/r/CQ2oMS3SaYYwECE/review" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Post it on Google</a>
-          </div>
-          <p class="bk-privacy">Your name and review are shown on this page once Asanda has approved them.</p>
-        </form>
       </div>
-      <noscript><p class="rv-empty">Leaving a review needs JavaScript.</p></noscript>
     </div>
   </section>
 
