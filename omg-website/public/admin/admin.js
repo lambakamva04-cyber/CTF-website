@@ -8,7 +8,7 @@
 import { toMinutes, toHHMM, addDays, addMonths, daysInMonth, monthOf, nowInZone, isDate, isTime, weekday } from '../js/slots.js';
 import { formatDateLong, formatMonth, formatDuration, UTC_OFFSET_MINUTES } from '../js/catalog.js';
 
-const TABS = ['requests', 'calendar', 'reviews', 'website'];
+const TABS = ['requests', 'calendar', 'reviews', 'website', 'stats'];
 const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -19,8 +19,8 @@ const $ = (id) => document.getElementById(id);
 const state = {
   tab: 'requests',
   month: monthOf(today()),
-  loadedAt: { requests: 0, calendar: 0, reviews: 0, website: 0 },
-  seq: { requests: 0, calendar: 0, reviews: 0, website: 0 },
+  loadedAt: { requests: 0, calendar: 0, reviews: 0, website: 0, stats: 0 },
+  seq: { requests: 0, calendar: 0, reviews: 0, website: 0, stats: 0, asks: 0 },
 };
 
 // ---------------------------------------------------------------- DOM helpers
@@ -394,6 +394,7 @@ const loaders = {
   calendar: () => { loadCalendar(); loadSync(); },
   reviews: () => loadReviews(),
   website: () => loadWebsite(),
+  stats: () => loadStats(),
 };
 
 function selectTab(name, { focus = false } = {}) {
@@ -573,6 +574,249 @@ async function loadRequests() {
   } catch (err) {
     if (seq === state.seq.requests) loadFailed(list, err, loadRequests);
   }
+  loadReviewAsks();
+}
+
+// ---------------------------------------------------------------- stats
+
+const SOURCE_NAMES = {
+  google: 'Google (search and Maps)',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+  whatsapp: 'WhatsApp (marked links)',
+  direct: 'WhatsApp, saved or typed links',
+  search: 'Other search engines',
+  other: 'Other websites',
+};
+const PAGE_NAMES = { home: 'Home (simple view)', menu: 'Full menu', makeup: 'Makeup', hair: 'Hair', bridal: 'Bridal', gallery: 'Gallery', reviews: 'Reviews', book: 'Book' };
+const DEVICE_NAMES = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer' };
+
+const statsDays = () => Number(document.querySelector('input[name="stats-days"]:checked')?.value) || 30;
+const plural = (n, one, many) => `${n.toLocaleString('en-ZA')} ${n === 1 ? one : many}`;
+
+async function loadStats() {
+  const seq = ++state.seq.stats;
+  const body = $('stats-body');
+  // Changing the range keeps the last numbers on screen, dimmed, until the new ones arrive.
+  if (body.children.length && !body.querySelector('.loading, .load-error')) body.classList.add('is-loading');
+  else loading(body);
+  try {
+    const data = await api('GET', `/api/admin/stats?days=${statsDays()}`);
+    if (seq !== state.seq.stats) return;
+    state.loadedAt.stats = Date.now();
+    renderStats(data);
+  } catch (err) {
+    if (seq === state.seq.stats) loadFailed(body, err, loadStats);
+  } finally {
+    if (seq === state.seq.stats) body.classList.remove('is-loading');
+  }
+}
+
+function renderStats(data) {
+  const t = data.totals || {};
+  const body = $('stats-body');
+  if (!t.visits && !t.pageViews && !t.calendar && !t.time && !t.requests) {
+    body.replaceChildren(el('p', { class: 'empty', text: `No visits counted in the last ${data.days} days yet.` }));
+    return;
+  }
+  const share = !t.visits ? '–' : (() => {
+    const pct = (t.requests / t.visits) * 100;
+    return `${pct > 0 && pct < 10 ? pct.toFixed(1) : Math.round(pct)}%`;
+  })();
+  const kpi = (value, label) => el('div', {}, el('dt', { text: label }), el('dd', { text: typeof value === 'number' ? value.toLocaleString('en-ZA') : value }));
+  body.replaceChildren(
+    el('dl', { class: 'kpis' },
+      kpi(t.visits, 'Visits'),
+      kpi(t.requests, 'Booking requests'),
+      kpi(share, 'Of visits, sent a request'),
+    ),
+    statsSection('How far visitors got', bars([
+      ['Visited the site', t.visits],
+      ['Saw the booking calendar', t.calendar],
+      ['Picked a time', t.time],
+      ['Sent a booking request', t.requests],
+    ])),
+    data.days === 90
+      ? statsSection('Visits per week', columns(byWeek(data.daily)))
+      : statsSection('Visits per day', columns(data.daily.map((d) => ({ visits: d.visits, label: dayShort(d.day), short: shortDate(d.day) })))),
+    data.sources.length > 0 && statsSection('Where visits came from', bars(data.sources.map((r) => [SOURCE_NAMES[r.key] || r.key, r.count]))),
+    data.pages.length > 0 && statsSection('Pages opened', bars(data.pages.map((r) => [PAGE_NAMES[r.key] || r.key, r.count]))),
+    data.devices.length > 0 && statsSection('Phone or computer', bars(data.devices.map((r) => [DEVICE_NAMES[r.key] || r.key, r.count]))),
+  );
+}
+
+/** "30 Nov" */
+function shortDate(date) {
+  return dayShort(date).replace(/^\S+ /, '');
+}
+
+function statsSection(title, content) {
+  return el('section', {}, el('h3', { text: title }), content);
+}
+
+/** Ranked bars, one series: a name, the bar (scaled to the largest) and its number. */
+function bars(rows) {
+  const max = Math.max(1, ...rows.map(([, n]) => n));
+  return el('ul', { class: 'bars' }, rows.map(([name, n]) => el('li', { class: 'bar-row' },
+    el('span', { class: 'bar-name', text: name }),
+    el('span', { class: 'bar-track', 'aria-hidden': 'true' },
+      n > 0 && el('span', { class: 'bar-fill', style: `width: ${Math.max(1.5, (n / max) * 100).toFixed(1)}%` })),
+    el('span', { class: 'bar-value', text: n.toLocaleString('en-ZA') }),
+  )));
+}
+
+/** The 90-day view in weeks, the last ending today: 13 columns instead of 90. */
+function byWeek(daily) {
+  const weeks = [];
+  for (let end = daily.length; end > 0; end -= 7) {
+    const days = daily.slice(Math.max(0, end - 7), end);
+    weeks.unshift({ visits: days.reduce((sum, d) => sum + d.visits, 0), label: `Week of ${dayShort(days[0].day)}`, short: shortDate(days[0].day) });
+  }
+  return weeks;
+}
+
+/** 1, 2, 5, 10, 20, 50 …: the top line of the column chart. */
+function niceMax(n) {
+  if (n <= 0) return 0;
+  const step = 10 ** Math.floor(Math.log10(n));
+  const f = n / step;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * step;
+}
+
+/**
+ * Visits over time as thin columns. Each column shows its number on hover and
+ * keyboard focus (the arrow keys move along); "Show as a table" lists them all.
+ */
+function columns(points) {
+  const top = niceMax(Math.max(0, ...points.map((p) => p.visits)));
+  const tip = el('div', { class: 'chart-tip', 'aria-hidden': 'true', hidden: true });
+  const chart = el('div', { class: 'cols-chart' });
+  const show = (col, p) => {
+    tip.replaceChildren(el('strong', { text: plural(p.visits, 'visit', 'visits') }), el('span', { text: p.label }));
+    tip.hidden = false;
+    const box = chart.getBoundingClientRect();
+    const c = col.getBoundingClientRect();
+    const x = Math.min(Math.max(c.left + c.width / 2 - box.left, 60), box.width - 60);
+    tip.style.left = `${x}px`;
+  };
+  const hide = () => { tip.hidden = true; };
+  const cols = points.map((p, i) => {
+    const col = el('button', { type: 'button', class: 'col', tabindex: i === points.length - 1 ? '0' : '-1', 'aria-label': `${p.label}: ${plural(p.visits, 'visit', 'visits')}` },
+      p.visits > 0 && el('i', { style: `height: ${((p.visits / top) * 100).toFixed(1)}%` }));
+    col.addEventListener('pointerenter', () => show(col, p));
+    col.addEventListener('pointerleave', hide);
+    col.addEventListener('focus', () => show(col, p));
+    col.addEventListener('blur', hide);
+    col.addEventListener('keydown', (e) => {
+      const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: points.length - 1 }[e.key];
+      if (next === undefined || !cols[next]) return;
+      e.preventDefault();
+      col.tabIndex = -1;
+      cols[next].tabIndex = 0;
+      cols[next].focus();
+    });
+    return col;
+  });
+  chart.append(
+    el('div', { class: 'cols-top', 'aria-hidden': 'true' }, el('span', { text: top.toLocaleString('en-ZA') })),
+    el('div', { class: 'cols' }, cols),
+    el('div', { class: 'cols-axis', 'aria-hidden': 'true' }, el('span', { text: points[0].short }), el('span', { text: points.at(-1).short })),
+    tip,
+  );
+  const table = el('details', { class: 'table-view' },
+    el('summary', { text: 'Show as a table' }),
+    el('table', {},
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: points.length > 31 || /^Week/.test(points[0].label) ? 'Week' : 'Day' }), el('th', { scope: 'col', text: 'Visits' }))),
+      el('tbody', {}, points.map((p) => el('tr', {}, el('td', { text: p.label.replace(/^Week of /, '') }), el('td', { text: p.visits.toLocaleString('en-ZA') })))),
+    ),
+  );
+  return el('div', {}, chart, table);
+}
+
+// ---------------------------------------------------------------- asking for reviews
+
+/** A booking whose appointment has ended. */
+function isFinished(b) {
+  const now = nowInZone(UTC_OFFSET_MINUTES);
+  return b.date < now.date || (b.date === now.date && toMinutes(b.end) <= now.minutes);
+}
+
+/**
+ * The WhatsApp message after an appointment. Every client is asked, whatever
+ * their visit was like: Google doesn't allow asking only happy clients.
+ */
+function reviewMessage(b) {
+  const service = b.service ? ` for your ${serviceName(b.service, b.serviceName)}` : '';
+  return `Hi ${firstName(b.name)}, thank you for coming to OMG${service}! Would you take a minute to review us on Google? It helps other clients find Asanda: ${location.origin}/review\n\n${SIGN_OFF}`;
+}
+
+/** "Ask for a review": opens WhatsApp with the message, and remembers that this client was asked. */
+function reviewButton(b, onAsked) {
+  const href = waHref(b.phone, reviewMessage(b));
+  if (!href) return null;
+  const link = el('a', { class: 'btn btn-primary small', href, target: '_blank', rel: 'noopener noreferrer', text: b.reviewAskedAt ? 'Ask again' : 'Ask for a review' });
+  link.addEventListener('click', () => {
+    api('POST', `/api/admin/blocks/${b.id}/review-asked`, {})
+      .then((data) => {
+        b.reviewAskedAt = Number(data.reviewAskedAt) || Date.now();
+        if (onAsked) onAsked(b);
+      })
+      .catch(() => {});
+  });
+  return link;
+}
+
+/** Under a finished booking in the Calendar: the review button, and when the client was asked. */
+function reviewAskLine(b) {
+  const line = el('div', { class: 'review-ask' });
+  const draw = () => line.replaceChildren(
+    reviewButton(b, draw),
+    b.reviewAskedAt && el('span', { class: 'meta', text: `Asked for a review on ${dayShort(nowInZone(UTC_OFFSET_MINUTES, Number(b.reviewAskedAt)).date)}` }),
+  );
+  draw();
+  return line;
+}
+
+/** Requests tab: appointments from the last 7 days that are done and whose client hasn't been asked yet. */
+async function loadReviewAsks() {
+  const seq = ++state.seq.asks;
+  try {
+    const data = await api('GET', `/api/admin/blocks?from=${addDays(today(), -7)}&to=${today()}`);
+    if (seq !== state.seq.asks) return;
+    renderReviewAsks(Array.isArray(data.blocks) ? data.blocks : []);
+  } catch {
+    // Not essential: the list simply doesn't show, and the Calendar tab still has the buttons.
+  }
+}
+
+function renderReviewAsks(blocks) {
+  const box = $('review-asks');
+  const due = blocks
+    .filter((b) => b.kind === 'booking' && b.phone && !b.reviewAskedAt && isFinished(b))
+    .sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start));
+  if (!due.length) {
+    box.replaceChildren();
+    return;
+  }
+  box.replaceChildren(el('section', { class: 'asks', 'aria-labelledby': 'asks-title' },
+    el('h3', { id: 'asks-title', text: due.length === 1 ? 'Ask for a review' : `Ask ${due.length} clients for a review` }),
+    el('p', { class: 'hint', text: "These appointments are done. One tap opens WhatsApp with a message asking for a Google review. Ask every client, whatever their visit was like: Google doesn't allow asking only happy clients." }),
+    el('ul', { class: 'asks-list' }, due.map(askRow)),
+  ));
+}
+
+function askRow(b) {
+  const service = b.service ? serviceName(b.service, b.serviceName) : 'Booking';
+  const row = el('li', { class: 'ask' },
+    el('div', {},
+      el('p', { class: 'ask-who', text: b.name || 'Client' }),
+      el('p', { class: 'meta', text: `${service}, ${dayShort(b.date)} at ${b.start}` }),
+    ),
+  );
+  const button = reviewButton(b, () => button.replaceWith(el('span', { class: 'ask-done', text: 'Asked' })));
+  if (button) row.append(button);
+  return row;
 }
 
 function renderRequests(requests) {
@@ -803,9 +1047,10 @@ function blockRow(b) {
       el('span', { class: `pill ${closed ? 'off' : 'booked'}`, text: closed ? 'Time off' : 'Booking' }),
       b.name && el('p', { class: 'block-who', text: b.name }),
       b.label && b.label !== b.name && el('p', { class: 'block-note', text: b.label }),
-      b.phone && (!closed && b.date >= today()
+      b.phone && (!closed && !isFinished(b)
         ? contactRow(b.phone, reminderMessage(b), 'Remind on WhatsApp')
         : contactRow(b.phone)),
+      b.phone && !closed && isFinished(b) && reviewAskLine(b),
       (b.ref || service) && el('p', { class: 'meta', text: [service, b.ref && `Ref ${b.ref}`].filter(Boolean).join(' · ') }),
     ),
     del,
@@ -1901,6 +2146,8 @@ function wire() {
   $('refresh-requests').addEventListener('click', () => { $('requests-notice').replaceChildren(); loadRequests(); refreshCounts(); });
   $('refresh-calendar').addEventListener('click', () => { loadCalendar(); loadSync(); });
   $('refresh-reviews').addEventListener('click', () => { loadReviews(); refreshCounts(); });
+  $('refresh-stats').addEventListener('click', () => loadStats());
+  for (const input of document.querySelectorAll('input[name="stats-days"]')) input.addEventListener('change', () => loadStats());
   for (const b of document.querySelectorAll('#panel-website .subnav button')) b.addEventListener('click', () => showSiteView(b.dataset.view));
 
   $('month-prev').addEventListener('click', () => { state.month = addMonths(state.month, -1); loadCalendar(); });

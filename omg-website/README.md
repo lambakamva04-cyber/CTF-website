@@ -90,13 +90,20 @@ way, the `ADMIN_PASSWORD` secret (if any) is used instead.
 - **Requests**: pending requests, soonest first, with Call and WhatsApp
   buttons. **Confirm** blocks the time on the calendar; **Decline** removes
   the request. If a time clashes with something already booked, the page says
-  so and offers "Confirm anyway".
+  so and offers "Confirm anyway". Above them, **Ask for a review** lists the
+  website bookings from the last 7 days whose appointment is over and whose
+  client hasn't been asked yet. One tap opens WhatsApp with a message asking
+  for a Google review, with the link `ohmyglam.online/review`; the page then
+  marks that client as asked. Ask every client, whatever their visit was like:
+  Google doesn't allow asking only happy clients.
 - **Calendar**: everything booked in a month. Add a booking taken by phone, or
   time off (tick "Whole day" for a day off), and delete entries. Deleting a
   booking also deletes that client's details. Upcoming bookings have a
   **Remind on WhatsApp** button: it opens WhatsApp with a reminder already
   written to the client (name, service, day and time), asking them to confirm.
-  Send it the day before to cut no-shows. At the top, **Link your phone's
+  Send it the day before to cut no-shows. Once the appointment is over, the
+  same booking has **Ask for a review** instead, and says when the client was
+  asked. At the top, **Link your phone's
   calendar** connects it to OMG's own calendar, both ways (below). Times busy
   in her calendar show in the month as "Busy · From your own calendar".
 - **Reviews**: reviews left on the website before it sent new ones to Google
@@ -402,6 +409,29 @@ clients can book are rules, not content: they are in `public/js/catalog.js`.
 - Bodies are capped at 8 KB. Errors never reveal internals. Every response,
   pages included, carries the security headers listed in API.md.
 
+## Visitor stats
+
+The admin page's **Stats** tab shows the last 7, 30 or 90 days: visits,
+booking requests and the share of visits that sent one; how far visitors got
+(visited, saw the booking calendar, picked a time, sent a request); visits
+per day (per week over 90 days); where visits came from (Google, Instagram,
+Facebook, TikTok, WhatsApp and other links with no source, other search
+engines, other websites); the pages opened; and phone or computer.
+
+The Worker counts them itself (`src/stats.js`): a page opened from outside the
+site, or with no referrer, is a visit; moving between the site's own pages is
+a page view. The booking calendar reports the calendar seen and the time
+picked (`POST /api/stats/step`), and a saved request counts itself. Only
+totals per day are stored, for 400 days: no IP address, cookie, user agent or
+anything else about a visitor. Robots, link previews (WhatsApp, Facebook),
+pages fetched ahead of time and OMG's own visits from a signed-in device are
+left out.
+
+To see where a shared link brings visitors, add a tag to it:
+`ohmyglam.online/?utm_source=instagram` (also `facebook`, `tiktok`,
+`whatsapp`, `google`). Without one, a link opened from WhatsApp counts as
+"WhatsApp, saved or typed links", because WhatsApp sends no referrer.
+
 ## Personal data
 
 A daily job (03:00 in South Africa) deletes requests nobody confirmed, client
@@ -409,6 +439,9 @@ details 30 days after the appointment, calendar entries older than 180 days,
 and expired sessions and counters. The booking form tells clients their
 details are deleted within 30 days after the appointment. From OMG's own
 calendar the site keeps busy times only: no titles, places, notes or guests.
+The form also says the number may be used to ask afterwards how the
+appointment went (the admin page's **Ask for a review**). The visitor stats
+hold no personal data (see Visitor stats).
 
 ## Tests
 

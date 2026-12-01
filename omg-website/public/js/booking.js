@@ -147,6 +147,32 @@ function setUp(root) {
     showMonth(state.month);
   }
 
+  // ---- visitor stats ------------------------------------------------------------
+  // How far visitors get with booking, for the admin page's Stats tab: the
+  // calendar seen, then a time picked (a sent request counts itself). Each is
+  // reported once per page, and nothing about the visitor is sent.
+  const reported = new Set();
+  function reportStep(step) {
+    if (reported.has(step)) return;
+    reported.add(step);
+    // Both steps happen while the visitor is still on the page, so a plain
+    // request is enough. The reply is read to the end so the request counts as
+    // finished (an unread reply stays open, and keepalive never closes in test
+    // browsers).
+    fetch('/api/stats/step', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ step }),
+    }).then((res) => res.text()).catch(() => {});
+  }
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        seen.disconnect();
+        reportStep('calendar');
+      }
+    }, { threshold: 0.25 });
+    seen.observe(el.days);
+  }
+
   // Load only when the calendar is about to be seen.
   if ('IntersectionObserver' in window) {
     const watcher = new IntersectionObserver((entries) => {
@@ -336,6 +362,7 @@ function setUp(root) {
     renderTimes();
     renderForm();
     state.pulse = null;
+    reportStep('time');
     if (firstTime) unveil(el.form);
     reveal(el.form);
     // From the keyboard, carry on to the name field (the time buttons were redrawn).
