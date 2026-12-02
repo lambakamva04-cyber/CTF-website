@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subscription Sweep</title>
+<meta name="description" content="Finds the subscriptions in your Gmail, Google Pay and bank statements, and gets you to each cancel page in one tap.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+<script src="config.js"></script>
+<script src="detect.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Subscription Sweep</h1>
+      <p class="tag">Find what's charging you. Cancel what you don't use.</p>
+    </div>
+    <div class="account" id="account"></div>
+  </header>
+
+  <section class="panel setup" id="setup" hidden aria-labelledby="setupTitle">
+    <h2 id="setupTitle">One-time setup: connect Google</h2>
+    <p>Google requires every app that reads Gmail to have its own sign-in key. This takes about ten minutes, once.</p>
+    <ol class="steps">
+      <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> with your Google account and create a project called <strong>Subscription Sweep</strong>.</li>
+      <li>Open <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail API</a> and press <strong>Enable</strong>.</li>
+      <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> and press <strong>Get started</strong>. App name: Subscription Sweep. Audience: <strong>External</strong>. Use your own email for the contact fields.</li>
+      <li>Under <strong>Audience</strong>, add every Gmail address you want to scan as a <strong>test user</strong>.</li>
+      <li>Under <strong>Clients</strong>, create an <strong>OAuth client</strong> of type <strong>Web application</strong>. Under Authorised JavaScript origins add exactly:
+        <span class="copyline"><code id="originText"></code><button class="btn small" id="copyOrigin" type="button">Copy</button></span>
+      </li>
+      <li>Copy the <strong>Client ID</strong> it shows you (it ends in <code>.apps.googleusercontent.com</code>) and paste it here.</li>
+    </ol>
+    <form class="row" id="clientForm">
+      <label class="vh" for="clientId">Google Client ID</label>
+      <input id="clientId" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="1234567890-abc123.apps.googleusercontent.com">
+      <button class="btn primary" type="submit">Save</button>
+    </form>
+    <p class="hint" id="clientNote">The Client ID is not a password. It only says which app is asking. Google will warn that the app is unverified: that's expected for a private app. Press Continue.</p>
+  </section>
+
+  <section class="panel hero" id="welcome" hidden aria-labelledby="welcomeTitle">
+    <h2 id="welcomeTitle">See every subscription in one list</h2>
+    <p>Sign in with Google and Subscription Sweep reads the last year of receipts, invoices, renewal notices, trial warnings and failed payments in your Gmail. It works out what each one costs and how often it bills, and gets you to the cancel page in one tap.</p>
+    <div class="row">
+      <button class="btn primary big" id="signInBig" type="button">Sign in with Google</button>
+      <span class="hint">Read-only access. You can scan more than one Gmail account.</span>
+    </div>
+    <ul class="promises">
+      <li>Your emails are read in this browser and never sent to any server.</li>
+      <li>Nothing is stored except the list it builds, on this device.</li>
+      <li>It can't send email, delete anything, or cancel without you.</li>
+    </ul>
+  </section>
+
+  <section class="panel progress" id="progress" hidden aria-live="polite">
+    <div class="progress-text"><strong id="progressTitle">Searching your email</strong><span id="progressDetail"></span></div>
+    <div class="bar"><div class="fill" id="progressFill"></div></div>
+  </section>
+
+  <p class="alert" id="alert" role="alert" hidden></p>
+
+  <section class="summary" id="summary" hidden aria-label="Summary"></section>
+
+  <section class="list" id="attentionBox" hidden aria-labelledby="attTitle">
+    <h2 id="attTitle">Needs attention</h2>
+    <div id="attention"></div>
+  </section>
+
+  <section class="list" id="pinnedBox" hidden aria-labelledby="pinTitle">
+    <h2 id="pinTitle">Pinned</h2>
+    <div id="pinned"></div>
+  </section>
+
+  <section class="list" id="activeBox" hidden aria-labelledby="actTitle">
+    <h2 id="actTitle">Subscriptions</h2>
+    <div id="active"></div>
+  </section>
+
+  <details class="list fold" id="maybeBox" hidden>
+    <summary><h2>Possible subscriptions</h2><span class="count" id="maybeCount"></span></summary>
+    <p class="hint">One-off charges and senders with no clear billing cycle. Pin the ones that are real.</p>
+    <div id="maybe"></div>
+  </details>
+
+  <details class="list fold" id="doneBox" hidden>
+    <summary><h2>Cancelled, stopped and hidden</h2><span class="count" id="doneCount"></span></summary>
+    <div id="done"></div>
+  </details>
+
+  <section class="panel gpay" id="gpay" aria-labelledby="gpayTitle">
+    <h2 id="gpayTitle">Google Pay and bank statements</h2>
+    <p>Google has no way for apps to read your Google Pay history, so there are two routes:</p>
+    <div class="gpay-grid">
+      <div>
+        <h3>Check what Google bills you for</h3>
+        <p class="hint">Subscriptions paid through Google Pay or the Play Store are listed, and cancelled, on Google's own pages.</p>
+        <div class="row">
+          <a class="btn" href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener">Google Play subscriptions</a>
+          <a class="btn" href="https://myaccount.google.com/payments-and-subscriptions" target="_blank" rel="noopener">Payments and subscriptions</a>
+        </div>
+      </div>
+      <div>
+        <h3>Import transactions</h3>
+        <p class="hint">Upload a CSV from your bank, or your Google Pay history from <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a> (deselect all, tick Google Pay, export, then upload the transactions CSV inside). Debit orders and card charges that never send an email show up this way. The file is read on this device only.</p>
+        <label class="btn filebtn"><input type="file" id="csvInput" class="vh" accept=".csv,text/csv" multiple>Import CSV</label>
+        <ul class="imports" id="imports"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Subscription Sweep is a private tool. It asks Google for read-only Gmail access, reads your mail inside this browser, and keeps its list on this device. Sign out revokes the access.</p>
+    <p class="row"><button class="linkbtn" id="forget" type="button">Delete everything stored on this device</button><button class="linkbtn" id="changeClient" type="button">Change Google Client ID</button></p>
+  </footer>
+</div>
+</body>
+</html>

@@ -25,7 +25,7 @@ on:
       target:
         description: What to deploy
         type: choice
-        options: [all, marketing-site, platform, demo, lexi-desk]
+        options: [all, marketing-site, platform, demo, lexi-desk, subscriptions]
         default: all
 
 permissions:
@@ -40,6 +40,7 @@ jobs:
       platform: ${{ steps.decide.outputs.platform }}
       demo: ${{ steps.decide.outputs.demo }}
       lexi: ${{ steps.decide.outputs.lexi }}
+      subs: ${{ steps.decide.outputs.subs }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -72,6 +73,7 @@ jobs:
           decide platform platform app
           decide demo demo demo ':(exclude)demo/heartbeat'
           decide lexi lexi-desk tools/lexi-desk tools/lexi-android
+          decide subs subscriptions tools/subscriptions
 
   marketing-site:
     name: Marketing site (www.cutthroughfaster.com)
@@ -264,3 +266,55 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
+
+  subscriptions:
+    name: Subscription Sweep (subscriptions on workers.dev)
+    needs: changes
+    if: needs.changes.outputs.subs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-subscriptions
+      cancel-in-progress: false
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Detection tests
+        run: node --test tools/subscriptions/test/*.test.js
+
+      # Wrangler 4 serves public/_headers (the page's security headers).
+      - name: Deploy
+        run: npx --yes wrangler@4.131.1 deploy --config tools/subscriptions/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      # The page holds a Gmail access token, so a deploy without its CSP fails.
+      - name: Check the security headers are live
+        run: |
+          for i in 1 2 3 4 5 6; do
+            headers=$(curl -sSI https://subscriptions.cutthroughfaster.workers.dev/ || true)
+            if echo "$headers" | grep -qi "^content-security-policy: default-src 'none'"; then
+              echo "$headers" | grep -iE '^(HTTP|content-security-policy|x-frame-options|referrer-policy)'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live page is missing its Content-Security-Policy header."
+          echo "$headers"
+          exit 1

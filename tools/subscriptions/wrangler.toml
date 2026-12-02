@@ -1,0 +1,15 @@
+# Subscription Sweep: a personal tool that finds subscriptions in Gmail, Google Pay
+# exports and bank statements. Kept apart from the CTF sites: its own Worker on
+# the account's workers.dev address, no custom domain.
+#
+#   npx wrangler@4 deploy --config tools/subscriptions/wrangler.toml
+#
+# Static files only. public/_headers sets the security headers (a strict CSP:
+# the page may only talk to Google sign-in and the Gmail API).
+name = "subscriptions"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
