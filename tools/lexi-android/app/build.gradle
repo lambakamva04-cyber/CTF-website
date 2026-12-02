@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+// CI passes its run number so every build installs over the last one.
+def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'com.lexidesk.control'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.lexidesk.control'
+        minSdk 26
+        targetSdk 34
+        versionCode build
+        versionName "0.1.${build}"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Sideloaded personal app: signed with the build machine's debug key.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

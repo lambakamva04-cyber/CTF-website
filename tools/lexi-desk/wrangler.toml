@@ -1,0 +1,15 @@
+# Lexi Control Desk: a personal tool for Volkano Lexi headphones, kept apart
+# from the CTF sites. Its own Worker, on the account's workers.dev address,
+# with no custom domain.
+#
+#   npx wrangler deploy --config tools/lexi-desk/wrangler.toml
+#
+# It is served over https because Web Bluetooth only runs on secure pages.
+name = "lexi-desk"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+
+# Static page: no entrypoint, assets served straight from the edge.
+[assets]
+directory = "./public"

@@ -1,7 +1,7 @@
 name: Deploy
 
 # Publishes to Cloudflare once a change is merged to main, so nobody has to
-# run `npm run deploy` from a terminal. Each of the three deploys only when
+# run `npm run deploy` from a terminal. Each one deploys only when
 # its own folder changed. To redeploy without a change, open the Actions tab,
 # pick Deploy, press Run workflow and choose one or all.
 #
@@ -25,7 +25,7 @@ on:
       target:
         description: What to deploy
         type: choice
-        options: [all, marketing-site, platform, demo]
+        options: [all, marketing-site, platform, demo, lexi-desk, subscriptions]
         default: all
 
 permissions:
@@ -39,6 +39,8 @@ jobs:
       marketing: ${{ steps.decide.outputs.marketing }}
       platform: ${{ steps.decide.outputs.platform }}
       demo: ${{ steps.decide.outputs.demo }}
+      lexi: ${{ steps.decide.outputs.lexi }}
+      subs: ${{ steps.decide.outputs.subs }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -70,6 +72,8 @@ jobs:
           decide marketing marketing-site ctf-website
           decide platform platform app
           decide demo demo demo ':(exclude)demo/heartbeat'
+          decide lexi lexi-desk tools/lexi-desk tools/lexi-android
+          decide subs subscriptions tools/subscriptions
 
   marketing-site:
     name: Marketing site (www.cutthroughfaster.com)
@@ -208,3 +212,109 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_TELEMETRY_DISABLED: '1'
           WRANGLER_SEND_METRICS: 'false'
+
+  lexi-desk:
+    name: Lexi Control Desk (lexi-desk on workers.dev)
+    needs: changes
+    if: needs.changes.outputs.lexi == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-lexi-desk
+      cancel-in-progress: false
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - run: npm install --no-audit --no-fund
+
+      # The Android app. GitHub's runners ship the Android SDK, so only Java and
+      # Gradle are set up here. The APK is published beside the page.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the Android app
+        working-directory: tools/lexi-android
+        run: gradle --no-daemon assembleRelease
+
+      - name: Put the app beside the page
+        run: cp tools/lexi-android/app/build/outputs/apk/release/app-release.apk tools/lexi-desk/public/lexi-control.apk
+
+      # Static files only, so a deploy is just an upload of tools/lexi-desk/public.
+      - name: Deploy
+        run: npx wrangler deploy --config tools/lexi-desk/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+
+  subscriptions:
+    name: Subscription Sweep (subscriptions on workers.dev)
+    needs: changes
+    if: needs.changes.outputs.subs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-subscriptions
+      cancel-in-progress: false
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Detection tests
+        run: node --test tools/subscriptions/test/*.test.js
+
+      # Wrangler 4 serves public/_headers (the page's security headers).
+      - name: Deploy
+        run: npx --yes wrangler@4.131.1 deploy --config tools/subscriptions/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+
+      # The page holds a Gmail access token, so a deploy without its CSP fails.
+      - name: Check the security headers are live
+        run: |
+          for i in 1 2 3 4 5 6; do
+            headers=$(curl -sSI https://subscriptions.cutthroughfaster.workers.dev/ || true)
+            if echo "$headers" | grep -qi "^content-security-policy: default-src 'none'"; then
+              echo "$headers" | grep -iE '^(HTTP|content-security-policy|x-frame-options|referrer-policy)'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live page is missing its Content-Security-Policy header."
+          echo "$headers"
+          exit 1

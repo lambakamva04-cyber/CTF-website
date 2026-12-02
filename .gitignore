@@ -11,3 +11,8 @@ infra/n8n/backups/
 
 *.log
 .DS_Store
+
+# Lexi Control: Android build output, and the APK CI copies beside the page.
+tools/lexi-android/.gradle/
+tools/lexi-android/**/build/
+tools/lexi-desk/public/lexi-control.apk
