@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lexi Control Desk</title>
+<meta name="description" content="Unofficial equaliser, button tester and Bluetooth bench for Volkano Lexi headphones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a mixing-desk column. Status strip, then the EQ desk as the main instrument,
+   then player, buttons, tests and the Bluetooth bench in a wrapping two-column grid. */
+:root {
+  --bg: #E8ECF0;
+  --panel: #FAFBFC;
+  --screen: #F0F3F6;
+  --ink: #131B23;
+  --muted: #55626E;
+  --line: #CCD4DD;
+  --accent: #B45309;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(180, 83, 9, 0.12);
+  --spec: #BCC7D2;
+  --good: #17794A;
+  --bad: #B42318;
+  --font-ui: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1116; --panel: #141B22; --screen: #0F151B; --ink: #E2E8EE; --muted: #8F9CA9;
+    --line: #26303A; --accent: #F59E0B; --accent-ink: #1A1205; --accent-soft: rgba(245, 158, 11, 0.14);
+    --spec: #2A3744; --good: #4ADE80; --bad: #F87171; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1116; --panel: #141B22; --screen: #0F151B; --ink: #E2E8EE; --muted: #8F9CA9;
+  --line: #26303A; --accent: #F59E0B; --accent-ink: #1A1205; --accent-soft: rgba(245, 158, 11, 0.14);
+  --spec: #2A3744; --good: #4ADE80; --bad: #F87171; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--font-ui);
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.wrap {
+  max-width: 1100px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.mono, code, output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+code { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+p { margin: 0; }
+.hint { color: var(--muted); font-size: 13px; }
+.muted { color: var(--muted); }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+h1 {
+  margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.2rem); line-height: 1.05;
+  font-weight: 760; font-stretch: 82%; letter-spacing: -0.01em; text-wrap: balance;
+}
+.sub { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+  font: 500 12.5px/1.2 var(--font-mono); white-space: nowrap; max-width: 100%;
+}
+.chip > span { overflow: hidden; text-overflow: ellipsis; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.chip[data-state="on"] .dot { background: var(--good); }
+.chip[data-state="busy"] .dot { background: var(--accent); }
+
+/* Panels */
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
+}
+h2 {
+  margin: 0; font-size: 12px; font-weight: 700; font-stretch: 90%;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+}
+h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Controls */
+.btn {
+  font: 600 14px/1.2 var(--font-ui); padding: 9px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+.btn.small { padding: 4px 10px; font-size: 12.5px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+:is(.btn, button, input, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="range"] { accent-color: var(--accent); }
+
+.switch { position: relative; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-size: 14px; user-select: none; }
+.switch input { position: absolute; left: 0; top: 50%; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.switch .track {
+  width: 36px; height: 20px; border-radius: 999px; background: var(--line); position: relative; flex: none;
+  transition: background 0.15s;
+}
+.switch .track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--panel); transition: transform 0.15s;
+}
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Desk */
+.desk { padding: 20px; gap: 16px; }
+.desk-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.desk-head h2 { margin-right: auto; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets .btn { padding: 6px 12px; font-size: 13px; border-radius: 999px; }
+.presets .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.screen { background: var(--screen); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.screen canvas { display: block; width: 100%; height: 210px; }
+.desk.bypassed .screen { opacity: 0.6; }
+
+.faders { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.band { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.fval { font-size: 12px; color: var(--ink); }
+.flabel { font-size: 12.5px; font-weight: 650; font-stretch: 78%; color: var(--muted); }
+input.fader {
+  writing-mode: vertical-lr; direction: rtl;
+  width: 28px; height: 150px; margin: 0; cursor: ns-resize;
+}
+.trims { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 20px; align-items: center; }
+.trim { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; min-width: 0; }
+.trim > label { font-weight: 600; font-size: 14px; }
+.trim output { font-size: 12.5px; min-width: 6.5ch; text-align: right; }
+.trim input[type="range"] { width: 100%; min-width: 0; }
+.trim-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Grid of modules */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 16px; align-items: start; }
+
+/* Player */
+.transport { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.icon {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.icon svg { width: 18px; height: 18px; fill: currentColor; }
+.icon.play { width: 50px; height: 50px; background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.icon.play svg { width: 22px; height: 22px; }
+.now { min-width: 0; margin-left: 6px; }
+.now-title { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-time { font-size: 12.5px; color: var(--muted); }
+#seek { width: 100%; }
+.tracks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.tracks li { border-bottom: 1px solid var(--line); }
+.trk {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: baseline;
+  padding: 9px 4px; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.trk:hover { background: var(--accent-soft); }
+.trk .idx { font-size: 12px; color: var(--muted); }
+.trk .tname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trk .tsub { font-size: 12.5px; color: var(--muted); }
+.trk[aria-current="true"] .tname { font-weight: 700; }
+.trk[aria-current="true"] .idx { color: var(--accent); }
+.filebtn { position: relative; }
+.filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Buttons module */
+.lastpress {
+  font-size: 22px; font-weight: 700; font-stretch: 85%; padding: 12px 14px; border-radius: 8px;
+  background: var(--screen); border: 1px solid var(--line); min-height: 3.1em;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.lastpress small { font: 500 12.5px var(--font-mono); color: var(--muted); }
+.lastpress.flash { border-color: var(--accent); }
+.log { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.log li { display: grid; grid-template-columns: 9ch 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+.log time { color: var(--muted); font: 12.5px var(--font-mono); }
+.log .eff { color: var(--muted); }
+
+/* Tests */
+.warn { font-weight: 600; color: var(--bad); }
+.lr .btn { flex: 1 1 0; min-width: 80px; }
+.sweep { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hz { font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+
+/* Bench */
+.note { font-size: 13.5px; }
+.note.bad { color: var(--bad); }
+.verdict { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--screen); }
+.verdict strong { display: block; margin-bottom: 2px; }
+.verdict[data-tone="good"] strong { color: var(--good); }
+.verdict[data-tone="warn"] strong { color: var(--bad); }
+.vol { display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center; }
+.vol label { font-weight: 600; }
+.vol input { width: 100%; min-width: 0; }
+.services { display: flex; flex-direction: column; gap: 4px; }
+.empty { color: var(--muted); font-size: 13.5px; padding: 10px 0; }
+.svc { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; }
+.svc-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.svc-name { font-weight: 700; }
+.pill {
+  font: 500 11px var(--font-mono); padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+}
+.svc[data-kind="vendor"] .pill, .svc[data-kind="private"] .pill, .svc[data-kind="company"] .pill { border-color: var(--accent); color: var(--accent); }
+.chars { list-style: none; margin: 6px 0 0; padding: 0 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.chars li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.cname { font-size: 14px; }
+.props { font-size: 12px; color: var(--muted); }
+.val { font-size: 12.5px; overflow-wrap: anywhere; }
+.val.flash { color: var(--accent); }
+.raw summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
+.raw pre {
+  margin: 8px 0 0; padding: 12px; max-height: 320px; overflow: auto; font-size: 12px;
+  background: var(--screen); border: 1px solid var(--line); border-radius: 8px; white-space: pre;
+}
+
+/* Scope */
+.scope { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 32px; }
+.cols ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; max-width: 62ch; }
+.cols p { margin-top: 8px; color: var(--muted); font-size: 13.5px; max-width: 62ch; }
+.legal { color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 520px) {
+  .desk { padding: 14px; }
+  .panel { padding: 14px; }
+  .screen canvas { height: 170px; }
+  input.fader { height: 124px; width: 24px; }
+  .fval { font-size: 11px; }
+  .flabel { font-size: 11.5px; }
+  .vol { grid-template-columns: auto 1fr auto; }
+  .vol .btn { grid-column: 1 / -1; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch .track, .switch .track::after { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Lexi Control Desk</h1>
+    <p class="sub">Unofficial controls for Volkano Lexi headphones. Not made by or affiliated with Volkano.</p>
+  </div>
+  <div class="status" aria-live="polite">
+    <span class="chip" id="chipConn" data-state="off"><i class="dot"></i><span>Not connected</span></span>
+    <span class="chip" id="chipBatt"><span>Battery —</span></span>
+    <span class="chip" id="chipModel" hidden><span></span></span>
+  </div>
+</header>
+
+<section class="panel desk" aria-labelledby="eqTitle">
+  <div class="desk-head">
+    <h2 id="eqTitle">Equaliser</h2>
+    <div class="presets" id="presets" role="group" aria-label="EQ presets"></div>
+    <label class="switch"><input type="checkbox" id="eqOn" checked><span class="track" aria-hidden="true"></span><span>EQ on</span></label>
+  </div>
+  <div class="screen"><canvas id="curve" role="img" aria-label="Frequency response of the current EQ, with the live spectrum behind it"></canvas></div>
+  <div class="faders" id="faders"></div>
+  <div class="trims">
+    <div class="trim"><label for="pre">Preamp</label><input type="range" id="pre" min="-12" max="0" step="0.5" value="0"><output id="preOut" for="pre">0 dB</output></div>
+    <div class="trim"><label for="bal">Balance</label><input type="range" id="bal" min="-1" max="1" step="0.05" value="0"><output id="balOut" for="bal">Centre</output></div>
+    <div class="trim-row">
+      <label class="switch"><input type="checkbox" id="limiter" checked><span class="track" aria-hidden="true"></span><span>Limiter</span></label>
+      <button class="btn small" id="saveMine" type="button">Save as my preset</button>
+      <button class="btn small" id="resetEq" type="button">Reset</button>
+    </div>
+  </div>
+  <p class="hint">Double-click a fader to zero it. The EQ shapes everything played in the player below. Boosting a band can clip, so each preset lowers the preamp to match and the limiter catches the rest.</p>
+</section>
+
+<div class="grid">
+
+  <section class="panel" aria-labelledby="plTitle">
+    <h2 id="plTitle">Player</h2>
+    <div class="transport">
+      <button class="icon" id="prevBtn" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="icon play" id="playBtn" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playPath" d="M7 4v16l13-8z"/></svg></button>
+      <button class="icon" id="nextBtn" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <div class="now">
+        <div class="now-title" id="nowTitle">Preparing demo loop…</div>
+        <div class="now-time" id="nowTime"><span class="mono">0:00 / 0:00</span></div>
+      </div>
+    </div>
+    <input type="range" id="seek" min="0" max="0" step="0.1" value="0" aria-label="Position in track">
+    <ol class="tracks" id="tracks"></ol>
+    <div class="row">
+      <label class="btn filebtn"><input type="file" id="files" class="vh" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus" multiple>Add music files</label>
+      <span class="hint" id="playerNote">Your files stay on this device.</span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="btTitle">
+    <h2 id="btTitle">Headphone buttons</h2>
+    <p>Start the player, then press the buttons on the Lexi. Every press the browser receives shows up here, so you can see what a single, double and triple press does.</p>
+    <div class="lastpress" id="lastPress" aria-live="polite"><span>No presses yet</span></div>
+    <label class="switch"><input type="checkbox" id="btnPresets"><span class="track" aria-hidden="true"></span><span>Track buttons switch EQ presets</span></label>
+    <ul class="log" id="btnLog"></ul>
+    <p class="hint">Volume and ANC buttons act inside the headphones and never reach the browser. Keyboard media keys show up here too.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="tsTitle">
+    <h2 id="tsTitle">Channel and range tests</h2>
+    <p class="warn">Turn the volume down before you start.</p>
+    <div class="row lr">
+      <button class="btn" type="button" data-pan="-1">Left</button>
+      <button class="btn" type="button" data-pan="0">Both</button>
+      <button class="btn" type="button" data-pan="1">Right</button>
+    </div>
+    <div class="sweep">
+      <button class="btn primary" id="sweepBtn" type="button">Run sweep, 20 Hz to 20 kHz</button>
+      <output class="hz" id="sweepHz" aria-live="off">— Hz</output>
+    </div>
+    <p class="hint">Each side plays three bursts of pink noise, which checks the channels and the seal around your ears. The 20-second sweep shows how deep the bass reaches. Where the top end disappears is usually the limit of your hearing, not the headphones.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="bnTitle">
+    <h2 id="bnTitle">Bluetooth bench</h2>
+    <p>Reads what the headphones share over Bluetooth Low Energy: battery, model, firmware, and any private control channel a companion app would use.</p>
+    <div class="row">
+      <button class="btn primary" id="connectBtn" type="button">Connect headphones</button>
+      <button class="btn" id="disconnectBtn" type="button" hidden>Disconnect</button>
+      <label class="switch"><input type="checkbox" id="showAll" checked><span class="track" aria-hidden="true"></span><span>Show every nearby device</span></label>
+    </div>
+    <p class="note" id="bleNote"></p>
+    <div class="verdict" id="verdict" hidden></div>
+    <div class="vol" id="volCtl" hidden>
+      <label for="hwVol">Headphone volume</label>
+      <input type="range" id="hwVol" min="0" max="255" step="1" value="0">
+      <output id="hwVolOut" for="hwVol">—</output>
+      <button class="btn small" id="hwMute" type="button" aria-pressed="false">Mute</button>
+    </div>
+    <div class="services" id="services"><p class="empty">Services and readings appear here after you connect.</p></div>
+    <div class="row">
+      <button class="btn" id="copyReport" type="button" disabled>Copy device report</button>
+      <span class="hint" id="copyNote"></span>
+    </div>
+    <details class="raw" id="rawBox"><summary>Raw report</summary><pre id="reportOut">Connect first.</pre></details>
+  </section>
+
+</div>
+
+<section class="scope" aria-labelledby="scTitle">
+  <h2 id="scTitle">What this desk controls</h2>
+  <div class="cols">
+    <div>
+      <h3>Works now</h3>
+      <ul>
+        <li>10-band EQ, preamp, balance and limiter on anything you play here</li>
+        <li>Headphone button tester, with an option to switch EQ presets from the track buttons</li>
+        <li>Left, right and frequency-sweep tests</li>
+        <li>Battery, model and firmware, if the headphones share them over Bluetooth LE</li>
+        <li>Headphone volume, if the headphones support LE Audio volume control</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Needs Volkano's private protocol</h3>
+      <ul>
+        <li>See which phones are connected and drop one</li>
+        <li>ANC on, off and transparency</li>
+        <li>Mic settings</li>
+        <li>EQ stored in the headphones, so it applies to Spotify, YouTube and calls</li>
+      </ul>
+      <p>Connect on the Bluetooth bench and copy the device report. If it shows a private control channel, its commands can be decoded and added here.</p>
+    </div>
+  </div>
+  <p class="legal">Volkano and Lexi are names of their owner, used here only to say which headphones this page is for.</p>
+</section>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const fmtDb = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + (Math.abs(v) % 1 ? Math.abs(v).toFixed(1) : String(Math.abs(v)));
+const fmtBal = (b) => Math.abs(b) < 0.001 ? 'Centre' : (b < 0 ? 'Left ' : 'Right ') + Math.round(Math.abs(b) * 100) + '%';
+const fmtTime = (s) => { if (!isFinite(s) || s < 0) s = 0; const m = Math.floor(s / 60); return m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const fmtHz = (f) => f < 1000 ? Math.round(f) + ' Hz' : (f / 1000).toFixed(f < 10000 ? 2 : 1) + ' kHz';
+const fmtSize = (b) => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' kB';
+const clockNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/* ---------- EQ model ---------- */
+const BANDS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+const LABELS = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+const PRESETS = {
+  flat:   { name: 'Flat',       g: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],        pre: 0 },
+  bass:   { name: 'Bass boost', g: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0],        pre: -6 },
+  warm:   { name: 'Warm',       g: [3, 3, 2, 1, 0, -1, -1, -2, -2, -3],   pre: -3 },
+  vocal:  { name: 'Vocal',      g: [-3, -2, -1, 0, 2, 3, 3, 2, 0, -1],    pre: -3 },
+  bright: { name: 'Bright',     g: [0, 0, 0, 0, 0, 1, 2, 3, 4, 4],        pre: -4 },
+};
+
+const KEY = 'lexi-desk-v1';
+const stored = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+const state = {
+  gains: Array(10).fill(0), pre: 0, bal: 0, limiter: true, bypass: false,
+  preset: 'flat', mine: null, btnPresets: false,
+};
+if (Array.isArray(stored.gains) && stored.gains.length === 10 && stored.gains.every((v) => typeof v === 'number')) state.gains = stored.gains.map((v) => Math.max(-12, Math.min(12, v)));
+if (typeof stored.pre === 'number') state.pre = Math.max(-12, Math.min(0, stored.pre));
+if (typeof stored.bal === 'number') state.bal = Math.max(-1, Math.min(1, stored.bal));
+if (typeof stored.limiter === 'boolean') state.limiter = stored.limiter;
+if (typeof stored.btnPresets === 'boolean') state.btnPresets = stored.btnPresets;
+if (stored.mine && Array.isArray(stored.mine.g) && stored.mine.g.length === 10) state.mine = { g: stored.mine.g, pre: +stored.mine.pre || 0 };
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ gains: state.gains, pre: state.pre, bal: state.bal, limiter: state.limiter, mine: state.mine, btnPresets: state.btnPresets }));
+  } catch { /* storage off: settings last for this visit only */ }
+}
+function matchPreset() {
+  const same = (p) => p && p.pre === state.pre && p.g.every((v, i) => v === state.gains[i]);
+  for (const k of Object.keys(PRESETS)) if (same(PRESETS[k])) return k;
+  if (same(state.mine)) return 'mine';
+  return 'custom';
+}
+state.preset = matchPreset();
+
+const AC = window.AudioContext || window.webkitAudioContext;
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+const shapeFilter = (f, i) => { f.type = 'peaking'; f.frequency.value = BANDS[i]; f.Q.value = 1.41; };
+
+// A silent offline context computes the response curve before any sound is allowed.
+let anaFilters = [];
+try { const oc = new OAC(1, 128, 48000); anaFilters = BANDS.map((_, i) => { const f = oc.createBiquadFilter(); shapeFilter(f, i); return f; }); } catch { /* no Web Audio */ }
+
+const NP = 240;
+const freqs = new Float32Array(NP);
+for (let i = 0; i < NP; i++) freqs[i] = 20 * Math.pow(1000, i / (NP - 1));
+const magBuf = new Float32Array(NP), phBuf = new Float32Array(NP);
+function responseDb() {
+  const out = new Float32Array(NP);
+  if (state.bypass || !anaFilters.length) return out;
+  for (const f of anaFilters) {
+    f.getFrequencyResponse(freqs, magBuf, phBuf);
+    for (let i = 0; i < NP; i++) out[i] += 20 * Math.log10(Math.max(1e-6, magBuf[i]));
+  }
+  for (let i = 0; i < NP; i++) out[i] += state.pre;
+  return out;
+}
+
+/* ---------- live audio graph ---------- */
+const audio = new Audio();
+audio.preload = 'auto';
+let ctx = null, nodes = null;
+function ensureAudio() {
+  if (ctx) return ctx;
+  ctx = new AC({ latencyHint: 'playback' });
+  const src = ctx.createMediaElementSource(audio);
+  const pre = ctx.createGain();
+  const filters = BANDS.map((_, i) => { const f = ctx.createBiquadFilter(); shapeFilter(f, i); return f; });
+  const pan = ctx.createStereoPanner();
+  const lim = ctx.createDynamicsCompressor();
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 4096; analyser.smoothingTimeConstant = 0.82;
+  const testBus = ctx.createGain(); testBus.gain.value = 0.25;
+  src.connect(pre);
+  let last = pre;
+  for (const f of filters) { last.connect(f); last = f; }
+  last.connect(pan); pan.connect(lim); lim.connect(analyser);
+  testBus.connect(analyser);
+  analyser.connect(ctx.destination);
+  nodes = { pre, filters, pan, lim, analyser, testBus };
+  applyEq();
+  return ctx;
+}
+const dbToGain = (db) => Math.pow(10, db / 20);
+function applyEq() {
+  anaFilters.forEach((f, i) => { f.gain.value = state.gains[i]; });
+  if (!nodes) return;
+  const t = ctx.currentTime;
+  nodes.filters.forEach((f, i) => f.gain.setTargetAtTime(state.bypass ? 0 : state.gains[i], t, 0.015));
+  nodes.pre.gain.setTargetAtTime(state.bypass ? 1 : dbToGain(state.pre), t, 0.015);
+  nodes.pan.pan.setTargetAtTime(state.bal, t, 0.015);
+  const L = nodes.lim;
+  if (state.limiter) { L.threshold.value = -3; L.knee.value = 0; L.ratio.value = 20; L.attack.value = 0.002; L.release.value = 0.12; }
+  else { L.threshold.value = 0; L.knee.value = 0; L.ratio.value = 1; }
+}
+
+/* ---------- EQ UI ---------- */
+const faderEls = BANDS.map((f, i) => {
+  const out = h('output', { class: 'fval', id: 'bandOut' + i, for: 'band' + i }, '0');
+  const input = h('input', { type: 'range', class: 'fader', id: 'band' + i, min: -12, max: 12, step: 0.5, value: 0, 'aria-label': LABELS[i] + ' hertz band' });
+  input.addEventListener('input', () => { state.gains[i] = +input.value; changed(); });
+  input.addEventListener('dblclick', () => { state.gains[i] = 0; changed(); });
+  $('#faders').append(h('div', { class: 'band' }, out, input, h('label', { class: 'flabel', for: 'band' + i }, LABELS[i])));
+  return { input, out };
+});
+function changed() { state.preset = matchPreset(); syncUI(); applyEq(); draw(); save(); }
+function presetKeys() { return [...Object.keys(PRESETS), ...(state.mine ? ['mine'] : [])]; }
+function applyPreset(key) {
+  const p = key === 'mine' ? state.mine : PRESETS[key];
+  if (!p) return;
+  state.gains = [...p.g]; state.pre = p.pre;
+  changed();
+}
+function presetName(key) { return key === 'mine' ? 'My preset' : key === 'custom' ? 'Custom' : PRESETS[key].name; }
+function renderPresets() {
+  $('#presets').replaceChildren(...presetKeys().map((k) =>
+    h('button', { type: 'button', class: 'btn', 'aria-pressed': String(state.preset === k), onclick: () => applyPreset(k) }, presetName(k))));
+}
+function syncUI() {
+  faderEls.forEach(({ input, out }, i) => {
+    input.value = state.gains[i];
+    out.textContent = fmtDb(state.gains[i]);
+    input.setAttribute('aria-valuetext', fmtDb(state.gains[i]) + ' decibels');
+  });
+  $('#pre').value = state.pre; $('#preOut').textContent = fmtDb(state.pre) + ' dB';
+  $('#bal').value = state.bal; $('#balOut').textContent = fmtBal(state.bal);
+  $('#limiter').checked = state.limiter;
+  $('#eqOn').checked = !state.bypass;
+  $('#btnPresets').checked = state.btnPresets;
+  document.querySelector('.desk').classList.toggle('bypassed', state.bypass);
+  renderPresets();
+}
+$('#pre').addEventListener('input', (e) => { state.pre = +e.target.value; changed(); });
+$('#bal').addEventListener('input', (e) => { state.bal = +e.target.value; changed(); });
+$('#bal').addEventListener('dblclick', () => { state.bal = 0; changed(); });
+$('#limiter').addEventListener('change', (e) => { state.limiter = e.target.checked; changed(); });
+$('#eqOn').addEventListener('change', (e) => { state.bypass = !e.target.checked; syncUI(); applyEq(); draw(); });
+$('#saveMine').addEventListener('click', () => { state.mine = { g: [...state.gains], pre: state.pre }; changed(); });
+$('#resetEq').addEventListener('click', () => { state.bal = 0; applyPreset('flat'); });
+
+/* ---------- response curve + spectrum ---------- */
+const cv = $('#curve');
+const g2 = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1, specBuf = null, raf = 0;
+const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
+const DBR = 15;
+function sizeCanvas() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect();
+  W = r.width; H = r.height;
+  cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+  draw();
+}
+function draw() {
+  if (!W || !H) return;
+  const c = g2;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  const padL = 34, padR = 16, padT = 10, padB = 22;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const xOf = (f) => padL + (Math.log(f / 20) / Math.log(1000)) * iw;
+  const yOf = (db) => padT + (1 - (db + DBR) / (2 * DBR)) * ih;
+  const col = { line: tok('--line'), muted: tok('--muted'), accent: tok('--accent'), soft: tok('--accent-soft'), spec: tok('--spec') };
+
+  // live spectrum, behind everything
+  if (nodes && (playing || testRunning)) {
+    const a = nodes.analyser, n = a.frequencyBinCount;
+    if (!specBuf || specBuf.length !== n) specBuf = new Uint8Array(n);
+    a.getByteFrequencyData(specBuf);
+    const ny = ctx.sampleRate / 2;
+    c.beginPath(); c.moveTo(padL, padT + ih);
+    for (let x = 0; x <= iw; x += 2) {
+      const f = 20 * Math.pow(1000, x / iw);
+      const v = specBuf[Math.min(n - 1, Math.round((f / ny) * n))] / 255;
+      c.lineTo(padL + x, padT + ih - v * ih * 0.92);
+    }
+    c.lineTo(padL + iw, padT + ih); c.closePath();
+    c.fillStyle = col.spec; c.fill();
+  }
+
+  // grid
+  c.lineWidth = 1; c.strokeStyle = col.line; c.fillStyle = col.muted;
+  c.font = '11px ' + MONO; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (const db of [-12, -6, 0, 6, 12]) {
+    const y = Math.round(yOf(db)) + 0.5;
+    c.beginPath(); c.moveTo(padL, y); c.lineTo(padL + iw, y); c.stroke();
+    c.fillText(fmtDb(db), padL - 7, y);
+  }
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  BANDS.forEach((f, i) => {
+    const x = Math.round(xOf(f)) + 0.5;
+    c.beginPath(); c.moveTo(x, padT); c.lineTo(x, padT + ih); c.stroke();
+    c.fillText(LABELS[i], x, padT + ih + 6);
+  });
+
+  // EQ curve
+  const r = responseDb();
+  const pts = [];
+  for (let i = 0; i < NP; i++) pts.push([xOf(freqs[i]), yOf(Math.max(-DBR, Math.min(DBR, r[i])))]);
+  c.beginPath();
+  pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.lineTo(pts[NP - 1][0], yOf(0)); c.lineTo(pts[0][0], yOf(0)); c.closePath();
+  c.fillStyle = col.soft; c.fill();
+  c.beginPath();
+  pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.strokeStyle = state.bypass ? col.muted : col.accent; c.lineWidth = 2.25;
+  c.setLineDash(state.bypass ? [5, 5] : []); c.stroke(); c.setLineDash([]);
+
+  // band markers, placed on the summed curve at each band's centre
+  if (!state.bypass) {
+    c.fillStyle = col.accent;
+    BANDS.forEach((f) => {
+      const k = Math.round((Math.log(f / 20) / Math.log(1000)) * (NP - 1));
+      c.beginPath(); c.arc(pts[k][0], pts[k][1], 3.5, 0, Math.PI * 2); c.fill();
+    });
+  }
+}
+function tick() { draw(); raf = (playing || testRunning) ? requestAnimationFrame(tick) : 0; }
+function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+new ResizeObserver(sizeCanvas).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+document.fonts?.ready.then(draw);
+
+/* ---------- player ---------- */
+const tracks = [];
+let cur = -1, playing = false;
+const PLAY_D = 'M7 4v16l13-8z', PAUSE_D = 'M6 4h4v16H6zM14 4h4v16h-4z';
+const playerNote = (msg) => { $('#playerNote').textContent = msg; };
+
+function renderTracks() {
+  $('#tracks').replaceChildren(...tracks.map((t, i) => h('li', null,
+    h('button', { type: 'button', class: 'trk', 'aria-current': i === cur ? 'true' : null, onclick: () => select(i, true) },
+      h('span', { class: 'idx mono' }, String(i + 1).padStart(2, '0')),
+      h('span', { class: 'tname' }, t.name),
+      h('span', { class: 'tsub' }, t.sub)))));
+}
+function updateNow() {
+  $('#nowTitle').textContent = tracks[cur] ? tracks[cur].name : 'No track loaded';
+  $('#nowTime').firstElementChild.textContent = fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+}
+function select(i, autoplay) {
+  if (!tracks[i]) return;
+  cur = i;
+  audio.src = tracks[i].url;
+  audio.loop = tracks.length === 1;
+  renderTracks(); updateNow(); updateMeta();
+  if (autoplay) play();
+}
+async function play() {
+  if (!tracks.length) return playerNote('Add a music file first.');
+  if (cur < 0 || !audio.src) select(cur < 0 ? 0 : cur, false);
+  stopSweep();
+  try {
+    ensureAudio();
+    await ctx.resume();
+    await audio.play();
+  } catch (e) {
+    playerNote('Playback failed: ' + (e && e.message ? e.message : 'unknown error') + '.');
+  }
+}
+function pause() { audio.pause(); }
+function step(d) {
+  if (!tracks.length) return;
+  const wasPlaying = playing;
+  select((cur + d + tracks.length) % tracks.length, wasPlaying);
+}
+$('#playBtn').addEventListener('click', () => (playing ? pause() : play()));
+$('#prevBtn').addEventListener('click', () => step(-1));
+$('#nextBtn').addEventListener('click', () => step(1));
+$('#seek').addEventListener('input', (e) => { if (isFinite(audio.duration)) audio.currentTime = +e.target.value; });
+audio.addEventListener('play', () => {
+  playing = true; $('#playPath').setAttribute('d', PAUSE_D); $('#playBtn').setAttribute('aria-label', 'Pause');
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+  kick();
+});
+audio.addEventListener('pause', () => {
+  playing = false; $('#playPath').setAttribute('d', PLAY_D); $('#playBtn').setAttribute('aria-label', 'Play');
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  draw();
+});
+audio.addEventListener('loadedmetadata', () => { $('#seek').max = isFinite(audio.duration) ? audio.duration : 0; updateNow(); });
+audio.addEventListener('timeupdate', () => { $('#seek').value = audio.currentTime; updateNow(); });
+audio.addEventListener('ended', () => { if (!audio.loop) step(1); });
+audio.addEventListener('error', () => { if (tracks[cur]) playerNote('This browser can\'t play “' + tracks[cur].name + '”. Try an MP3, M4A or WAV file.'); });
+
+$('#files').addEventListener('change', (e) => {
+  const before = tracks.length;
+  for (const f of e.target.files) {
+    if (!(f.type.startsWith('audio') || /\.(mp3|m4a|aac|wav|flac|ogg|opus|webm)$/i.test(f.name))) continue;
+    tracks.push({ name: f.name.replace(/\.[^.]+$/, ''), sub: fmtSize(f.size), url: URL.createObjectURL(f) });
+  }
+  e.target.value = '';
+  const added = tracks.length - before;
+  if (!added) return playerNote('Those files are not audio. Try MP3, M4A, WAV or FLAC.');
+  audio.loop = tracks.length === 1;
+  playerNote(added + (added === 1 ? ' file added.' : ' files added.') + ' They stay on this device.');
+  renderTracks();
+  if (!playing) select(before, false);
+});
+
+/* Demo loop, synthesised offline so the desk has something to play on first open. */
+async function renderDemo() {
+  const sr = 44100, bpm = 112, beat = 60 / bpm, bars = 4, len = bars * 4 * beat;
+  const oc = new OAC(2, Math.ceil(sr * len), sr);
+  const master = oc.createGain(); master.gain.value = 0.5; master.connect(oc.destination);
+  const nb = oc.createBuffer(1, Math.ceil(sr * 0.3), sr);
+  const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const pads = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
+  const roots = [33, 29, 36, 31];
+  const env = (g, t, peak, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const kick = (t) => {
+    const o = oc.createOscillator(), g = oc.createGain();
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    env(g, t, 1, 0.004, 0.38); o.connect(g).connect(master); o.start(t); o.stop(t + 0.45);
+  };
+  const noiseHit = (t, type, f, q, peak, d, pan) => {
+    const s = oc.createBufferSource(); s.buffer = nb;
+    const fl = oc.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    const g = oc.createGain(); env(g, t, peak, 0.002, d);
+    const p = oc.createStereoPanner(); p.pan.value = pan;
+    s.connect(fl).connect(g).connect(p).connect(master); s.start(t); s.stop(t + d + 0.02);
+  };
+  const snare = (t) => {
+    noiseHit(t, 'bandpass', 1800, 0.8, 0.55, 0.18, 0);
+    const o = oc.createOscillator(), g = oc.createGain(); o.frequency.value = 190;
+    env(g, t, 0.3, 0.002, 0.1); o.connect(g).connect(master); o.start(t); o.stop(t + 0.15);
+  };
+  const bass = (m, t) => {
+    const o = oc.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m);
+    const fl = oc.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 5;
+    fl.frequency.setValueAtTime(1400, t); fl.frequency.exponentialRampToValueAtTime(260, t + beat * 0.45);
+    const g = oc.createGain(); env(g, t, 0.32, 0.005, beat * 0.42);
+    o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t + beat * 0.5);
+  };
+  for (let bar = 0; bar < bars; bar++) {
+    const tb = bar * 4 * beat;
+    pads[bar].forEach((m, k) => {
+      const o = oc.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m);
+      const g = oc.createGain();
+      g.gain.setValueAtTime(0.0001, tb); g.gain.exponentialRampToValueAtTime(0.06, tb + 0.4);
+      g.gain.setValueAtTime(0.06, tb + 4 * beat - 0.3); g.gain.exponentialRampToValueAtTime(0.0001, tb + 4 * beat);
+      const p = oc.createStereoPanner(); p.pan.value = (k - 1) * 0.35;
+      o.connect(g).connect(p).connect(master); o.start(tb); o.stop(tb + 4 * beat);
+    });
+    for (let b = 0; b < 4; b++) {
+      const t = tb + b * beat;
+      kick(t);
+      if (b % 2 === 1) snare(t);
+      noiseHit(t, 'highpass', 7500, 0.7, 0.12, 0.04, -0.25);
+      noiseHit(t + beat / 2, 'highpass', 7500, 0.7, 0.25, 0.05, 0.25);
+      bass(roots[bar], t + beat / 2);
+      bass(roots[bar] + (b === 3 ? 12 : 0), t + beat * 0.75);
+    }
+  }
+  return oc.startRendering();
+}
+function toWav(buf) {
+  const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate;
+  const data = [...Array(ch)].map((_, i) => buf.getChannelData(i));
+  let peak = 0;
+  for (const d of data) for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const k = peak > 0 ? 0.89 / peak : 1;
+  const ab = new ArrayBuffer(44 + n * ch * 2), v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * ch * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) {
+    const s = Math.max(-1, Math.min(1, data[c][i] * k));
+    v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2;
+  }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+(async () => {
+  try {
+    const buf = await renderDemo();
+    tracks.unshift({ name: 'Demo loop', sub: 'made in your browser', url: URL.createObjectURL(toWav(buf)) });
+    if (cur >= 0) cur += 1;
+    renderTracks();
+    if (cur < 0) select(0, false);
+  } catch {
+    $('#nowTitle').textContent = 'No track loaded';
+    playerNote('Add a music file to start.');
+  }
+})();
+
+/* ---------- headphone buttons (Media Session) ---------- */
+const btnLog = [];
+function updateMeta() {
+  if (!('mediaSession' in navigator) || !window.MediaMetadata || !tracks[cur]) return;
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: tracks[cur].name, artist: 'Lexi Control Desk', album: presetName(state.preset) + ' EQ' }); } catch { /* ignore */ }
+}
+function cyclePreset(d) {
+  const keys = presetKeys();
+  const i = keys.indexOf(state.preset);
+  applyPreset(keys[(i < 0 ? 0 : i + d + keys.length) % keys.length]);
+  updateMeta();
+  return presetName(state.preset);
+}
+function logPress(label, effect) {
+  btnLog.unshift({ t: clockNow(), label, effect });
+  btnLog.length = Math.min(btnLog.length, 8);
+  const lp = $('#lastPress');
+  lp.replaceChildren(h('span', null, label), h('small', null, effect));
+  lp.classList.add('flash'); setTimeout(() => lp.classList.remove('flash'), 400);
+  $('#btnLog').replaceChildren(...btnLog.map((e) => h('li', null, h('time', null, e.t), h('span', null, e.label, ' ', h('span', { class: 'eff' }, '→ ' + e.effect)))));
+}
+if ('mediaSession' in navigator) {
+  const actions = {
+    play: ['Play', () => { play(); return 'playing'; }],
+    pause: ['Pause', () => { pause(); return 'paused'; }],
+    stop: ['Stop', () => { pause(); audio.currentTime = 0; return 'stopped'; }],
+    nexttrack: ['Next track', () => state.btnPresets ? 'EQ ' + cyclePreset(1) : (step(1), 'next track')],
+    previoustrack: ['Previous track', () => state.btnPresets ? 'EQ ' + cyclePreset(-1) : (step(-1), 'previous track')],
+    seekforward: ['Seek forward', (d) => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + ((d && d.seekOffset) || 10)); return 'skipped ahead'; }],
+    seekbackward: ['Seek back', (d) => { audio.currentTime = Math.max(0, audio.currentTime - ((d && d.seekOffset) || 10)); return 'skipped back'; }],
+  };
+  for (const [name, [label, fn]] of Object.entries(actions)) {
+    try { navigator.mediaSession.setActionHandler(name, (d) => logPress(label, fn(d))); } catch { /* action not supported */ }
+  }
+} else {
+  $('#lastPress').replaceChildren(h('span', null, 'This browser does not report media buttons'));
+}
+$('#btnPresets').addEventListener('change', (e) => { state.btnPresets = e.target.checked; save(); });
+
+/* ---------- tests ---------- */
+let noiseBuf = null, sweep = null, testRunning = false, testTimer = 0;
+function pinkNoise(ac, secs) {
+  const n = Math.ceil(ac.sampleRate * secs), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+    b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+    d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+  }
+  return buf;
+}
+async function startTest() { ensureAudio(); await ctx.resume(); if (playing) pause(); }
+async function channelTest(pan) {
+  await startTest(); stopSweep();
+  if (!noiseBuf) noiseBuf = pinkNoise(ctx, 0.45);
+  const t0 = ctx.currentTime + 0.05;
+  for (let k = 0; k < 3; k++) {
+    const t = t0 + k * 0.65;
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const g = ctx.createGain(), p = ctx.createStereoPanner(); p.pan.value = pan;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.02);
+    g.gain.setValueAtTime(1, t + 0.38); g.gain.linearRampToValueAtTime(0, t + 0.43);
+    s.connect(g).connect(p).connect(nodes.testBus); s.start(t); s.stop(t + 0.45);
+  }
+  testRunning = true; kick();
+  clearTimeout(testTimer);
+  testTimer = setTimeout(() => { testRunning = !!sweep; draw(); }, 2100);
+}
+document.querySelectorAll('[data-pan]').forEach((b) => b.addEventListener('click', () => channelTest(+b.dataset.pan)));
+async function toggleSweep() {
+  if (sweep) return stopSweep();
+  await startTest();
+  const D = 20, t0 = ctx.currentTime + 0.05;
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(20, t0); o.frequency.exponentialRampToValueAtTime(20000, t0 + D);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.5, t0 + 0.3);
+  g.gain.setValueAtTime(0.5, t0 + D - 0.3); g.gain.linearRampToValueAtTime(0, t0 + D);
+  o.connect(g).connect(nodes.testBus); o.start(t0); o.stop(t0 + D);
+  sweep = { o, g, t0, D };
+  o.onended = () => { if (sweep && sweep.o === o) stopSweep(); };
+  testRunning = true;
+  $('#sweepBtn').textContent = 'Stop sweep';
+  kick(); sweepReadout();
+}
+function sweepReadout() {
+  if (!sweep) return;
+  const p = (ctx.currentTime - sweep.t0) / sweep.D;
+  $('#sweepHz').textContent = fmtHz(20 * Math.pow(1000, Math.max(0, Math.min(1, p))));
+  requestAnimationFrame(sweepReadout);
+}
+function stopSweep() {
+  if (!sweep) return;
+  const s = sweep; sweep = null;
+  try { s.g.gain.cancelScheduledValues(ctx.currentTime); s.g.gain.setTargetAtTime(0, ctx.currentTime, 0.02); s.o.stop(ctx.currentTime + 0.12); } catch { /* already stopped */ }
+  testRunning = false;
+  $('#sweepBtn').textContent = 'Run sweep, 20 Hz to 20 kHz';
+  draw();
+}
+$('#sweepBtn').addEventListener('click', toggleSweep);
+
+/* ---------- Bluetooth bench ---------- */
+const U = (n) => '0000' + n.toString(16).padStart(4, '0') + '-0000-1000-8000-00805f9b34fb';
+const STD = {
+  [U(0x1800)]: 'Generic access',
+  [U(0x1801)]: 'Generic attribute',
+  [U(0x180f)]: 'Battery',
+  [U(0x180a)]: 'Device information',
+  [U(0x1844)]: 'Volume control (LE Audio)',
+  [U(0x1845)]: 'Volume offset (LE Audio)',
+  [U(0x1843)]: 'Audio input control (LE Audio)',
+  [U(0x184d)]: 'Microphone control (LE Audio)',
+  [U(0x184e)]: 'Audio stream control (LE Audio)',
+  [U(0x1850)]: 'Audio capabilities (LE Audio)',
+  [U(0x1846)]: 'Coordinated set (LE Audio)',
+  [U(0x1854)]: 'Hearing access',
+  [U(0xfe2c)]: 'Google Fast Pair',
+};
+const VENDOR = {
+  '5052494d-2dab-0341-6972-6f6861424c45': 'Private control channel, Airoha style',
+  '00001100-d102-11e1-9b23-00025b00a5a5': 'Private control channel, Qualcomm GAIA',
+  [U(0xae00)]: 'Private control channel, Jieli style',
+  '0000d0ff-3c17-d293-8e48-14fe2e4da212': 'Private control channel, Realtek style',
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e': 'Private serial data channel',
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455': 'Private serial data channel',
+};
+const GENERIC = [0xff00, 0xff01, 0xff10, 0xff12, 0xffb0, 0xffc0, 0xffd0, 0xffe0, 0xfff0, 0xfee0, 0xfee7, 0xae30, 0xaf00].map(U);
+const CHARS = {
+  [U(0x2a00)]: 'Device name', [U(0x2a01)]: 'Appearance',
+  [U(0x2a19)]: 'Battery level', [U(0x2a29)]: 'Manufacturer', [U(0x2a24)]: 'Model number',
+  [U(0x2a25)]: 'Serial number', [U(0x2a26)]: 'Firmware', [U(0x2a27)]: 'Hardware revision',
+  [U(0x2a28)]: 'Software revision', [U(0x2a50)]: 'PnP ID', [U(0x2a23)]: 'System ID',
+  [U(0x2b7d)]: 'Volume state', [U(0x2b7e)]: 'Volume control point', [U(0x2b7f)]: 'Volume flags',
+};
+const KIND_LABEL = { standard: 'standard', company: 'company', vendor: 'private', private: 'private' };
+// A web page only sees services it names up front, so name every 16-bit range a
+// headphone chip is likely to use: all standard services (0x18xx), the Jieli
+// block (0xAExx), and every company-assigned or custom ID (0xFD00 to 0xFFFF).
+// The browser drops any it blocks for safety (HID, FIDO) on its own.
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => U(from + i));
+const optionalServices = [...new Set([
+  ...Object.keys(STD), ...Object.keys(VENDOR), ...GENERIC,
+  ...range(0x1800, 0x18ff), ...range(0xae00, 0xaeff), ...range(0xfd00, 0xffff),
+])];
+const bt = { device: null, server: null, report: null, listening: new Map() };
+
+const short = (uuid) => { const m = /^0000([0-9a-f]{4})-0000-1000-8000-00805f9b34fb$/i.exec(uuid); return m ? m[1].toUpperCase() : uuid; };
+function describeService(uuid) {
+  if (STD[uuid]) return { label: STD[uuid], kind: 'standard' };
+  if (VENDOR[uuid]) return { label: VENDOR[uuid], kind: 'vendor' };
+  const id = short(uuid);
+  if (/^18[0-9A-F]{2}$/.test(id)) return { label: 'Standard service', kind: 'standard' };
+  if (/^F[DE][0-9A-F]{2}$/.test(id)) return { label: 'Company service', kind: 'company' };
+  return { label: 'Private service', kind: 'private' };
+}
+function propList(p) {
+  return ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate']
+    .filter((k) => p[k]).map((k) => (k === 'writeWithoutResponse' ? 'write (no reply)' : k));
+}
+function fmtValue(uuid, dv) {
+  const bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(' ');
+  let text = null;
+  if (bytes.length >= 2 && bytes.every((b) => (b >= 32 && b < 127) || b === 0)) text = new TextDecoder().decode(bytes).replace(/\0+$/, '');
+  let display;
+  if (uuid === U(0x2a19) && bytes.length) display = bytes[0] + '%';
+  else if (uuid === U(0x2b7d) && bytes.length >= 3) display = 'volume ' + bytes[0] + ' of 255, ' + (bytes[1] ? 'muted' : 'not muted');
+  else if (text) display = text;
+  else display = hex || '(empty)';
+  return { hex, text, display };
+}
+function setBleNote(msg, tone) { const n = $('#bleNote'); n.textContent = msg; n.classList.toggle('bad', tone === 'bad'); }
+function setConn(st, text) { const c = $('#chipConn'); c.dataset.state = st; c.lastElementChild.textContent = text; }
+function setBatt(text) { $('#chipBatt').firstElementChild.textContent = text; }
+function updateRaw() { if (bt.report) $('#reportOut').textContent = JSON.stringify(bt.report, null, 2); }
+
+function bleAvailability() {
+  if (!('bluetooth' in navigator)) {
+    return { ok: false, msg: isIOS
+      ? 'iPhone and iPad browsers give web pages no Bluetooth access. The equaliser, player and tests still work. For this bench, open the page in Chrome or Edge on a laptop or Android phone, or in the Bluefy browser on iPhone.'
+      : 'This browser has no Web Bluetooth. Open the page in Chrome or Edge on a laptop or Android phone.' };
+  }
+  if (!window.isSecureContext) return { ok: false, msg: 'Bluetooth needs a secure address. Open this page from an https:// link or from http://localhost.' };
+  const pol = document.permissionsPolicy || document.featurePolicy;
+  try { if (pol && pol.allowsFeature && !pol.allowsFeature('bluetooth')) return { ok: false, msg: 'This page is inside a frame that blocks Bluetooth. Open the file directly in Chrome or Edge.' }; } catch { /* ignore */ }
+  const android = /Android/i.test(navigator.userAgent);
+  return { ok: true, msg: 'Switch the headphones on, then press Connect and pick the Lexi from the list.' +
+    (android ? ' If Chrome asks for Nearby devices or Location, allow it: Android needs that to scan.' : '') };
+}
+function explainBleError(e) {
+  const m = (e && e.message) || '';
+  if (e.name === 'NotFoundError' && /cancel/i.test(m)) {
+    return $('#showAll').checked
+      ? 'No device picked. If the Lexi never appears, it does not advertise over Bluetooth LE, so this bench cannot reach it. The equaliser and button tester still work.'
+      : 'No device picked. If the Lexi was not in the list, turn on “Show every nearby device” and try again.';
+  }
+  if (e.name === 'NotFoundError') return 'Bluetooth is off or missing on this device. Turn it on and try again.';
+  if (e.name === 'SecurityError' || e.name === 'NotAllowedError') return 'The browser blocked Bluetooth here. Open the page from an https:// link or http://localhost, directly rather than inside another page.';
+  return 'Bluetooth error: ' + m;
+}
+
+async function connect() {
+  const av = bleAvailability();
+  if (!av.ok) return setBleNote(av.msg, 'bad');
+  const filters = ['Lexi', 'LEXI', 'lexi', 'Volkano', 'VOLKANO', 'VK'].map((namePrefix) => ({ namePrefix }));
+  const opts = $('#showAll').checked ? { acceptAllDevices: true, optionalServices } : { filters, optionalServices };
+  let device;
+  try { device = await navigator.bluetooth.requestDevice(opts); }
+  catch (e) { return setBleNote(explainBleError(e), e.name === 'NotFoundError' && /cancel/i.test(e.message) ? '' : 'bad'); }
+  if (bt.device && bt.device !== device && bt.device.gatt.connected) bt.device.gatt.disconnect();
+  bt.device = device;
+  device.addEventListener('gattserverdisconnected', onBleDisconnect);
+  const name = device.name || 'Unnamed device';
+  setConn('busy', 'Connecting to ' + name);
+  setBleNote('Connecting to ' + name + '…');
+  $('#connectBtn').disabled = true;
+  try {
+    bt.server = await device.gatt.connect();
+  } catch (e) {
+    setConn('off', 'Not connected');
+    $('#connectBtn').disabled = false;
+    return setBleNote('Could not connect: ' + e.message + '. Switch the headphones off and on, close other apps that control them, then try again.', 'bad');
+  }
+  setConn('on', name);
+  $('#disconnectBtn').hidden = false;
+  $('#connectBtn').disabled = false;
+  $('#connectBtn').textContent = 'Connect another';
+  setBleNote('Connected to ' + name + '. Reading services…');
+  try { await inspect(); setBleNote('Connected to ' + name + '.'); }
+  catch (e) { setBleNote('Reading stopped: ' + e.message, 'bad'); }
+}
+
+async function inspect() {
+  const dev = bt.device;
+  const rep = {
+    tool: 'Lexi Control Desk', created: new Date().toISOString(), browser: navigator.userAgent,
+    device: { name: dev.name || null }, checkedServiceIds: optionalServices.length, services: [], notifications: [],
+  };
+  bt.report = rep;
+  const box = $('#services');
+  box.replaceChildren(h('p', { class: 'empty' }, 'Reading services…'));
+  let services = [];
+  try { services = await bt.server.getPrimaryServices(); }
+  catch (e) { if (e.name !== 'NotFoundError') rep.error = e.message; }
+  box.replaceChildren();
+  for (const svc of services) {
+    const info = describeService(svc.uuid);
+    const srep = { uuid: svc.uuid, id: short(svc.uuid), label: info.label, kind: info.kind, characteristics: [] };
+    rep.services.push(srep);
+    const ul = h('ul', { class: 'chars' });
+    box.append(h('div', { class: 'svc', 'data-kind': info.kind },
+      h('div', { class: 'svc-head' }, h('span', { class: 'svc-name' }, info.label), h('code', null, short(svc.uuid)), h('span', { class: 'pill' }, KIND_LABEL[info.kind])),
+      ul));
+    let chars = [];
+    try { chars = await svc.getCharacteristics(); } catch (e) { srep.error = e.message; }
+    for (const ch of chars) {
+      const props = propList(ch.properties);
+      const crep = { uuid: ch.uuid, id: short(ch.uuid), label: CHARS[ch.uuid] || null, props };
+      srep.characteristics.push(crep);
+      const val = h('span', { class: 'val' }, props.includes('read') ? 'reading…' : '—');
+      const line = h('div', { class: 'cline' }, h('span', { class: 'cname' }, crep.label || 'Characteristic'), h('code', null, crep.id), h('span', { class: 'props' }, props.join(' · ')));
+      ul.append(h('li', null, line, val));
+      if (props.includes('read')) {
+        try { const dv = await ch.readValue(); crep.value = fmtValue(ch.uuid, dv); val.textContent = crep.value.display; }
+        catch (e) { crep.error = e.name === 'SecurityError' ? 'blocked by the browser' : e.message; val.textContent = crep.error; val.classList.add('muted'); }
+      }
+      if (props.includes('notify') || props.includes('indicate')) {
+        const b = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false' }, 'Listen');
+        b.addEventListener('click', () => toggleListen(ch, val, b));
+        line.append(b);
+      }
+    }
+    if (svc.uuid === U(0x180f)) await setupBattery(svc).catch(() => {});
+    if (svc.uuid === U(0x1844)) await setupVolume(svc).catch(() => {});
+  }
+  if (!services.length) box.append(h('p', { class: 'empty' }, 'No readable services.'));
+  const find = (cu) => { for (const s of rep.services) for (const c of s.characteristics) if (c.uuid === U(cu) && c.value) return c.value.text || c.value.display; return null; };
+  const model = [find(0x2a29), find(0x2a24)].filter(Boolean).join(' ');
+  const fw = find(0x2a26) || find(0x2a28);
+  if (model || fw) { $('#chipModel').hidden = false; $('#chipModel').firstElementChild.textContent = [model, fw && 'firmware ' + fw].filter(Boolean).join(' · '); }
+  renderVerdict(rep);
+  $('#copyReport').disabled = false;
+  updateRaw();
+}
+
+function renderVerdict(rep) {
+  const priv = rep.services.filter((s) => s.kind !== 'standard');
+  let tone, title, body;
+  if (!rep.services.length) {
+    tone = 'warn'; title = 'Nothing to read';
+    body = 'Connected, but the headphones expose none of the ' + rep.checkedServiceIds + ' services this bench checks. ANC and EQ cannot be reached from a web page on this unit.';
+  } else if (priv.length) {
+    tone = 'good'; title = 'Possible control channel found';
+    body = priv.map((s) => s.label + ' (' + s.id + ')').join(', ') + '. A companion app would use a channel like this for connections, ANC and the mic. Copy the device report: the next step is working out its commands.';
+  } else {
+    tone = 'neutral'; title = 'Standard services only';
+    body = 'The headphones share basic information over Bluetooth LE, but no control channel showed up in the ' + rep.checkedServiceIds + ' service IDs checked. Check once more with the nRF Connect app, which can see every ID.';
+  }
+  const v = $('#verdict');
+  v.dataset.tone = tone;
+  v.replaceChildren(h('strong', null, title), h('span', null, body));
+  v.hidden = false;
+}
+
+async function setupBattery(svc) {
+  const ch = await svc.getCharacteristic(U(0x2a19));
+  const show = (dv) => setBatt('Battery ' + dv.getUint8(0) + '%');
+  show(await ch.readValue());
+  try { ch.addEventListener('characteristicvaluechanged', (e) => show(e.target.value)); await ch.startNotifications(); } catch { /* read-only battery */ }
+}
+
+const gattWrite = (c, data) => (c.writeValueWithResponse ? c.writeValueWithResponse(data) : c.writeValue(data));
+async function setupVolume(svc) {
+  const st = await svc.getCharacteristic(U(0x2b7d));
+  const cp = await svc.getCharacteristic(U(0x2b7e));
+  let counter = 0;
+  const input = $('#hwVol'), out = $('#hwVolOut'), mute = $('#hwMute');
+  const show = (dv) => {
+    const vol = dv.getUint8(0), muted = dv.getUint8(1); counter = dv.getUint8(2);
+    input.value = vol; out.textContent = Math.round((vol / 255) * 100) + '%';
+    mute.setAttribute('aria-pressed', String(!!muted)); mute.textContent = muted ? 'Unmute' : 'Mute';
+  };
+  show(await st.readValue());
+  try { st.addEventListener('characteristicvaluechanged', (e) => show(e.target.value)); await st.startNotifications(); } catch { /* poll after writes instead */ }
+  input.onchange = async () => {
+    try { await gattWrite(cp, new Uint8Array([0x04, counter, +input.value])); show(await st.readValue()); }
+    catch (e) { setBleNote('Volume change refused: ' + e.message, 'bad'); }
+  };
+  mute.onclick = async () => {
+    const muted = mute.getAttribute('aria-pressed') === 'true';
+    try { await gattWrite(cp, new Uint8Array([muted ? 0x05 : 0x06, counter])); show(await st.readValue()); }
+    catch (e) { setBleNote('Mute refused: ' + e.message, 'bad'); }
+  };
+  $('#volCtl').hidden = false;
+}
+
+async function toggleListen(ch, val, btn) {
+  const fn = bt.listening.get(ch);
+  try {
+    if (fn) {
+      ch.removeEventListener('characteristicvaluechanged', fn); bt.listening.delete(ch);
+      btn.textContent = 'Listen'; btn.setAttribute('aria-pressed', 'false');
+      await ch.stopNotifications();
+      return;
+    }
+    const on = (e) => {
+      const v = fmtValue(ch.uuid, e.target.value);
+      val.textContent = v.display; val.classList.remove('muted');
+      val.classList.add('flash'); setTimeout(() => val.classList.remove('flash'), 300);
+      bt.report.notifications.push({ at: new Date().toISOString(), characteristic: short(ch.uuid), hex: v.hex });
+      if (bt.report.notifications.length > 200) bt.report.notifications.shift();
+      updateRaw();
+    };
+    ch.addEventListener('characteristicvaluechanged', on);
+    await ch.startNotifications();
+    bt.listening.set(ch, on);
+    btn.textContent = 'Stop'; btn.setAttribute('aria-pressed', 'true');
+  } catch (e) {
+    val.textContent = 'Listening failed: ' + e.message;
+  }
+}
+
+function onBleDisconnect() {
+  bt.listening.clear();
+  setConn('off', 'Disconnected');
+  const b = $('#chipBatt').firstElementChild;
+  if (/%$/.test(b.textContent)) b.textContent += ' (last seen)';
+  $('#disconnectBtn').hidden = true;
+  $('#volCtl').hidden = true;
+  $('#connectBtn').disabled = false;
+  $('#connectBtn').textContent = 'Connect headphones';
+  setBleNote('The headphones disconnected. Press Connect to read them again.');
+  document.querySelectorAll('#services button').forEach((x) => { x.disabled = true; });
+}
+
+$('#connectBtn').addEventListener('click', connect);
+$('#disconnectBtn').addEventListener('click', () => { if (bt.device && bt.device.gatt.connected) bt.device.gatt.disconnect(); });
+$('#copyReport').addEventListener('click', async () => {
+  if (!bt.report) return;
+  const txt = JSON.stringify(bt.report, null, 2);
+  try { await navigator.clipboard.writeText(txt); $('#copyNote').textContent = 'Copied.'; }
+  catch {
+    $('#rawBox').open = true;
+    const r = document.createRange(); r.selectNodeContents($('#reportOut'));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    $('#copyNote').textContent = 'Copy blocked. The report is selected below; press Ctrl+C or Cmd+C.';
+  }
+});
+
+(function initBench() {
+  const av = bleAvailability();
+  setBleNote(av.msg, av.ok ? '' : 'bad');
+  $('#connectBtn').disabled = !av.ok;
+  if (av.ok && navigator.bluetooth.getAvailability) {
+    navigator.bluetooth.getAvailability().then((on) => { if (!on) setBleNote('Bluetooth looks switched off on this device. Turn it on, then press Connect.', 'bad'); }).catch(() => {});
+  }
+})();
+
+/* ---------- boot ---------- */
+syncUI();
+applyEq();
+sizeCanvas();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 name: Deploy
 
 # Publishes to Cloudflare once a change is merged to main, so nobody has to
-# run `npm run deploy` from a terminal. Each of the three deploys only when
+# run `npm run deploy` from a terminal. Each one deploys only when
 # its own folder changed. To redeploy without a change, open the Actions tab,
 # pick Deploy, press Run workflow and choose one or all.
 #
@@ -25,7 +25,7 @@ on:
       target:
         description: What to deploy
         type: choice
-        options: [all, marketing-site, platform, demo]
+        options: [all, marketing-site, platform, demo, lexi-desk]
         default: all
 
 permissions:
@@ -39,6 +39,7 @@ jobs:
       marketing: ${{ steps.decide.outputs.marketing }}
       platform: ${{ steps.decide.outputs.platform }}
       demo: ${{ steps.decide.outputs.demo }}
+      lexi: ${{ steps.decide.outputs.lexi }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -70,6 +71,7 @@ jobs:
           decide marketing marketing-site ctf-website
           decide platform platform app
           decide demo demo demo ':(exclude)demo/heartbeat'
+          decide lexi lexi-desk tools/lexi-desk
 
   marketing-site:
     name: Marketing site (www.cutthroughfaster.com)
@@ -207,4 +209,40 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NEXT_TELEMETRY_DISABLED: '1'
+          WRANGLER_SEND_METRICS: 'false'
+
+  lexi-desk:
+    name: Lexi Control Desk (lexi-desk on workers.dev)
+    needs: changes
+    if: needs.changes.outputs.lexi == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy-lexi-desk
+      cancel-in-progress: false
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets under Settings > Secrets and variables > Actions. The top of .github/workflows/deploy.yml says how to make them."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - run: npm install --no-audit --no-fund
+
+      # A static page, so a deploy is just an upload of tools/lexi-desk/public.
+      - name: Deploy
+        run: npx wrangler deploy --config tools/lexi-desk/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
