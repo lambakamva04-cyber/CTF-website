@@ -71,7 +71,7 @@ jobs:
           decide marketing marketing-site ctf-website
           decide platform platform app
           decide demo demo demo ':(exclude)demo/heartbeat'
-          decide lexi lexi-desk tools/lexi-desk
+          decide lexi lexi-desk tools/lexi-desk tools/lexi-android
 
   marketing-site:
     name: Marketing site (www.cutthroughfaster.com)
@@ -216,7 +216,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.lexi == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     concurrency:
       group: deploy-lexi-desk
       cancel-in-progress: false
@@ -239,7 +239,25 @@ jobs:
 
       - run: npm install --no-audit --no-fund
 
-      # A static page, so a deploy is just an upload of tools/lexi-desk/public.
+      # The Android app. GitHub's runners ship the Android SDK, so only Java and
+      # Gradle are set up here. The APK is published beside the page.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the Android app
+        working-directory: tools/lexi-android
+        run: gradle --no-daemon assembleRelease
+
+      - name: Put the app beside the page
+        run: cp tools/lexi-android/app/build/outputs/apk/release/app-release.apk tools/lexi-desk/public/lexi-control.apk
+
+      # Static files only, so a deploy is just an upload of tools/lexi-desk/public.
       - name: Deploy
         run: npx wrangler deploy --config tools/lexi-desk/wrangler.toml
         env:

@@ -123,6 +123,13 @@ input[type="range"] { accent-color: var(--accent); }
 
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* Android app */
+.app { border-color: var(--accent); }
+.app-row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
+.app-copy { display: flex; flex-direction: column; gap: 6px; flex: 1 1 420px; min-width: 0; max-width: 70ch; }
+.app-lead { font-size: 16px; font-weight: 600; }
+.app-dl { text-decoration: none; padding: 12px 18px; font-size: 15px; white-space: nowrap; }
+
 /* Desk */
 .desk { padding: 20px; gap: 16px; }
 .desk-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
@@ -268,6 +275,17 @@ input.fader {
   </div>
 </header>
 
+<section class="panel app" aria-labelledby="appTitle">
+  <div class="app-row">
+    <div class="app-copy">
+      <h2 id="appTitle">Android app</h2>
+      <p class="app-lead">Lexi Control reads your headphones through the connection your phone already has. No pairing step, no device picker.</p>
+      <p class="hint">Tap Download, then Open. Android asks once to allow installs from your browser, and may warn that it doesn't recognise the app because it isn't from the Play Store. Allow both. Then grant Nearby devices, which is how Android lets an app see paired headphones.</p>
+    </div>
+    <a class="btn primary app-dl" href="lexi-control.apk" download>Download for Android</a>
+  </div>
+</section>
+
 <section class="panel desk" aria-labelledby="eqTitle">
   <div class="desk-head">
     <h2 id="eqTitle">Equaliser</h2>
@@ -336,6 +354,7 @@ input.fader {
   <section class="panel" aria-labelledby="bnTitle">
     <h2 id="bnTitle">Bluetooth bench</h2>
     <p>Reads what the headphones share over Bluetooth Low Energy: battery, model, firmware, and any private control channel a companion app would use.</p>
+    <p class="hint">Chrome's prompt says “pair”, but it only lets this page talk to the headphones. Your phone's own connection stays as it is. The Android app above skips the prompt and also checks the classic Bluetooth side, which web pages can't reach.</p>
     <div class="row">
       <button class="btn primary" id="connectBtn" type="button">Connect headphones</button>
       <button class="btn" id="disconnectBtn" type="button" hidden>Disconnect</button>

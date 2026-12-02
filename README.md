@@ -8,7 +8,7 @@ Six deployables live in this repository.
 | `app/` | Client control platform — where clients watch their AI receptionist, take calls over, and read transcripts | Cloudflare Workers (on merge to `main`) |
 | `demo/` | Personalised demo pages — one link per cold-email prospect, who talks to Hope live in the browser | Cloudflare Workers (on merge to `main`) |
 | `omg-website/` | Client site for OMG – Oh! My Glam (makeup and hair): price list, gallery, booking calendar, reviews and an admin page, on a Worker with a D1 database ([README](omg-website/README.md)) | Cloudflare Workers, the `omg-oh-my-glam` Worker (`npm run setup:omg` from the repo root the first time, `npm run deploy:omg` after that) |
-| `tools/lexi-desk/` | Lexi Control Desk: a personal page for Volkano Lexi headphones (EQ, button tester, Bluetooth bench). Not part of the CTF product | Cloudflare Workers, the `lexi-desk` Worker on workers.dev (on merge to `main`) |
+| `tools/lexi-desk/`, `tools/lexi-android/` | Lexi Control: a personal page and Android app for Volkano Lexi headphones (EQ, button tester, command-channel check). Not part of the CTF product | Cloudflare Workers, the `lexi-desk` Worker on workers.dev, with the app built by CI and served at `/lexi-control.apk` (on merge to `main`) |
 | `infra/n8n/` | Self-hosted n8n for back-office automation, published through a Cloudflare Tunnel with no inbound ports open | Your own Ubuntu VPS ([runbook](infra/n8n/README.md)) |
 
 The control platform is the product clients log into. It has its own
