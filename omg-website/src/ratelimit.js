@@ -29,6 +29,9 @@ export const RULES = {
   calendarSync: { limit: 30, windowMs: 3_600_000 },
   // Her calendar app collecting the bookings feed; wrong links count too.
   calendarFeed: { limit: 120, windowMs: 3_600_000 },
+  // The booking calendar reporting how far a visitor got (src/stats.js): two a page at most.
+  statsStep: { limit: 30, windowMs: 3_600_000 },
+  statsStepAll: { limit: 5000, windowMs: 86_400_000 },
 };
 
 const encoder = new TextEncoder();

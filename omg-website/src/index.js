@@ -13,6 +13,7 @@ import { HttpError, checkOrigin, errorResponse, notFound } from './http.js';
 import * as push from './push.js';
 import { clientId } from './ratelimit.js';
 import * as reviews from './reviews.js';
+import * as stats from './stats.js';
 import { withSecurityHeaders } from './security.js';
 
 const ID = '(\\d{1,9})';
@@ -25,6 +26,7 @@ const ROUTES = [
   ['POST', '/api/bookings', bookings.create],
   ['GET', '/api/reviews', reviews.list],
   ['POST', '/api/reviews', reviews.create],
+  ['POST', '/api/stats/step', stats.step],
   ['POST', '/api/admin/login', admin.login],
   ['POST', '/api/admin/setup', admin.setup],
   ['POST', '/api/admin/logout', admin.logout],
@@ -35,6 +37,7 @@ const ROUTES = [
   ['GET', '/api/admin/blocks', admin.listBlocks],
   ['POST', '/api/admin/blocks', admin.createBlock],
   ['DELETE', `/api/admin/blocks/${ID}`, admin.deleteBlock],
+  ['POST', `/api/admin/blocks/${ID}/review-asked`, admin.reviewAsked],
   ['GET', '/api/admin/reviews', admin.listReviews],
   ['POST', `/api/admin/reviews/${ID}/approve`, admin.approveReview],
   ['DELETE', `/api/admin/reviews/${ID}`, admin.deleteReview],
@@ -43,6 +46,7 @@ const ROUTES = [
   ['POST', '/api/admin/push/unsubscribe', push.unsubscribe],
   ['POST', '/api/admin/push/test', push.test],
   ['GET', '/api/admin/push/latest', push.latest],
+  ['GET', '/api/admin/stats', stats.adminStats],
   ['GET', '/api/admin/site', content.getSite],
   ['POST', '/api/admin/site/services', content.createService],
   ['POST', `/api/admin/site/services/${SERVICE}`, content.updateService],
@@ -106,6 +110,7 @@ export async function purge(env, nowMs = Date.now()) {
     env.DB.prepare('UPDATE blocks SET label = NULL, request_id = NULL WHERE date < ?1').bind(monthAgo),
     env.DB.prepare("DELETE FROM booking_requests WHERE status = 'confirmed' AND date < ?1").bind(monthAgo),
     env.DB.prepare('DELETE FROM blocks WHERE date < ?1').bind(addDays(today, -180)),
+    env.DB.prepare('DELETE FROM stats WHERE day < ?1').bind(addDays(today, -stats.KEEP_DAYS)),
   ]);
 }
 
@@ -199,7 +204,13 @@ export default {
     // 302, not a 301: browsers keep a 301 for good, and the reviews may come
     // back to the site one day.
     else if (url.pathname === '/review' || url.pathname === '/review/') response = Response.redirect(`${content.GOOGLE_PROFILE}/review`, 302);
-    else if (PAGE_AT[url.pathname]) response = await sitePage(request, env, url, PAGE_AT[url.pathname]);
+    else if (PAGE_AT[url.pathname]) {
+      response = await sitePage(request, env, url, PAGE_AT[url.pathname]);
+      // A person opening a page counts for the admin page's Stats tab (src/stats.js), after the page has gone out.
+      if (response.status === 200 && ctx && ctx.waitUntil && stats.shouldCount(request)) {
+        ctx.waitUntil(stats.countView(env, request, url, PAGE_AT[url.pathname]).catch((error) => console.error('stats_count_failed', String(error && error.message))));
+      }
+    }
     // /makeup/ is /makeup, and so on.
     else if (PAGE_AT[url.pathname.replace(/\/$/, '')] && url.pathname !== '/') response = Response.redirect(new URL(url.pathname.replace(/\/$/, ''), url).toString(), 301);
     else if (FEED.test(url.pathname)) response = await calendarFeed(request, env, url.pathname.match(FEED)[1]);

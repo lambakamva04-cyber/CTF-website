@@ -8,7 +8,7 @@ import { HttpError, invalid, json, notFound, readJson } from './http.js';
 import { enforce, hit, peek, sha256Hex } from './ratelimit.js';
 import { blockTime, dateValue, label as noteText } from './validate.js';
 
-const COOKIE = '__Host-omg_admin';
+export const COOKIE = '__Host-omg_admin';
 const SESSION_MS = 14 * 86_400_000;
 const COOKIE_ATTRS = 'Path=/; Secure; HttpOnly; SameSite=Strict';
 const encoder = new TextEncoder();
@@ -68,6 +68,7 @@ function blockOut(row) {
     phone: row.phone ?? null,
     service: row.service ?? null,
     serviceName: row.service_name ?? null,
+    reviewAskedAt: row.review_asked_at ?? null,
   };
 }
 
@@ -317,7 +318,7 @@ export async function listBlocks(ctx) {
   if (to < from || daysBetween(from, to) > 62) throw invalid('to', 'Show at most 62 days at a time.');
   const [{ results }, external] = await Promise.all([
     ctx.env.DB.prepare(
-      'SELECT b.id, b.date, b.start, b.end, b.kind, b.label, r.ref, r.name, r.phone, r.service, s.name AS service_name ' +
+      'SELECT b.id, b.date, b.start, b.end, b.kind, b.label, r.ref, r.name, r.phone, r.service, r.review_asked_at, s.name AS service_name ' +
         'FROM blocks b LEFT JOIN booking_requests r ON r.id = b.request_id LEFT JOIN services s ON s.id = r.service ' +
         'WHERE b.date >= ?1 AND b.date <= ?2 ORDER BY b.date, b.start, b.id',
     )
@@ -333,6 +334,20 @@ export async function listBlocks(ctx) {
     if (ranges.length) busy[date] = formatRanges(ranges);
   }
   return json({ ok: true, blocks: results.map(blockOut), external: busy });
+}
+
+/**
+ * POST /api/admin/blocks/:id/review-asked: OMG tapped "Ask for a review" on a
+ * finished booking. Remembered on the client's request, so the admin page
+ * stops suggesting it.
+ */
+export async function reviewAsked(ctx) {
+  await guard(ctx);
+  const row = await ctx.env.DB.prepare("SELECT request_id FROM blocks WHERE id = ?1 AND kind = 'booking'").bind(idParam(ctx.params)).first();
+  if (!row || !row.request_id) throw notFound();
+  const at = Date.now();
+  await ctx.env.DB.prepare('UPDATE booking_requests SET review_asked_at = ?2 WHERE id = ?1').bind(row.request_id, at).run();
+  return json({ ok: true, reviewAskedAt: at });
 }
 
 export async function createBlock(ctx) {

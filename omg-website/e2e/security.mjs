@@ -863,12 +863,15 @@ async function csrf() {
       const why = 'wrangler dev rewrites a same-host Origin to its own scheme before the Worker sees it; on Cloudflare the exact-match check refuses it';
       skip(`POST /api/bookings with ${label} → 403`, why);
       skip(`POST /api/reviews with ${label} → 403`, why);
+      skip(`POST /api/stats/step with ${label} → 403`, why);
       continue;
     }
     await check(`POST /api/bookings with ${label} → 403`, async () =>
       expectError(await call('POST', '/api/bookings', { ip: freshIp(), origin, json: booking() }), 403, 'forbidden'));
     await check(`POST /api/reviews with ${label} → 403`, async () =>
       expectError(await call('POST', '/api/reviews', { ip: freshIp(), origin, json: review() }), 403, 'forbidden'));
+    await check(`POST /api/stats/step with ${label} → 403`, async () =>
+      expectError(await call('POST', '/api/stats/step', { ip: freshIp(), origin, json: { step: 'calendar' } }), 403, 'forbidden'));
   }
 
   for (const [label, origin] of origins.slice(0, 3)) {
@@ -1524,6 +1527,8 @@ async function adminAuth() {
     ['GET', `/api/admin/blocks?from=${FX.d1}&to=${FX.d3}`],
     ['POST', '/api/admin/blocks'],
     ['DELETE', `/api/admin/blocks/${FX.block3?.id ?? 1}`],
+    ['POST', `/api/admin/blocks/${FX.block1?.id ?? 1}/review-asked`],
+    ['GET', '/api/admin/stats?days=7'],
     ['GET', '/api/admin/reviews?status=pending'],
     ['POST', `/api/admin/reviews/${FX.pendingReviewId ?? 1}/approve`],
     ['DELETE', `/api/admin/reviews/${FX.pendingReviewId ?? 1}`],
@@ -2067,6 +2072,54 @@ async function calendarSync() {
   await survival('after the calendar checks');
 }
 
+// Visitor stats (src/stats.js): the public step report is narrow and limited, the
+// totals are OMG's only, and nothing in them is about a visitor.
+async function visitorStats() {
+  group('stats');
+  const person = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' };
+  await check('POST /api/stats/step { step: "calendar" } → 200', async () => {
+    const r = await call('POST', '/api/stats/step', { ip: freshIp(), headers: person, json: { step: 'calendar' } });
+    expectStatus(r, 200);
+    assert.equal(r.json?.ok, true);
+  });
+  for (const [label, body] of [['a step the calendar never sends ("request")', { step: 'request' }], ['markup as the step', { step: '<script>alert(1)</script>' }], ['no step', {}], ['a number', { step: 7 }]]) {
+    await check(`POST /api/stats/step with ${label} → 400`, async () =>
+      expectError(await call('POST', '/api/stats/step', { ip: freshIp(), headers: person, json: body }), 400, 'invalid', 'step'));
+  }
+  await check('POST /api/stats/step with broken JSON → 400', async () =>
+    expectStatus(await call('POST', '/api/stats/step', { ip: freshIp(), headers: person, raw: '{"step":' }), 400));
+  await check('GET /api/stats/step → 405', async () =>
+    expectError(await call('GET', '/api/stats/step'), 405, 'method_not_allowed'));
+  await check('POST /api/stats/step: 30 an hour from one address, then 429', async () => {
+    const ip = freshIp();
+    const { at } = await burstUntil429(() => call('POST', '/api/stats/step', { ip, headers: person, json: { step: 'time' } }), 40);
+    assert.equal(at, 31, `the 429 came at request ${at}`);
+  });
+  await check('GET /api/admin/stats (signed in) → the totals, with the steps just reported', async () => {
+    const r = await admin('GET', '/api/admin/stats?days=7');
+    expectStatus(r, 200);
+    assert.equal(r.json.daily.length, 7);
+    assert.ok(r.json.totals.calendar >= 1 && r.json.totals.time >= 30, JSON.stringify(r.json.totals));
+    assert.ok(r.json.totals.requests >= 1, 'the fixtures sent booking requests');
+  });
+  await check('the totals hold nothing about a visitor (no address, browser or phone)', async () => {
+    const r = await admin('GET', '/api/admin/stats?days=90');
+    assert.doesNotMatch(r.text, /\d+\.\d+\.\d+\.\d+|Mozilla|iPhone|cf-connecting|@/);
+  });
+  await check('GET /api/admin/stats?days=365 → 400', async () =>
+    expectError(await admin('GET', '/api/admin/stats?days=365'), 400, 'invalid', 'days'));
+  await check('POST /api/admin/blocks/:id/review-asked on a booking → 200, and listed with the booking', async () => {
+    const r = await admin('POST', `/api/admin/blocks/${FX.block1.id}/review-asked`, { json: {} });
+    expectStatus(r, 200);
+    const listed = (await adminBlocks(FX.block1.date, FX.block1.date)).find((b) => b.id === FX.block1.id);
+    assert.ok(listed && listed.reviewAskedAt > 0, JSON.stringify(listed));
+  });
+  await check('POST /api/admin/blocks/:id/review-asked on time off → 404', async () =>
+    expectError(await admin('POST', `/api/admin/blocks/${FX.block3.id}/review-asked`, { json: {} }), 404));
+  await check('POST /api/admin/blocks/:id/review-asked from another site → 403', async () =>
+    expectError(await admin('POST', `/api/admin/blocks/${FX.block1.id}/review-asked`, { origin: 'https://evil.example', json: {} }), 403, 'forbidden'));
+}
+
 async function burstUntil429(makeCall, max) {
   for (let i = 1; i <= max; i += 1) {
     const r = await makeCall(i);
@@ -2287,6 +2340,7 @@ async function main() {
     await alerts();
     await content();
     await calendarSync();
+    await visitorStats();
     await rateLimits();
   }
   await runWide();

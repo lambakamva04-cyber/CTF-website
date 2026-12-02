@@ -110,6 +110,19 @@ same statement (`INSERT … WHERE NOT EXISTS`), so of two requests for one time
 sent at the same moment, one gets 201 and the other 409. The page should
 reload the month.
 
+### `POST /api/stats/step`
+
+```json
+{ "step": "calendar" }
+```
+
+The booking calendar reporting how far a visitor got, for the admin page's
+Stats tab: `calendar` once the calendar is on screen, `time` once a time is
+picked, each at most once per page. Answers `{ ok }`. Any other step is 400
+(`field: "step"`); a saved booking request is counted by the Worker itself.
+Robots and OMG's own signed-in devices get the same answer and are not
+counted. Nothing about the visitor is stored.
+
 ### `GET /api/reviews?page=1`
 
 Approved reviews, newest first, six per page. Not cached, so an approval shows at once.
@@ -161,6 +174,8 @@ the session cookie, otherwise 401.
 | `GET /api/admin/blocks?from=&to=` | | `{ ok, blocks: [Block], external: { date: [[start, end]] } }`, range at most 62 days; `external` is what is busy in OMG's own calendar |
 | `POST /api/admin/blocks` | `{ date, start, end, kind, label?, force? }` | `201 { ok, block }`; 409 `overlap` unless `force` |
 | `DELETE /api/admin/blocks/:id` | | `{ ok }` |
+| `POST /api/admin/blocks/:id/review-asked` | none | `{ ok, reviewAskedAt }`: the client of this website booking was asked for a Google review (the Block's `reviewAskedAt`); 404 for time off or a booking added by hand |
+| `GET /api/admin/stats?days=7\|30\|90` | | `{ ok, days, from, to, totals: { visits, pageViews, calendar, time, requests }, daily: [{ day, visits }], sources: [{ key, count }], pages: [{ key, count }], devices: [{ key, count }] }`, most first; see README, Visitor stats |
 | `GET /api/admin/reviews?status=pending\|approved` | | `{ ok, reviews: [AdminReview] }` |
 | `POST /api/admin/reviews/:id/approve` | none | `{ ok }` |
 | `DELETE /api/admin/reviews/:id` | | `{ ok }` |
@@ -171,7 +186,7 @@ the session cookie, otherwise 401.
 | `GET /api/admin/push/latest` | | `{ ok, title, body, tag }`: what the alert that just arrived should say |
 
 - `Request`: `{ id, ref, name, phone, service, serviceName, price, date, time, minutes, createdAt }`.
-- `Block`: `{ id, date, start, end, kind: "booking" | "closed", label, ref, name, phone, service }`.
+- `Block`: `{ id, date, start, end, kind: "booking" | "closed", label, ref, name, phone, service, serviceName, reviewAskedAt }`. `reviewAskedAt` is when the client was asked for a review (ms since 1970), or null.
   `ref`/`name`/`phone`/`service` are present when the block came from a confirmed request, else `null`.
 - `AdminReview`: `{ id, name, rating, comment, status, createdAt }`.
 - Block times: `start` < `end`, both on 5-minute boundaries, `end` may be `24:00`.
@@ -328,6 +343,7 @@ created once and kept in the `settings` table.
 | `POST /api/bookings`, requests saved | 5 an hour | 300 a day |
 | `POST /api/reviews`, any attempt | 20 an hour | |
 | `POST /api/reviews`, reviews saved | 3 a day | 100 a day |
+| `POST /api/stats/step` | 30 an hour | 5,000 a day |
 | `POST /api/admin/login`, `POST /api/admin/setup` | 5 per 15 minutes (shared) | 30 failed logins or setup codes an hour |
 | Other `/api/admin/*` | 300 a minute | |
 | `POST /api/admin/push/test` | 10 an hour | |

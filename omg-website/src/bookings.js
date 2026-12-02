@@ -13,6 +13,7 @@ import { bookableService, sitePhone } from './content.js';
 import { HttpError, invalid, json, readJson } from './http.js';
 import { alertInBackground } from './push.js';
 import { enforce } from './ratelimit.js';
+import { countStep } from './stats.js';
 import { dateValue, looksAutomated, personName, phoneNumber, serviceId, startTime } from './validate.js';
 
 const REF_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -176,6 +177,8 @@ export async function create(ctx) {
     // Someone took this time between the check above and now.
     if (!saved) throw taken();
     alertInBackground(ctx);
+    // A request sent: the last step of the booking, for the admin page's Stats tab.
+    if (ctx.waitUntil) ctx.waitUntil(countStep(env, 'request').catch((error) => console.error('stats_count_failed', String(error && error.message))));
     return created(input, service, ref, phone);
   }
   throw new Error('could not allocate a booking reference');
